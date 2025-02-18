@@ -1,0 +1,7 @@
+# PostgreSQL
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=suapre
+POSTGRES_USER=ymtvJboVMBKDwlRvjefUAaeUYLmmuxei
+POSTGRES_PASSWORD=7QNE9Q2lnLnyfc0n4uPo52276TafC3rINuPVGpX97dbKhW3RjAGEBCEg5qI2m7s1
