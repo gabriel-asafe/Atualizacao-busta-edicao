@@ -1,0 +1,13 @@
+#!/bin/sh
+set -o errexit
+set -o pipefail
+set -o nounset
+
+echo "Verificando se o arquivo de entrada existe..."
+if [ ! -f ./suapre/static/css/input.css ]; then
+  echo "Erro: O arquivo input.css não foi encontrado em ./suapre/static/css/."
+  exit 1
+fi
+
+echo "Iniciando Tailwind CSS em modo watch..."
+exec npx tailwindcss -i ./suapre/static/css/input.css -o ./suapre/static/css/output.css --poll --watch

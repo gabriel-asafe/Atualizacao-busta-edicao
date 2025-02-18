@@ -29,6 +29,8 @@ services:
       dockerfile: ./compose/production/postgres/Dockerfile
     image: suapre_production_postgres
     container_name: suapre_local_postgres
+    ports:
+      - "5432:5432"
     volumes:
       - suapre_local_postgres_data:/var/lib/postgresql/data
       - suapre_local_postgres_data_backups:/backups
@@ -78,3 +80,15 @@ services:
     ports:
       - '5555:5555'
     command: /start-flower
+
+  tailwind:
+    build:
+      context: .
+      dockerfile: ./compose/local/node/Dockerfile
+    image: suapre_local_tailwind
+    container_name: suapre_local_tailwind
+    volumes:
+      - .:/app:z
+    stdin_open: true  # Equivalente ao -i
+    tty: true         # Aloca um terminal virtual
+    command: /start
