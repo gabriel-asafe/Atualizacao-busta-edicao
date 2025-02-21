@@ -10,6 +10,7 @@ services:
       dockerfile: ./compose/local/django/Dockerfile
     image: suapre_local_django
     container_name: suapre_local_django
+    restart: always
     depends_on:
       - postgres
       - redis
