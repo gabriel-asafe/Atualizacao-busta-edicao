@@ -36,3 +36,7 @@ logs *args:
 # manage: Executes `manage.py` command.
 manage +args:
     @docker compose run --rm --user 1000 django python ./manage.py {{args}}
+
+# deps: install project dependencies in local virtual environment
+deps:
+    @pip install -r requirements/local.txt
