@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
 
 
 class AnonymousRequiredMixin(UserPassesTestMixin):
@@ -12,4 +12,4 @@ class AnonymousRequiredMixin(UserPassesTestMixin):
         return not self.request.user.is_authenticated
 
     def handle_no_permission(self):
-        return HttpResponseRedirect(settings.LOGIN_REDIRECT_URL)
+        return redirect(settings.LOGIN_REDIRECT_URL)

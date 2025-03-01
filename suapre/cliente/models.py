@@ -11,7 +11,7 @@ class Cliente(models.Model):
         return f"{self.nome} - {self.subdominio} - {self.ativo}"
 
 
-class ClienteUsuario(models.Model):
+class UsuarioCliente(models.Model):
     usuario = models.OneToOneField(get_user_model(), on_delete=models.CASCADE)
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
 

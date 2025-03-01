@@ -1,12 +1,12 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 
-from .models import ClienteUsuario
+from .models import UsuarioCliente
 
 User = get_user_model()
 
 
-class ClienteUsuarioBackend(ModelBackend):
+class UsuarioClienteBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
         """
         Autentica via subdomínio (request.cliente).
@@ -26,8 +26,8 @@ class ClienteUsuarioBackend(ModelBackend):
             return user
 
         try:
-            ClienteUsuario.objects.get(usuario=user, cliente=request.cliente)
-        except ClienteUsuario.DoesNotExist:
+            UsuarioCliente.objects.get(usuario=user, cliente=request.cliente)
+        except UsuarioCliente.DoesNotExist:
             return None
 
         return user

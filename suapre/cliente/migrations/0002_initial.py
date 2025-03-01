@@ -16,12 +16,12 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.AddField(
-            model_name='clienteusuario',
+            model_name='usuariocliente',
             name='usuario',
             field=models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL),
         ),
         migrations.AlterUniqueTogether(
-            name='clienteusuario',
+            name='usuariocliente',
             unique_together={('usuario', 'cliente')},
         ),
     ]
