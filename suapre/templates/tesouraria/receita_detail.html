@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Detalhes da Receita
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-5xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Detalhes da Receita</h1>
+    <!-- Dados da Receita -->
+    <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Dados da Receita</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Fonte:</span>
+          {{ receita.fonte }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Descrição:</span>
+          {{ receita.descricao|default:"Não informada" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Valor:</span>
+          R$ {{ receita.valor|floatformat:2 }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Data de Recebimento:</span>
+          {{ receita.data_recebimento|date:"d/m/Y" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Exercício:</span>
+          {{ receita.exercicio }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Conta Bancária:</span>
+          {{ receita.transacao.conta_bancaria }}
+        </div>
+      </div>
+    </div>
+    <!-- Anexos -->
+    {% if receita.anexos.exists %}
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Anexos</h2>
+        <div class="grid grid-cols-1 gap-4 mt-4">
+          {% for anexo in receita.anexos.all %}
+            <div class="rounded-lg p-4 bg-white shadow-sm">
+              <p class="text-gray-700">
+                <span class="font-semibold">Tipo:</span>
+                {{ anexo.get_tipo_display }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Arquivo:</span>
+                <a href="{% url 'arquivo_download' anexo.arquivo.pk %}"
+                   target="_blank"
+                   class="text-blue-600 hover:text-blue-800 font-semibold">{{ anexo.arquivo.nome_original }}</a>
+              </p>
+              {% if anexo.arquivo.descricao %}
+                <p class="text-gray-700">
+                  <span class="font-semibold">Descrição:</span>
+                  {{ anexo.arquivo.descricao }}
+                </p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <!-- Transação Financeira -->
+    <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Transação Financeira</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Valor:</span>
+          R$ {{ receita.transacao.valor|floatformat:2 }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Data da Transação:</span>
+          {{ receita.transacao.data_transacao|date:"d/m/Y" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Status:</span>
+          {{ receita.transacao.get_status_display }}
+        </div>
+      </div>
+    </div>
+    <!-- Ações -->
+    <div class="mt-6 flex justify-end">
+      <a href="{% url 'receitas_list' %}"
+         class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+        Voltar
+      </a>
+    </div>
+  </div>
+{% endblock content %}

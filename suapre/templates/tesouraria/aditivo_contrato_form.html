@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Novo Aditivo de Contrato
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-lg mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Novo Aditivo de Contrato</h1>
+    <p class="text-center mb-4 text-gray-700">Contrato: {{ contrato }}</p>
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      <div>
+        <label for="nova_data_inicio"
+               class="block text-sm font-medium text-gray-700 mb-1">Nova Data de Início</label>
+        <input type="date"
+               id="nova_data_inicio"
+               name="nova_data_inicio"
+               required
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+               value="{{ form.nova_data_inicio.value|default_if_none:'' }}" />
+        {% if form.nova_data_inicio.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.nova_data_inicio.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="nova_data_fim"
+               class="block text-sm font-medium text-gray-700 mb-1">Nova Data de Fim</label>
+        <input type="date"
+               id="nova_data_fim"
+               name="nova_data_fim"
+               required
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"
+               value="{{ form.nova_data_fim.value|default_if_none:'' }}" />
+        {% if form.nova_data_fim.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.nova_data_fim.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="arquivo_aditivo_assinado_file"
+               class="block text-sm font-medium text-gray-700 mb-1">Arquivo do Aditivo Assinado</label>
+        <input type="file"
+               id="arquivo_aditivo_assinado_file"
+               name="arquivo_aditivo_assinado_file"
+               required
+               class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
+        {% if form.arquivo_aditivo_assinado_file.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.arquivo_aditivo_assinado_file.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="arquivo_publicacao_file"
+               class="block text-sm font-medium text-gray-700 mb-1">Arquivo de Publicação</label>
+        <input type="file"
+               id="arquivo_publicacao_file"
+               name="arquivo_publicacao_file"
+               required
+               class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
+        {% if form.arquivo_publicacao_file.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.arquivo_publicacao_file.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <button type="submit"
+              class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 cursor-pointer">
+        Salvar
+      </button>
+    </form>
+  </div>
+{% endblock content %}

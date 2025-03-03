@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Pagamento da Despesa
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Pagamento da Despesa</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Valor Pago</label>
+          {{ form.valor_pago }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Data do Pagamento</label>
+          {{ form.data_pagamento }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Exercício</label>
+          {{ form.exercicio }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Conta Bancária</label>
+          {{ form.conta_bancaria }}
+        </div>
+      </div>
+      <!-- Anexos -->
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Anexos</h2>
+        {{ arquivo_formset.management_form }}
+        <div id="formset-container" class="mb-2">
+          {% for form in arquivo_formset %}
+            <div class="form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+              {{ form.non_field_errors }}
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.arquivo.label }}</label>
+                  {{ form.arquivo }}
+                  {{ form.arquivo.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.descricao.label }}</label>
+                  {{ form.descricao }}
+                  {{ form.descricao.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.tipo.label }}</label>
+                  {{ form.tipo }}
+                  {{ form.tipo.errors }}
+                </div>
+              </div>
+              <!-- Botão para remover o formulário -->
+              <div class="flex justify-end">
+                <button type="button"
+                        class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+                  Remover
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="flex justify-end">
+          <button type="button"
+                  id="add-form"
+                  class="cursor-pointer bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+            Adicionar
+          </button>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <a href="{% url 'despesa_detail' form.despesa.pk %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+          Voltar
+        </a>
+        <button type="submit"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+          Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock content %}

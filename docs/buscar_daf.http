@@ -1,0 +1,9 @@
+POST https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/consulta
+Content-Type: application/json
+
+{
+    "codigoBeneficiario": 3768,
+    "codigoFundo": 51,
+    "dataInicio": "01.01.2025",
+    "dataFim": "31.01.2025"
+}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Adicionar Item ao Ementário
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-lg mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Adicionar Item ao Ementário de Despesa</h1>
+    <!-- Formulário -->
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+      <div>
+        <label for="codigo" class="block text-sm font-medium text-gray-700 mb-1">Código</label>
+        <input type="text"
+               id="codigo"
+               name="codigo"
+               required
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
+        {% if form.codigo.errors %}<p class="text-red-500 text-sm mt-1">{{ form.codigo.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="especificacao"
+               class="block text-sm font-medium text-gray-700 mb-1">Especificação</label>
+        <input type="text"
+               id="especificacao"
+               name="especificacao"
+               required
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
+        {% if form.especificacao.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.especificacao.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="codigo_superior"
+               class="block text-sm font-medium text-gray-700 mb-1">Código Superior</label>
+        <input type="text"
+               id="codigo_superior"
+               name="codigo_superior"
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
+        {% if form.codigo_superior.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ form.codigo_superior.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="escrituracao"
+               class="block text-sm font-medium text-gray-700 mb-1">Escrituração</label>
+        <input type="text"
+               id="escrituracao"
+               name="escrituracao"
+               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
+        {% if form.escrituracao.errors %}<p class="text-red-500 text-sm mt-1">{{ form.escrituracao.errors.0 }}</p>{% endif %}
+      </div>
+      <button type="submit"
+              class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+        Salvar
+      </button>
+    </form>
+  </div>
+{% endblock content %}

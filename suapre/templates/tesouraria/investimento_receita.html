@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Investimento Receita
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">
+        Índices de Investimento do Exercício {{ exercicio.ano|stringformat:"s" }}
+      </h1>
+    </div>
+    <p class="mb-2">Receita recebida no exercício: {{ total_receita }}</p>
+    <!-- Tabela de Índices de Investimento -->
+    <div class="overflow-x-auto mb-6 rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Fundo Municipal</th>
+            <th class="px-4 md:px-6 py-3 text-left">Total Investido</th>
+            <th class="px-4 md:px-6 py-3 text-left">Percentual Mínimo</th>
+            <th class="px-4 md:px-6 py-3 text-left">Porcentagem Alcançada</th>
+            <th class="px-4 md:px-6 py-3 text-left">Meta Atendida?</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for indice in indices %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+              <td class="px-4 md:px-6 py-4">{{ indice.fundo_municipal.nome }}</td>
+              <td class="px-4 md:px-6 py-4">{{ indice.total_investido }}</td>
+              <td class="px-4 md:px-6 py-4">{{ indice.percentual_minimo|floatformat:2 }}%</td>
+              <td class="px-4 md:px-6 py-4">{{ indice.percentage|floatformat:2 }}%</td>
+              <td class="px-4 md:px-6 py-4">
+                {% if indice.atendido %}
+                  <span class="text-green-600 font-semibold">Sim</span>
+                {% else %}
+                  <span class="text-red-600 font-semibold">Não</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">
+                Nenhum índice configurado para este exercício.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock content %}

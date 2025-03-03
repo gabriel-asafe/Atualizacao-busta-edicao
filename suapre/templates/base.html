@@ -1,7 +1,7 @@
 {% load static i18n %}
 
-<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
   <head>
     <meta charset="utf-8" />
@@ -17,54 +17,211 @@
     <meta name="author" content="Pedro Gobira Pereira" />
     <link rel="icon" href="{% static 'images/favicons/favicon.ico' %}" />
     {% block css %}
-      <!-- Your stuff: Third-party CSS libraries go here -->
-      <!-- This file stores project-specific CSS -->
+      <!-- CSS do projeto -->
       <link href="{% static 'css/project.css' %}" rel="stylesheet" />
       <link href="{% static 'css/output.css' %}" rel="stylesheet" />
+      <!-- Ícones do Material Icons -->
+      <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+            rel="stylesheet" />
     {% endblock css %}
-    <!-- Le javascript
-    ================================================== -->
-    {# Placed at the top of the document so pages load faster with defer #}
     {% block javascript %}
-      <!-- Your stuff: Third-party javascript libraries go here -->
-      <!-- place project specific Javascript in this file -->
+      <!-- Scripts principais -->
       <script defer src="{% static 'js/project.js' %}"></script>
     {% endblock javascript %}
   </head>
-  <body class="{% block bodyclass %}{% endblock bodyclass %}">
-    {% block body %}
-      <div class="container">
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-dismissible {% if message.tags %}alert-{{ message.tags }}{% endif %}">
-              {{ message }}
-              <button type="button"
-                      class="btn-close"
-                      data-bs-dismiss="alert"
-                      aria-label="Close"></button>
-            </div>
-          {% endfor %}
-        {% endif %}
-        {% block main %}
-          {% block content %}
-            <p>Use this document as a way to quick start any new project.</p>
-          {% endblock content %}
-        {% endblock main %}
+  <body class="bg-gray-100 text-gray-900 font-sans antialiased {% block bodyclass %}{% endblock bodyclass %}">
+    <!-- Navbar para telas pequenas -->
+    <nav class="bg-white shadow-md p-4 flex justify-between items-center md:hidden">
+      <span class="text-lg font-semibold">{% firstof user.first_name user.username %}</span>
+      <button id="hamburger-menu"
+              class="text-gray-700 focus:outline-none cursor-pointer">
+        <span class="material-icons text-3xl">menu</span>
+      </button>
+    </nav>
+    <!-- Sidebar -->
+    <aside id="sidebar"
+           class="bg-white shadow-md w-64 h-screen fixed top-0 left-0 flex flex-col justify-between overflow-y-auto transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out md:block">
+      <div class="p-4">
+        <nav class="space-y-2">
+          <a href="{% url 'home' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">bar_chart</span>
+            <span class="ml-2">Pendências</span>
+          </a>
+          <a href="{% url 'investimento_receita' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">assignment_late</span>
+            <span class="ml-2">Índices de Investimento</span>
+          </a>
+          <a href="{% url 'exercicios_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">calendar_today</span>
+            <span class="ml-2">Exercícios</span>
+          </a>
+          <a href="{% url 'fornecedores_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">people</span>
+            <span class="ml-2">Fornecedores</span>
+          </a>
+          <a href="{% url 'contratos_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">assignment</span>
+            <span class="ml-2">Contratos</span>
+          </a>
+          <a href="{% url 'fundo_municipal_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">savings</span>
+            <span class="ml-2">Fundos Municipais</span>
+          </a>
+          <a href="{% url 'contas_bancarias_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">account_balance</span>
+            <span class="ml-2">Contas Bancárias</span>
+          </a>
+          <a href="{% url 'despesa_ementario_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">category</span>
+            <span class="ml-2">Ementários de Despesa</span>
+          </a>
+          <a href="{% url 'fontes_receita_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">trending_up</span>
+            <span class="ml-2">Fontes de Receita</span>
+          </a>
+          <a href="{% url 'receitas_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">attach_money</span>
+            <span class="ml-2">Receitas</span>
+          </a>
+          <a href="{% url 'despesas_list' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">payment</span>
+            <span class="ml-2">Despesas</span>
+          </a>
+          <a href="{% url 'usuario:sair' %}"
+             class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+            <span class="material-icons align-middle">logout</span>
+            <span class="ml-2">Sair</span>
+          </a>
+        </nav>
       </div>
-    {% endblock body %}
-    <!-- /container -->
+    </aside>
+    <!-- Menu de sobreposição para telas pequenas -->
+    <div id="mobile-menu"
+         class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex flex-col items-center justify-start text-white hidden overflow-y-auto">
+      <button id="close-menu"
+              class="absolute top-4 right-4 text-3xl cursor-pointer">
+        <span class="material-icons">close</span>
+      </button>
+      <nav class="text-lg space-y-4 mt-16 p-6 w-full max-w-xs">
+        <a href="{% url 'home' %}" class="block py-2">Pendências</a>
+        <a href="{% url 'investimento_receita' %}" class="block py-2">Índices de Investimento</a>
+        <a href="{% url 'exercicios_list' %}" class="block py-2">Exercícios</a>
+        <a href="{% url 'fornecedores_list' %}" class="block py-2">Fornecedores</a>
+        <a href="{% url 'contratos_list' %}" class="block py-2">Contratos</a>
+        <a href="{% url 'fundo_municipal_list' %}" class="block py-2">Fundos Municipais</a>
+        <a href="{% url 'contas_bancarias_list' %}" class="block py-2">Contas Bancárias</a>
+        <a href="{% url 'despesa_ementario_list' %}" class="block py-2">Ementários de Despesa</a>
+        <a href="{% url 'fontes_receita_list' %}" class="block py-2">Fontes de Receita</a>
+        <a href="{% url 'receitas_list' %}" class="block py-2">Receitas</a>
+        <a href="{% url 'despesas_list' %}" class="block py-2">Despesas</a>
+        <a href="{% url 'usuario:sair' %}" class="block py-2 text-red-500">Sair</a>
+      </nav>
+    </div>
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 md:ml-64 p-4">
+      <div class="container mx-auto max-w-7xl">
+        {% if messages %}
+          <div class="mb-4">
+            {% for message in messages %}
+              <div class="px-4 py-3 rounded-lg shadow-md text-white {% if message.tags == 'success' %} bg-green-500 {% elif message.tags == 'error' %} bg-red-500 {% elif message.tags == 'warning' %} bg-yellow-500 {% elif message.tags == 'info' %} bg-blue-500 {% else %} bg-gray-500 {% endif %}">
+                <p>{{ message }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}
+        {% endblock content %}
+      </div>
+    </main>
     {% block modal %}
     {% endblock modal %}
     {% block inline_javascript %}
-      {% comment %}
-    Script tags with only code, no src (defer by default). To run
-    with a "defer" so that you run inline code:
-    <script>
-      window.addEventListener('DOMContentLoaded', () => {
-        /* Run whatever you want */
-      });
-    </script>
-      {% endcomment %}
+      <script>
+        // Abertura e fechamento do menu móvel
+        document.getElementById('hamburger-menu').addEventListener('click', function() {
+          document.getElementById('mobile-menu').classList.remove('hidden');
+        });
+        document.getElementById('close-menu').addEventListener('click', function() {
+          document.getElementById('mobile-menu').classList.add('hidden');
+        });
+
+        // Função para formatar número de celular
+        function formatCelular(telefone) {
+          let numeros = telefone.replace(/\D/g, '');
+          if (numeros.length > 11) numeros = numeros.slice(0, 11);
+          if (numeros.length > 6) {
+            if (numeros.length === 11) {
+              return '(' + numeros.slice(0, 2) + ') ' + numeros.slice(2, 7) + '-' + numeros.slice(7);
+            } else {
+              return '(' + numeros.slice(0, 2) + ') ' + numeros.slice(2, 6) + '-' + numeros.slice(6);
+            }
+          } else if (numeros.length > 2) {
+            return '(' + numeros.slice(0, 2) + ') ' + numeros.slice(2);
+          } else if (numeros.length > 0) {
+            return '(' + numeros;
+          } else {
+            return '';
+          }
+        }
+
+        // Função para formatar CNPJ
+        function formatCNPJ(cnpj) {
+          let numeros = cnpj.replace(/\D/g, '');
+          if (numeros.length > 14) numeros = numeros.slice(0, 14);
+          if (numeros.length > 12) {
+            return numeros.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/, '$1.$2.$3/$4-$5');
+          } else if (numeros.length > 8) {
+            return numeros.replace(/^(\d{2})(\d{3})(\d{3})(\d{0,4}).*/, '$1.$2.$3/$4');
+          } else if (numeros.length > 5) {
+            return numeros.replace(/^(\d{2})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+          } else if (numeros.length > 2) {
+            return numeros.replace(/^(\d{2})(\d{0,3}).*/, '$1.$2');
+          } else {
+            return numeros;
+          }
+        }
+
+        // Função para formatar valor como moeda
+        function formatValor(valor) {
+          let numeros = valor.replace(/\D/g, '');
+          if (numeros === '') return '';
+          let valorFloat = parseFloat(numeros) / 100;
+          return valorFloat.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        }
+
+        // Aplicação das máscaras via eventos nos campos
+        document.addEventListener("DOMContentLoaded", function() {
+          document.querySelectorAll('.mask-celular').forEach(function(el) {
+            el.addEventListener('input', function() {
+              this.value = formatCelular(this.value);
+            });
+          });
+          document.querySelectorAll('.mask-cnpj').forEach(function(el) {
+            el.addEventListener('input', function() {
+              this.value = formatCNPJ(this.value);
+            });
+          });
+          document.querySelectorAll('.mask-valor').forEach(function(el) {
+            el.addEventListener('input', function() {
+              this.value = formatValor(this.value);
+            });
+          });
+        });
+      </script>
     {% endblock inline_javascript %}
   </body>
 </html>

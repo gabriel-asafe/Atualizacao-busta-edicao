@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Detalhes da Liquidação
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-5xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Detalhes da Liquidação</h1>
+    <!-- Dados da Liquidação -->
+    <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Dados da Liquidação</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Valor Liquidado:</span>
+          R$ {{ liquidacao.valor_liquidado|floatformat:2 }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Data da Liquidação:</span>
+          {{ liquidacao.data_liquidacao|date:"d/m/Y" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Exercício:</span>
+          {{ liquidacao.exercicio.ano|stringformat:"s" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Tomador:</span>
+          {{ liquidacao.tomador }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">É Investimento?</span>
+          {% if liquidacao.e_investimento %}
+            Sim
+          {% else %}
+            Não
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- Anexos -->
+    {% if liquidacao.anexos.exists %}
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Anexos</h2>
+        <div class="grid grid-cols-1 gap-4 mt-4">
+          {% for anexo in liquidacao.anexos.all %}
+            <div class="rounded-lg p-4 bg-white shadow-sm">
+              <p class="text-gray-700">
+                <span class="font-semibold">Tipo:</span>
+                {{ anexo.get_tipo_display }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Arquivo:</span>
+                <a href="{% url 'arquivo_download' anexo.arquivo.pk %}"
+                   target="_blank"
+                   class="text-blue-600 hover:text-blue-800 font-semibold">{{ anexo.arquivo.nome_original }}</a>
+              </p>
+              {% if anexo.arquivo.descricao %}
+                <p class="text-gray-700">
+                  <span class="font-semibold">Descrição:</span>
+                  {{ anexo.arquivo.descricao }}
+                </p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <!-- Ações -->
+    <div class="mt-6 flex justify-end">
+      <a href="{% url 'despesa_detail' liquidacao.despesa.pk %}"
+         class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+        Voltar
+      </a>
+    </div>
+  </div>
+{% endblock content %}

@@ -1,0 +1,787 @@
+import uuid
+from typing import override
+
+from django.db import models
+from django.db import transaction
+from django.db.models import Q
+from django.utils.timezone import now
+
+from suapre.cliente.models import Cliente
+
+# ====== CHOICES ======
+CONTRATO_STATUS_CHOICES = [
+    ("ativo", "Ativo"),
+    ("finalizado", "Finalizado"),
+    ("cancelado", "Cancelado"),
+]
+
+EXERCICIO_STATUS_CHOICES = [
+    ("ativo", "Em Curso"),
+    ("finalizado", "Finalizado"),
+]
+
+DOCUMENTO_TIPO_CHOICES = [
+    ("nota_fiscal", "Nota Fiscal"),
+    ("recibo", "Recibo"),
+    ("certidao", "Certidão"),
+    ("boleto", "Boleto Bancário"),
+    ("fatura", "Fatura"),
+    ("cupom_fiscal", "Cupom Fiscal"),
+    ("outro", "Outro"),
+]
+
+TRANSACAO_TIPO_CHOICES = [
+    ("entrada", "Entrada"),
+    ("saida", "Saída"),
+]
+
+TRANSACAO_STATUS_CHOICES = [
+    ("pendente", "Pendente"),
+    ("autorizado", "Autorizado"),
+    ("realizado", "Realizado"),
+    ("cancelado", "Cancelado"),
+]
+
+DESPESA_STATUS_CHOICES = [
+    ("empenhada", "Empenhada"),
+    ("liquidada", "Liquidada"),
+    ("paga", "Paga"),
+    ("cancelada", "Cancelada"),
+]
+
+RESTO_STATUS_CHOICES = [
+    ("inscrito", "Inscrito"),
+    ("cancelado", "Cancelado"),
+    ("pago", "Pago"),
+]
+
+LICITACAO_TIPO_CHOICES = [
+    ("dispensa de licitacao", "Dispensa de Licitação"),
+    ("inexigibilidade", "Inexigibilidade"),
+    ("pregao eletronico", "Pregão Eletrônico"),
+    ("concorrencia eletronica", "Concorrência Eletrônica"),
+]
+
+FUNDO_MUNICIPAL_STATUS_CHOICES = [
+    ("ativo", "Ativo"),
+    ("inativo", "Inativo"),
+]
+
+# ====== MODELOS ======
+
+
+class Arquivo(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="arquivos",
+    )
+    nome_original = models.CharField(max_length=255)
+    arquivo = models.FileField(upload_to="arquivos/")
+    descricao = models.TextField(blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nome_original
+
+    @override
+    def save(self, *args, **kwargs):
+        if self.arquivo and not self.nome_original:
+            self.nome_original = self.arquivo.name
+            self.arquivo.name = self.generate_filename()
+        super().save(*args, **kwargs)
+
+    def generate_filename(self):
+        """
+        Gera um nome de arquivo único sem se preocupar com a extensão.
+        Formato: {cliente_id}_{timestamp}_{uuid}
+        """
+        cliente_id = self.cliente.id if self.cliente else "0"
+        timestamp = now().strftime("%Y%m%d%H%M%S")
+        random_uuid = uuid.uuid4().hex[:8]
+        return f"{cliente_id}_{timestamp}_{random_uuid}"
+
+
+class Exercicio(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="exercicios",
+    )
+    ano = models.IntegerField()
+    descricao = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=EXERCICIO_STATUS_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "ano")
+        verbose_name = "Exercício Financeiro"
+        verbose_name_plural = "Exercícios Financeiros"
+
+    def __str__(self):
+        return f"{self.ano}"
+
+
+class FundoMunicipal(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="fundos_municipais",
+    )
+    nome = models.CharField(max_length=255)
+    descricao = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=10,
+        choices=FUNDO_MUNICIPAL_STATUS_CHOICES,
+        default="ativo",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Fundo Municipal"
+        verbose_name_plural = "Fundos Municipais"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "nome"],
+                name="unique_cliente_nome_ativo",
+                # Applies uniqueness only when status is "ativo"
+                condition=Q(status="ativo"),
+            ),
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
+class ContaBancaria(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="contas_bancarias",
+    )
+    banco = models.TextField()
+    agencia = models.TextField()
+    numero_conta = models.TextField()
+    descricao = models.TextField(blank=True)
+    saldo_atual = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        default=0.00,
+    )
+    fundo_municipal = models.ForeignKey(
+        FundoMunicipal,
+        on_delete=models.CASCADE,
+        related_name="fundos_municipais",
+        blank=True,
+        null=True,
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "banco", "agencia", "numero_conta")
+        verbose_name = "Conta Bancária"
+        verbose_name_plural = "Contas Bancárias"
+
+    def __str__(self):
+        return (
+            f"{self.banco} - {self.numero_conta} - "
+            f"{self.descricao} - {self.fundo_municipal}"
+        )
+
+
+class Fornecedor(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="fornecedores",
+    )
+    nome = models.TextField()
+    cnpj = models.TextField()
+    email = models.EmailField(blank=True)
+    telefone = models.TextField(blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "cnpj")
+        verbose_name = "Fornecedor"
+        verbose_name_plural = "Fornecedores"
+
+    def __str__(self):
+        return self.nome
+
+
+class Contrato(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="contratos",
+    )
+    fornecedor = models.ForeignKey(
+        Fornecedor,
+        on_delete=models.CASCADE,
+        related_name="contratos",
+    )
+    descricao = models.TextField()
+    valor_total = models.DecimalField(max_digits=15, decimal_places=2)
+    saldo = models.DecimalField(max_digits=15, decimal_places=2)
+    data_inicio = models.DateField()
+    data_fim = models.DateField()
+    status = models.CharField(max_length=10, choices=CONTRATO_STATUS_CHOICES)
+    tipo_licitacao = models.CharField(max_length=255, choices=LICITACAO_TIPO_CHOICES)
+    numero_licitatorio = models.IntegerField()
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="contratos",
+    )
+    numero_administrativo = models.IntegerField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "exercicio", "fornecedor", "descricao"],
+                name="unique_cliente_exercicio_fornecedor_descricao",
+            ),
+            models.UniqueConstraint(
+                fields=[
+                    "cliente",
+                    "exercicio",
+                    "tipo_licitacao",
+                    "numero_licitatorio",
+                ],
+                name=("unique_cliente_exercicio_tipolicitacao_numerolicitatorio"),
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "exercicio", "numero_administrativo"],
+                name="unique_cliente_exercicio_numeroadministrativo",
+            ),
+        ]
+        verbose_name = "Contrato"
+        verbose_name_plural = "Contratos"
+
+    def __str__(self):
+        return (
+            f"{self.get_tipo_licitacao_display()} "
+            f"{self.numero_licitatorio:03d}/{self.exercicio.ano}"
+        )
+
+
+class ContratoAnexo(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    contrato = models.ForeignKey(
+        Contrato,
+        on_delete=models.CASCADE,
+        related_name="anexos",
+    )
+    arquivo = models.ForeignKey(Arquivo, on_delete=models.CASCADE)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "contrato", "arquivo")
+        verbose_name = "Anexo do Contrato"
+        verbose_name_plural = "Anexos do Contrato"
+
+    def __str__(self):
+        return f"Anexo para {self.contrato.descricao} - {self.arquivo.nome_original}"
+
+
+class AditivoContrato(models.Model):
+    contrato = models.ForeignKey(
+        Contrato,
+        on_delete=models.CASCADE,
+        related_name="aditivos",
+    )
+    data_inicio_anterior = models.DateField(
+        verbose_name="Data Início Anterior",
+    )
+    data_fim_anterior = models.DateField(verbose_name="Data Fim Anterior")
+    nova_data_inicio = models.DateField(verbose_name="Nova Data de Início")
+    nova_data_fim = models.DateField(verbose_name="Nova Data de Fim")
+    arquivo_aditivo_assinado = models.ForeignKey(
+        Arquivo,
+        on_delete=models.CASCADE,
+        related_name="aditivos_assinados",
+    )
+    arquivo_publicacao = models.ForeignKey(
+        Arquivo,
+        on_delete=models.CASCADE,
+        related_name="aditivos_publicados",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Aditivo do Contrato {self.contrato.id}"
+
+    @override
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            if not self.pk:
+                self.data_inicio_anterior = self.contrato.data_inicio
+                self.data_fim_anterior = self.contrato.data_fim
+                self.contrato.data_inicio = self.nova_data_inicio
+                self.contrato.data_fim = self.nova_data_fim
+                self.contrato.save()
+            super().save(*args, **kwargs)
+
+
+class EmentarioDespesa(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="ementario_despesa",
+    )
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="ementario_despesa",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "exercicio")
+        verbose_name = "Ementário de Despesa"
+        verbose_name_plural = "Ementários de Despesa"
+
+    def __str__(self):
+        return f"{self.cliente.nome} - {self.exercicio}"
+
+
+class EmentarioDespesaItem(models.Model):
+    ementario = models.ForeignKey(
+        EmentarioDespesa,
+        on_delete=models.CASCADE,
+        related_name="itens",
+    )
+    codigo = models.CharField(max_length=20)
+    especificacao = models.CharField(max_length=255)
+    codigo_superior = models.CharField(max_length=20, blank=True)
+    escrituracao = models.CharField(max_length=50, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("ementario", "codigo")
+        verbose_name = "Item de Ementário de Despesa"
+        verbose_name_plural = "Itens de Ementário de Despesa"
+
+    def __str__(self):
+        return f"{self.ementario} - {self.codigo} - {self.especificacao}"
+
+
+class FonteReceita(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="fontes_receita",
+    )
+    nome = models.TextField()
+    descricao = models.TextField(blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "nome")
+        verbose_name = "Fonte de Receita"
+        verbose_name_plural = "Fontes de Receita"
+
+    def __str__(self):
+        return self.nome
+
+
+class TransacaoFinanceira(models.Model):
+    """Transação financeira, que pode ser uma entrada ou saída de recursos."""
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="transacoes_financeiras",
+    )
+    tipo = models.CharField(max_length=10, choices=TRANSACAO_TIPO_CHOICES)
+    descricao = models.TextField()
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="transacoes",
+    )
+    conta_bancaria = models.ForeignKey(
+        ContaBancaria,
+        on_delete=models.CASCADE,
+        related_name="transacoes",
+    )
+    valor = models.DecimalField(max_digits=15, decimal_places=2)
+    data_transacao = models.DateField()
+    status = models.CharField(
+        max_length=10,
+        choices=TRANSACAO_STATUS_CHOICES,
+        default="pendente",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} - {self.valor}"
+
+
+class TransferenciaBancaria(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="transferencias_bancarias",
+    )
+    transacao_saida = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="transferencias_saida",
+    )
+    transacao_entrada = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="transferencias_entrada",
+    )
+    descricao = models.TextField()
+    data_transferencia = models.DateField()
+    valor = models.DecimalField(max_digits=15, decimal_places=2)
+    status = models.CharField(
+        max_length=10,
+        choices=TRANSACAO_STATUS_CHOICES,
+        default="pendente",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Transferência de {self.valor}"
+
+
+class Receita(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="receitas",
+    )
+    transacao = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="receitas",
+    )
+    fonte = models.ForeignKey(
+        FonteReceita,
+        on_delete=models.CASCADE,
+        related_name="receitas",
+    )
+    descricao = models.TextField(blank=True)
+    valor = models.DecimalField(max_digits=15, decimal_places=2)
+    data_recebimento = models.DateField()
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="receitas",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Receita: {self.valor}"
+
+
+class Despesa(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="despesas",
+    )
+    descricao = models.TextField()
+    valor_total = models.DecimalField(max_digits=15, decimal_places=2)
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="despesas",
+    )
+    fornecedor = models.ForeignKey(
+        Fornecedor,
+        on_delete=models.CASCADE,
+        related_name="empenhos",
+    )
+    contrato = models.ForeignKey(
+        Contrato,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="empenhos",
+    )
+    categoria = models.ForeignKey(
+        EmentarioDespesaItem,
+        on_delete=models.CASCADE,
+        related_name="empenhos",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=DESPESA_STATUS_CHOICES,
+        default="empenhada",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Despesa"
+        verbose_name_plural = "Despesas"
+
+    def __str__(self):
+        return f"Despesa {self.id} - {self.descricao} - {self.get_status_display()}"
+
+
+class Empenho(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="empenhos",
+    )
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="empenhos",
+    )
+    valor_empenhado = models.DecimalField(max_digits=15, decimal_places=2)
+    data_empenho = models.DateField()
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="empenhos",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Empenho"
+        verbose_name_plural = "Empenhos"
+
+    def __str__(self):
+        return f"Empenho {self.id} - {self.fornecedor.nome} - R$ {self.valor_empenhado}"
+
+
+class Liquidacao(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="liquidacoes",
+    )
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="liquidacoes",
+    )
+    valor_liquidado = models.DecimalField(max_digits=15, decimal_places=2)
+    data_liquidacao = models.DateField(default=now)
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="liquidacoes",
+    )
+    tomador = models.ForeignKey(
+        FundoMunicipal,
+        on_delete=models.CASCADE,
+        related_name="liquidacoes",
+    )
+    e_investimento = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Liquidação"
+        verbose_name_plural = "Liquidações"
+
+    def __str__(self):
+        return (
+            f"Liquidação {self.id} - {self.despesa.descricao} - "
+            f"R$ {self.valor_liquidado}"
+        )
+
+
+class LiquidacaoAnexo(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    liquidacao = models.ForeignKey(
+        Liquidacao,
+        on_delete=models.CASCADE,
+        related_name="anexos",
+    )
+    arquivo = models.ForeignKey(Arquivo, on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=20, choices=DOCUMENTO_TIPO_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "liquidacao", "arquivo")
+        verbose_name = "Anexo da Liquidação"
+        verbose_name_plural = "Anexos da Liquidação"
+
+    def __str__(self):
+        return f"Anexo para {self.liquidacao} - {self.arquivo.nome_original}"
+
+
+class Pagamento(models.Model):
+    """Pagamento da despesa, gerando uma transação financeira de saída."""
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="pagamentos",
+    )
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="pagamentos",
+    )
+    transacao = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="pagamentos",
+    )
+    valor_pago = models.DecimalField(max_digits=15, decimal_places=2)
+    data_pagamento = models.DateField(default=now)
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="pagamentos",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Pagamento"
+        verbose_name_plural = "Pagamentos"
+
+    def __str__(self):
+        return f"Pagamento {self.id} - {self.despesa.descricao} - R$ {self.valor_pago}"
+
+
+class RestoAPagar(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="restos_a_pagar",
+    )
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="restos_a_pagar",
+    )
+    exercicio_origem = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="restos_origem",
+    )
+    exercicio_inscricao = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="restos_inscricao",
+    )
+    valor = models.DecimalField(max_digits=15, decimal_places=2)
+    status = models.CharField(
+        max_length=10,
+        choices=RESTO_STATUS_CHOICES,
+        default="inscrito",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Resto a Pagar: {self.valor} - {self.get_status_display()}"
+
+
+class ReceitaAnexo(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    receita = models.ForeignKey(
+        Receita,
+        on_delete=models.CASCADE,
+        related_name="anexos",
+    )
+    arquivo = models.ForeignKey(Arquivo, on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=20, choices=DOCUMENTO_TIPO_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "receita", "arquivo")
+        verbose_name = "Anexo da Receita"
+        verbose_name_plural = "Anexos da Receita"
+
+    def __str__(self):
+        return f"Anexo para {self.receita} - {self.arquivo.nome_original}"
+
+
+class IndiceMinimoInvestimento(models.Model):
+    """Configura o índice mínimo de investimento exigido para um Fundo
+    Municipal em um determinado exercício.
+
+    Exemplo de uso:
+      - Para o FundoMunicipal de nome "SAÚDE", o percentual mínimo deve ser 15.00,
+      - Para o FundoMunicipal de nome "EDUCAÇÃO", o percentual mínimo deve ser 25.00.
+    """
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento",
+    )
+    fundo_municipal = models.ForeignKey(
+        FundoMunicipal,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento",
+    )
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento",
+    )
+    percentual_minimo = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        help_text=(
+            "Percentual mínimo exigido "
+            "(por exemplo, 15.00 para SAÚDE e 25.00 para EDUCAÇÃO)"
+        ),
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Índice Mínimo de Investimento"
+        verbose_name_plural = "Índices Mínimos de Investimento"
+        unique_together = (("cliente", "fundo_municipal", "exercicio"),)
+
+    def __str__(self):
+        return (
+            f"{self.fundo_municipal.nome} - {self.percentual_minimo}% "
+            f"no exercício {self.exercicio}"
+        )
+
+
+class PagamentoAnexo(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    pagamento = models.ForeignKey(
+        Pagamento,
+        on_delete=models.CASCADE,
+        related_name="anexos",
+    )
+    arquivo = models.ForeignKey(Arquivo, on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=20, choices=DOCUMENTO_TIPO_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "pagamento", "arquivo")
+        verbose_name = "Anexo do Pagamento"
+        verbose_name_plural = "Anexos do Pagamento"
+
+    def __str__(self):
+        return f"Anexo para {self.pagamento} - {self.arquivo.nome_original}"

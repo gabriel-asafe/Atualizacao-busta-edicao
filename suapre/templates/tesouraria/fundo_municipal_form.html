@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Novo Fundo Municipal
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-lg mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Novo Fundo Municipal</h1>
+    <form method="post" class="space-y-8">
+      {% csrf_token %}
+      <!-- Display form-wide errors if any -->
+      {% if form.non_field_errors %}
+        <div class="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <!-- Campos do Fundo Municipal -->
+      <div class="grid grid-cols-1 gap-4 mt-4">
+        {% for field in form %}
+          <div class="flex flex-col">
+            <label for="{{ field.id_for_label }}" class="font-semibold text-gray-700">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-red-600 text-sm mt-1">
+                {% for error in field.errors %}<p class="bg-red-100 p-2 rounded-md">{{ error }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <!-- Botão de Salvar -->
+      <div class="flex justify-end mt-6 gap-2">
+        <a href="{% url 'fundo_municipal_list' %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Voltar
+        </a>
+        <button type="submit"
+                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Salvar</button>
+      </div>
+    </form>
+  </div>
+{% endblock content %}

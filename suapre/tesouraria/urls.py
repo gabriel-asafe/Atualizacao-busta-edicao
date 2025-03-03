@@ -1,0 +1,141 @@
+from django.urls import path
+
+from .views import AditivoContratoCreateView
+from .views import ContaBancariaCreateView
+from .views import ContaBancariaDetailView
+from .views import ContaBancariaListView
+from .views import ContratoCreateView
+from .views import ContratoDetailView
+from .views import ContratoListView
+from .views import DespesaCreateView
+from .views import DespesaDetailView
+from .views import DespesaListView
+from .views import EmentarioDespesaCreateView
+from .views import EmentarioDespesaDetailView
+from .views import EmentarioDespesaItemCreateView
+from .views import EmentarioDespesaListView
+from .views import EmpenhoLiquidacaoListView
+from .views import ExercicioCreateView
+from .views import ExercicioListView
+from .views import FonteReceitaCreateView
+from .views import FonteReceitaListView
+from .views import FornecedorCreateView
+from .views import FornecedorDetailView
+from .views import FornecedorListView
+from .views import FundoMunicipalCreateView
+from .views import FundoMunicipalDetailView
+from .views import FundoMunicipalListView
+from .views import InvestimentoReceitaView
+from .views import LiquidacaoCreateView
+from .views import LiquidacaoDetailView
+from .views import PagamentoCreateView
+from .views import ReceitaCreateView
+from .views import ReceitaDetailView
+from .views import ReceitaListView
+
+urlpatterns = [
+    path("exercicios/", ExercicioListView.as_view(), name="exercicios_list"),
+    path("exercicios/novo/", ExercicioCreateView.as_view(), name="exercicio_create"),
+    path("fornecedores/", FornecedorListView.as_view(), name="fornecedores_list"),
+    path(
+        "fornecedores/novo/",
+        FornecedorCreateView.as_view(),
+        name="fornecedor_create",
+    ),
+    path(
+        "contas-bancarias/",
+        ContaBancariaListView.as_view(),
+        name="contas_bancarias_list",
+    ),
+    path(
+        "contas-bancarias/novo/",
+        ContaBancariaCreateView.as_view(),
+        name="conta_bancaria_create",
+    ),
+    path("fontes-receita/", FonteReceitaListView.as_view(), name="fontes_receita_list"),
+    path(
+        "fontes-receita/novo/",
+        FonteReceitaCreateView.as_view(),
+        name="fonte_receita_create",
+    ),
+    path("contratos/", ContratoListView.as_view(), name="contratos_list"),
+    path("contratos/novo/", ContratoCreateView.as_view(), name="contrato_create"),
+    path("contratos/<int:pk>/", ContratoDetailView.as_view(), name="contrato_detail"),
+    path(
+        "contratos/<int:contrato_id>/aditivos/novo",
+        AditivoContratoCreateView.as_view(),
+        name="aditivo_contrato_create",
+    ),
+    path("despesas/", DespesaListView.as_view(), name="despesas_list"),
+    path("despesas/nova/", DespesaCreateView.as_view(), name="despesa_create"),
+    path("despesas/<int:pk>/", DespesaDetailView.as_view(), name="despesa_detail"),
+    path(
+        "despesas/<int:despesa_id>/liquidar/",
+        LiquidacaoCreateView.as_view(),
+        name="liquidacao_create",
+    ),
+    path(
+        "despesas/<int:pk>/pagar/",
+        PagamentoCreateView.as_view(),
+        name="pagamento_create",
+    ),
+    path(
+        "fornecedor/<int:pk>/",
+        FornecedorDetailView.as_view(),
+        name="fornecedor_detail",
+    ),
+    path(
+        "conta-bancaria/<int:pk>/",
+        ContaBancariaDetailView.as_view(),
+        name="conta_bancaria_detail",
+    ),
+    path("receitas/novo/", ReceitaCreateView.as_view(), name="receita_create"),
+    path("receitas/", ReceitaListView.as_view(), name="receitas_list"),
+    path("receitas/<int:pk>/", ReceitaDetailView.as_view(), name="receita_detail"),
+    path(
+        "despesas/ementarios/",
+        EmentarioDespesaListView.as_view(),
+        name="despesa_ementario_list",
+    ),
+    path(
+        "despesas/ementarios/<int:pk>/",
+        EmentarioDespesaDetailView.as_view(),
+        name="despesa_ementario_detail",
+    ),
+    path(
+        "despesas/ementarios/novo/",
+        EmentarioDespesaCreateView.as_view(),
+        name="despesa_ementario_create",
+    ),
+    path(
+        "despesas/ementarios/<int:ementario_id>/itens/novo/",
+        EmentarioDespesaItemCreateView.as_view(),
+        name="despesa_ementario_item_create",
+    ),
+    path(
+        "liquidacao/<int:pk>/",
+        LiquidacaoDetailView.as_view(),
+        name="liquidacao_detail",
+    ),
+    path(
+        "fundos-municipais/",
+        FundoMunicipalListView.as_view(),
+        name="fundo_municipal_list",
+    ),
+    path(
+        "fundos-municipais/novo",
+        FundoMunicipalCreateView.as_view(),
+        name="fundo_municipal_create",
+    ),
+    path(
+        "fundos-municipais/<int:pk>/",
+        FundoMunicipalDetailView.as_view(),
+        name="fundo_municipal_detail",
+    ),
+    path("empenhos-liquidacoes/", EmpenhoLiquidacaoListView.as_view(), name="home"),
+    path(
+        "investimento-receita/",
+        InvestimentoReceitaView.as_view(),
+        name="investimento_receita",
+    ),
+]

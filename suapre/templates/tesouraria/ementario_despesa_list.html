@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Ementários de Despesa
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Ementários de Despesa</h1>
+      <a href="{% url 'despesa_ementario_create' %}"
+         class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
+        Cadastrar
+      </a>
+    </div>
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Exercício</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for object in objects %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'despesa_ementario_detail' object.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ object.exercicio.ano|stringformat:"s" }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="3" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum ementário encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock content %}

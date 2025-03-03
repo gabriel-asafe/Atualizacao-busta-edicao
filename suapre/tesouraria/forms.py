@@ -1,0 +1,1183 @@
+from django import forms
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from .models import DOCUMENTO_TIPO_CHOICES
+from .models import AditivoContrato
+from .models import Arquivo
+from .models import ContaBancaria
+from .models import Contrato
+from .models import ContratoAnexo
+from .models import Despesa
+from .models import EmentarioDespesa
+from .models import EmentarioDespesaItem
+from .models import Empenho
+from .models import Exercicio
+from .models import FonteReceita
+from .models import Fornecedor
+from .models import FundoMunicipal
+from .models import Liquidacao
+from .models import Pagamento
+from .models import Receita
+from .models import TransacaoFinanceira
+
+
+class ExercicioForm(forms.ModelForm):
+    class Meta:
+        model = Exercicio
+        fields = ["ano", "descricao"]
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+
+    def clean_ano(self):
+        ano = self.cleaned_data.get("ano")
+        if Exercicio.objects.filter(cliente=self.cliente, ano=ano).exists():
+            error = "Já existe um exercício para este ano"
+            raise forms.ValidationError(error)
+        return ano
+
+
+class FornecedorForm(forms.ModelForm):
+    class Meta:
+        model = Fornecedor
+        fields = ["nome", "cnpj", "email", "telefone"]
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "cnpj": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "email": forms.EmailInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "telefone": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+
+    def clean_cnpj(self):
+        cnpj = self.cleaned_data.get("cnpj")
+        if Fornecedor.objects.filter(cliente=self.cliente, cnpj=cnpj).exists():
+            error = "Já existe um fornecedor com este CNPJ"
+            raise forms.ValidationError(error)
+        return cnpj
+
+
+class ContaBancariaForm(forms.ModelForm):
+    class Meta:
+        model = ContaBancaria
+        fields = [
+            "fundo_municipal",
+            "banco",
+            "agencia",
+            "numero_conta",
+            "descricao",
+            "saldo_atual",
+        ]
+        localized_fields = ("saldo_atual",)
+        labels = {
+            "fundo_municipal": "Fundo Municipal",
+            "agencia": "Agência",
+            "numero_conta": "Número da Conta",
+            "descricao": "Descrição",
+            "saldo_atual": "Saldo Atual",
+        }
+        widgets = {
+            "fundo_municipal": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+            "banco": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "agencia": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "numero_conta": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+            "descricao": forms.Textarea(
+                attrs={"class": "border rounded px-2 py-1 w-full", "rows": 3},
+            ),
+            "saldo_atual": forms.TextInput(
+                attrs={"class": "border rounded px-2 py-1 w-full"},
+            ),
+        }
+
+
+class FonteReceitaForm(forms.ModelForm):
+    class Meta:
+        model = FonteReceita
+        fields = ["nome", "descricao"]
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                },
+            ),
+        }
+
+
+class ContratoForm(forms.ModelForm):
+    termo_contrato_assinado = forms.FileField(
+        label="Termo de Contrato Assinado",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+    extrato_publicacao_contrato = forms.FileField(
+        label="Extrato de Publicação de Contrato",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = Contrato
+        fields = [
+            "fornecedor",
+            "tipo_licitacao",
+            "exercicio",
+            "numero_licitatorio",
+            "numero_administrativo",
+            "descricao",
+            "valor_total",
+            "saldo",
+            "data_inicio",
+            "data_fim",
+            "status",
+        ]
+        localized_fields = ("valor_total", "saldo")
+        labels = {
+            "tipo_licitacao": "Tipo de Licitação",
+            "exercicio": "Exercício",
+            "numero_licitatorio": "Número do Processo Licitatório",
+            "numero_administrativo": "Número do Processo Administrativo",
+            "descricao": "Descrição",
+            "valor_total": "Valor Total",
+            "saldo": "Saldo",
+            "data_inicio": "Data de Início",
+            "data_fim": "Data de Fim",
+            "status": "Status",
+        }
+        widgets = {
+            "fornecedor": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "tipo_licitacao": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "exercicio": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "numero_licitatorio": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "step": "1",
+                },
+            ),
+            "numero_administrativo": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "step": "1",
+                },
+            ),
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "rows": 3,
+                },
+            ),
+            "valor_total": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                    "step": "0.01",
+                },
+            ),
+            "saldo": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "step": "0.01",
+                },
+            ),
+            "data_inicio": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "data_fim": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente")
+        super().__init__(*args, **kwargs)
+        self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
+            cliente=self.cliente,
+        )
+
+    def clean_numero_licitatorio(self):
+        numero_licitatorio = self.cleaned_data.get("numero_licitatorio")
+        if numero_licitatorio is not None and numero_licitatorio < 0:
+            error = "O Número do Processo Licitatório não pode ser negativo"
+            raise ValidationError(error)
+        return numero_licitatorio
+
+    def clean_numero_administrativo(self):
+        numero_administrativo = self.cleaned_data.get("numero_administrativo")
+        if numero_administrativo is not None and numero_administrativo < 0:
+            error = "O Número do Processo Administrativo não pode ser negativo"
+            raise ValidationError(error)
+        return numero_administrativo
+
+    def clean_valor_total(self):
+        valor_total = self.cleaned_data.get("valor_total")
+        if valor_total is not None and valor_total < 0:
+            error = "O Valor Total não pode ser negativo"
+            raise ValidationError(error)
+        return valor_total
+
+    def clean_saldo(self):
+        saldo = self.cleaned_data.get("saldo")
+        if saldo is not None and saldo < 0:
+            error = "O Saldo não pode ser negativo"
+            raise ValidationError(error)
+        return saldo
+
+    def clean(self):
+        cleaned_data = super().clean()
+        data_inicio = cleaned_data.get("data_inicio")
+        data_fim = cleaned_data.get("data_fim")
+
+        if data_inicio and data_fim and data_fim < data_inicio:
+            self.add_error(
+                "data_fim",
+                "A Data de Fim não pode ser anterior à Data de Início.",
+            )
+
+        return cleaned_data
+
+    def save(self, commit=True):  # noqa: FBT002
+        with transaction.atomic():
+            contrato = super().save(commit=False)
+            contrato.cliente = self.cliente
+
+            if not commit:
+                return contrato
+
+            contrato.save()
+
+            termo = Arquivo.objects.create(
+                cliente=self.cliente,
+                arquivo=self.cleaned_data["termo_contrato_assinado"],
+                descricao="TERMO DE CONTRATO ASSINADO",
+            )
+            ContratoAnexo.objects.create(
+                cliente=self.cliente,
+                contrato=contrato,
+                arquivo=termo,
+            )
+
+            extrato = Arquivo.objects.create(
+                cliente=self.cliente,
+                arquivo=self.cleaned_data["extrato_publicacao_contrato"],
+                descricao="EXTRATO DE PUBLICAÇÃO DE CONTRATO",
+            )
+            ContratoAnexo.objects.create(
+                cliente=self.cliente,
+                contrato=contrato,
+                arquivo=extrato,
+            )
+
+            return contrato
+
+
+class LiquidacaoForm(forms.ModelForm):
+    e_investimento = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(
+            attrs={
+                "class": (
+                    "block w-6 h-6 border-gray-300 rounded focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent"
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = Liquidacao
+        fields = [
+            "valor_liquidado",
+            "data_liquidacao",
+            "exercicio",
+            "tomador",
+            "e_investimento",
+        ]
+        localized_fields = ("valor_liquidado",)
+        widgets = {
+            "valor_liquidado": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
+            "data_liquidacao": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "exercicio": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "tomador": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.despesa = kwargs.pop("despesa", None)
+        super().__init__(*args, **kwargs)
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.despesa.cliente,
+        )
+
+    def save(self, commit=True):  # noqa: FBT002
+        with transaction.atomic():
+            liquidacao = super().save(commit=False)
+            liquidacao.despesa = self.despesa
+            liquidacao.cliente = self.despesa.cliente
+            self.despesa.status = "liquidada"
+
+            if commit:
+                liquidacao.save()
+                self.despesa.save()
+
+        return liquidacao
+
+
+class PagamentoForm(forms.ModelForm):
+    conta_bancaria = forms.ModelChoiceField(
+        queryset=ContaBancaria.objects.none(),
+        required=True,
+        label="Conta Bancária",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm "
+                    "focus:ring-2 focus:ring-blue-500 "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+    exercicio = forms.ModelChoiceField(
+        queryset=Exercicio.objects.none(),
+        required=True,
+        label="Exercício Financeiro",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm "
+                    "focus:ring-2 focus:ring-blue-500 "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = Pagamento
+        fields = ["valor_pago", "data_pagamento", "exercicio"]
+        localized_fields = ("valor_pago",)
+        widgets = {
+            "valor_pago": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
+            "data_pagamento": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.despesa = kwargs.pop("despesa", None)
+        cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
+            cliente=cliente,
+        )
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=cliente,
+        )
+
+    def save(self, commit=True):  # noqa: FBT002
+        with transaction.atomic():
+            conta_bancaria = self.cleaned_data["conta_bancaria"]
+            valor_pago = self.cleaned_data["valor_pago"]
+
+            transacao = TransacaoFinanceira(
+                cliente=self.despesa.cliente,
+                tipo="saida",
+                descricao=f"Pagamento da despesa {self.despesa.id}",
+                exercicio=self.cleaned_data["exercicio"],
+                conta_bancaria=conta_bancaria,
+                valor=valor_pago,
+                data_transacao=self.cleaned_data["data_pagamento"],
+                status="realizado",
+            )
+
+            pagamento = super().save(commit=False)
+            pagamento.despesa = self.despesa
+            pagamento.cliente = self.despesa.cliente
+            pagamento.transacao = transacao
+
+            conta_bancaria.saldo_atual -= valor_pago
+            self.despesa.status = "paga"
+
+            if commit:
+                transacao.save()
+                conta_bancaria.save()
+                self.despesa.save()
+                pagamento.save()
+
+        return pagamento
+
+
+class ReceitaForm(forms.ModelForm):
+    conta_bancaria = forms.ModelChoiceField(
+        queryset=ContaBancaria.objects.none(),
+        required=True,
+        label="Conta Bancária",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm "
+                    "focus:ring-2 focus:ring-blue-500 "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = Receita
+        fields = [
+            "fonte",
+            "descricao",
+            "valor",
+            "data_recebimento",
+            "exercicio",
+        ]
+        localized_fields = ("valor",)
+        widgets = {
+            "fonte": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                    "rows": 3,
+                },
+            ),
+            "valor": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                    "step": "0.01",
+                },
+            ),
+            "data_recebimento": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "exercicio": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
+            cliente=self.cliente,
+        )
+
+    def save(self, commit=True):  # noqa: FBT002
+        with transaction.atomic():
+            conta_bancaria = self.cleaned_data["conta_bancaria"]
+            valor = self.cleaned_data["valor"]
+
+            transacao = TransacaoFinanceira(
+                cliente=self.cliente,
+                tipo="entrada",
+                descricao="Recebimento de receita",
+                exercicio=self.cleaned_data["exercicio"],
+                conta_bancaria=conta_bancaria,
+                valor=valor,
+                data_transacao=self.cleaned_data["data_recebimento"],
+                status="realizado",
+            )
+
+            conta_bancaria.saldo_atual += valor
+
+            receita = super().save(commit=False)
+            receita.cliente = self.cliente
+            receita.transacao = transacao
+
+            if commit:
+                transacao.save()
+                conta_bancaria.save()
+                receita.save()
+
+        return receita
+
+
+class EmentarioDespesaUploadForm(forms.Form):
+    exercicio = forms.ModelChoiceField(
+        queryset=Exercicio.objects.none(),
+        required=True,
+        label="Exercício Financeiro",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+    arquivo = forms.FileField(
+        label="Arquivo de Ementário",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.cliente,
+        )
+
+
+class EmentarioDespesaForm(forms.ModelForm):
+    exercicio = forms.ModelChoiceField(
+        queryset=Exercicio.objects.none(),
+        required=True,
+        label="Exercício",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = EmentarioDespesa
+        fields = ["exercicio"]
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.cliente,
+        )
+
+    def save(self, commit=True):  # noqa: FBT002
+        obj = super().save(commit=False)
+        obj.cliente = self.cliente
+        obj.save()
+        return obj
+
+
+class EmentarioDespesaItemForm(forms.ModelForm):
+    class Meta:
+        model = EmentarioDespesaItem
+        fields = ["codigo", "especificacao", "codigo_superior", "escrituracao"]
+
+
+class LiquidacaoAnexoForm(forms.Form):
+    arquivo = forms.FileField(
+        label="Arquivo",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+    descricao = forms.CharField(
+        required=True,
+        label="Descrição",
+        widget=forms.Textarea(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+                "rows": 2,
+            },
+        ),
+    )
+    tipo = forms.ChoiceField(
+        choices=DOCUMENTO_TIPO_CHOICES,
+        required=True,
+        label="Tipo",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+
+class FundoMunicipalForm(forms.ModelForm):
+    class Meta:
+        model = FundoMunicipal
+        fields = ["nome", "descricao"]
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                    "placeholder": "Digite o nome do fundo municipal",
+                },
+            ),
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                    "placeholder": "Digite uma descrição opcional",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):  # noqa: FBT002
+        fundo = super().save(commit=False)
+        fundo.cliente = self.cliente
+        if commit:
+            fundo.save()
+        return fundo
+
+
+class DespesaForm(forms.ModelForm):
+    fornecedor = forms.ModelChoiceField(
+        queryset=Fornecedor.objects.none(),
+        required=True,
+        label="Fornecedor",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+    categoria = forms.ModelChoiceField(
+        queryset=EmentarioDespesaItem.objects.none(),
+        required=True,
+        label="Categoria de Despesa",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+    contrato = forms.ModelChoiceField(
+        queryset=Contrato.objects.none(),
+        required=False,
+        label="Contrato",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+    valor_empenhado = forms.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        required=True,
+        label="Valor Empenhado",
+        localize=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": (
+                    "mask-valor block w-full px-3 py-2 border "
+                    "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 sm:text-sm "
+                ),
+            },
+        ),
+    )
+    data_empenho = forms.DateField(
+        required=True,
+        label="Data do Empenho",
+        widget=forms.DateInput(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 sm:text-sm"
+                ),
+                "type": "date",
+            },
+        ),
+    )
+    exercicio = forms.ModelChoiceField(
+        queryset=Exercicio.objects.none(),
+        required=True,
+        label="Exercício Financeiro",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = Despesa
+        fields = [
+            "descricao",
+            "valor_total",
+            "exercicio",
+            "fornecedor",
+            "contrato",
+            "categoria",
+        ]
+        localized_fields = ("valor_total",)
+        widgets = {
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                },
+            ),
+            "valor_total": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        if self.cliente:
+            self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
+                cliente=self.cliente,
+            )
+            self.fields["categoria"].queryset = EmentarioDespesaItem.objects.filter(
+                ementario__cliente=self.cliente,
+            )
+            self.fields["contrato"].queryset = Contrato.objects.filter(
+                cliente=self.cliente,
+            )
+            self.fields["exercicio"].queryset = Exercicio.objects.filter(
+                cliente=self.cliente,
+            )
+
+    def save(self, commit=True):  # noqa: FBT002
+        despesa = super().save(commit=False)
+        despesa.cliente = self.cliente
+
+        if commit:
+            with transaction.atomic():
+                despesa.save()
+                Empenho.objects.create(
+                    cliente=despesa.cliente,
+                    despesa=despesa,
+                    valor_empenhado=self.cleaned_data["valor_empenhado"],
+                    data_empenho=self.cleaned_data["data_empenho"],
+                    exercicio=despesa.exercicio,
+                )
+
+        return despesa
+
+
+class AditivoContratoForm(forms.ModelForm):
+    arquivo_aditivo_assinado_file = forms.FileField(
+        required=True,
+        label="Arquivo do Aditivo Assinado",
+    )
+    arquivo_publicacao_file = forms.FileField(
+        required=True,
+        label="Arquivo de Publicação",
+    )
+
+    class Meta:
+        model = AditivoContrato
+        fields = ["nova_data_inicio", "nova_data_fim"]
+
+    def __init__(self, *args, **kwargs):
+        self.contrato = kwargs.pop("contrato", None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):  # noqa: FBT002
+        aditivo = super().save(commit=False)
+        aditivo.contrato = self.contrato
+
+        if commit:
+            arquivo_assinado = self.cleaned_data.get(
+                "arquivo_aditivo_assinado_file",
+            )
+            arquivo_aditivo = Arquivo.objects.create(
+                cliente=self.contrato.cliente,
+                arquivo=arquivo_assinado,
+                nome_original=arquivo_assinado.name,
+            )
+            aditivo.arquivo_aditivo_assinado = arquivo_aditivo
+
+            arquivo_publicacao = self.cleaned_data.get(
+                "arquivo_publicacao_file",
+            )
+            arquivo_pub = Arquivo.objects.create(
+                cliente=self.contrato.cliente,
+                arquivo=arquivo_publicacao,
+                nome_original=arquivo_publicacao.name,
+            )
+            aditivo.arquivo_publicacao = arquivo_pub
+
+            aditivo.save()
+
+        return aditivo
+
+
+class ReceitaAnexoForm(forms.Form):
+    arquivo = forms.FileField(
+        label="Arquivo",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 border "
+                    "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent sm:text-sm"
+                ),
+            },
+        ),
+    )
+    descricao = forms.CharField(
+        required=True,
+        label="Descrição",
+        widget=forms.Textarea(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+                "rows": 2,
+            },
+        ),
+    )
+    tipo = forms.ChoiceField(
+        choices=DOCUMENTO_TIPO_CHOICES,
+        required=True,
+        label="Tipo",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+
+class PagamentoAnexoForm(forms.Form):
+    arquivo = forms.FileField(
+        label="Arquivo",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+    descricao = forms.CharField(
+        required=True,
+        label="Descrição",
+        widget=forms.Textarea(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+                "rows": 2,
+            },
+        ),
+    )
+    tipo = forms.ChoiceField(
+        choices=DOCUMENTO_TIPO_CHOICES,
+        required=True,
+        label="Tipo",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )

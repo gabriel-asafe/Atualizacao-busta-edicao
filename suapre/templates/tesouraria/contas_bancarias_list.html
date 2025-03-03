@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Contas Bancárias
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Contas Bancárias</h1>
+      <a href="{% url 'conta_bancaria_create' %}"
+         class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
+        Cadastrar
+      </a>
+    </div>
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Banco</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Agência</th>
+            <th class="px-4 md:px-6 py-3 text-left">Número</th>
+            <th class="px-4 md:px-6 py-3 text-left">Saldo Atual</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Descrição</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for conta in contas_bancarias %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'conta_bancaria_detail' conta.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ conta.banco }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.agencia }}</td>
+              <td class="px-4 md:px-6 py-4">{{ conta.numero_conta }}</td>
+              <td class="px-4 md:px-6 py-4">R$ {{ conta.saldo_atual|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.descricao }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma conta bancária encontrada.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock content %}

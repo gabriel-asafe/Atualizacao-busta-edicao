@@ -9,9 +9,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView
-from django.views.generic import ListView
 from django.views.generic import RedirectView
-from django.views.generic import UpdateView
 
 from .mixins import AnonymousRequiredMixin
 
@@ -20,23 +18,6 @@ User = get_user_model()
 
 class UserDetailView(LoginRequiredMixin, DetailView):
     model = User
-
-
-class UserListView(LoginRequiredMixin, ListView):
-    model = User
-    slug_field = "username"
-    slug_url_kwarg = "username"
-
-
-class UserUpdateView(LoginRequiredMixin, UpdateView):
-    model = User
-    fields = ["name"]
-
-    def get_success_url(self):
-        return reverse(
-            "usuario:detail",
-            kwargs={"username": self.request.user.username},
-        )
 
     def get_object(self):
         return User.objects.get(username=self.request.user.username)

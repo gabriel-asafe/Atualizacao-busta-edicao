@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Cadastrar Receita</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <!-- Dados da Receita -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
+        <div>
+          <label for="{{ form.valor.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Valor</label>
+          {{ form.valor }}
+          {{ form.valor.errors }}
+        </div>
+        <div>
+          <label for="{{ form.data_recebimento.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Data de Recebimento</label>
+          {{ form.data_recebimento }}
+          {{ form.data_recebimento.errors }}
+        </div>
+        <div>
+          <label for="{{ form.exercicio.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Exercício</label>
+          {{ form.exercicio }}
+          {{ form.exercicio.errors }}
+        </div>
+        <div>
+          <label for="{{ form.conta_bancaria.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Conta Bancária</label>
+          {{ form.conta_bancaria }}
+          {{ form.conta_bancaria.errors }}
+        </div>
+        <div>
+          <label for="{{ form.fonte.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Fonte</label>
+          {{ form.fonte }}
+          {{ form.fonte.errors }}
+        </div>
+      </div>
+      <div class="mb-8">
+        <label for="{{ form.descricao.id_for_label }}"
+               class="block text-sm font-medium text-gray-700">Descrição</label>
+        {{ form.descricao }}
+        {{ form.descricao.errors }}
+      </div>
+      <!-- Anexos -->
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Anexos</h2>
+        {{ arquivo_formset.management_form }}
+        <div id="formset-container" class="mb-2">
+          {% for form in arquivo_formset %}
+            <div class="form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+              {{ form.non_field_errors }}
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.arquivo.label }}</label>
+                  {{ form.arquivo }}
+                  {{ form.arquivo.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.descricao.label }}</label>
+                  {{ form.descricao }}
+                  {{ form.descricao.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.tipo.label }}</label>
+                  {{ form.tipo }}
+                  {{ form.tipo.errors }}
+                </div>
+              </div>
+              <!-- Botão para remover o formulário -->
+              <div class="flex justify-end">
+                <button type="button"
+                        class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+                  Remover
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="flex justify-end">
+          <button type="button"
+                  id="add-form"
+                  class="cursor-pointer bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+            Adicionar
+          </button>
+        </div>
+      </div>
+      <!-- Botão de Submissão -->
+      <div class="mt-6 flex justify-end gap-2">
+        <a href="{% url 'receitas_list' %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Voltar
+        </a>
+        <button type="submit"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer">
+          Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+  <!-- Template para novos formulários, oculto -->
+  <div id="empty-form-template" class="hidden">
+    <div class="form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+      {{ arquivo_formset.empty_form.non_field_errors }}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ arquivo_formset.empty_form.arquivo.label }}</label>
+          {{ arquivo_formset.empty_form.arquivo }}
+          {{ arquivo_formset.empty_form.arquivo.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ arquivo_formset.empty_form.descricao.label }}</label>
+          {{ arquivo_formset.empty_form.descricao }}
+          {{ arquivo_formset.empty_form.descricao.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ arquivo_formset.empty_form.tipo.label }}</label>
+          {{ arquivo_formset.empty_form.tipo }}
+          {{ arquivo_formset.empty_form.tipo.errors }}
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button"
+                class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+          Remover
+        </button>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript">
+    // Função para reindexar os formulários após remoção ou adição
+    function reindexFormset() {
+      var formRows = document.querySelectorAll('#formset-container .form-row');
+      formRows.forEach(function(formRow, index) {
+        formRow.querySelectorAll('input, select, textarea, label').forEach(function(el) {
+          if (el.hasAttribute('name')) {
+            el.name = el.name.replace(/arquivos-\d+-/, 'arquivos-' + index + '-');
+          }
+          if (el.hasAttribute('id')) {
+            el.id = el.id.replace(/arquivos-\d+-/, 'arquivos-' + index + '-');
+          }
+          if (el.tagName.toLowerCase() === 'label' && el.hasAttribute('for')) {
+            el.htmlFor = el.htmlFor.replace(/arquivos-\d+-/, 'arquivos-' + index + '-');
+          }
+        });
+      });
+      document.querySelector('input[name="arquivos-TOTAL_FORMS"]').value = formRows.length;
+    }
+
+    // Atualiza a visibilidade do botão de remover para garantir que haja sempre pelo menos um formulário
+    function updateRemoveButtons() {
+      var formRows = document.querySelectorAll('#formset-container .form-row');
+      if (formRows.length === 1) {
+        formRows[0].querySelector('.remove-form-btn').style.display = 'none';
+      } else {
+        formRows.forEach(function(row) {
+          row.querySelector('.remove-form-btn').style.display = '';
+        });
+      }
+    }
+
+    // Função para remover um formulário se houver mais de um, seguida da reindexação
+    function removeForm(e) {
+      e.preventDefault();
+      var formRow = e.target.closest('.form-row');
+      var formRows = document.querySelectorAll('#formset-container .form-row');
+      if (formRows.length > 1) {
+        formRow.remove();
+        reindexFormset();
+        updateRemoveButtons();
+      } else {
+        alert("Você deve ter pelo menos um anexo.");
+      }
+    }
+
+    // Anexa o evento de clique aos botões de remoção
+    function attachRemoveEvents() {
+      var removeButtons = document.querySelectorAll('.remove-form-btn');
+      removeButtons.forEach(function(button) {
+        button.removeEventListener('click', removeForm);
+        button.addEventListener('click', removeForm);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateRemoveButtons();
+      attachRemoveEvents();
+    });
+
+    // Adiciona um novo formulário ao formset e reindexa
+    document.getElementById("add-form").addEventListener("click", function(e) {
+      e.preventDefault();
+      var container = document.getElementById("formset-container");
+      var template = document.getElementById("empty-form-template").innerHTML;
+      var totalFormsInput = document.querySelector('input[name="arquivos-TOTAL_FORMS"]');
+      var currentFormCount = parseInt(totalFormsInput.value);
+      var newFormHtml = template.replace(/__prefix__/g, currentFormCount);
+      container.insertAdjacentHTML('beforeend', newFormHtml);
+      totalFormsInput.value = currentFormCount + 1;
+      reindexFormset();
+      updateRemoveButtons();
+      attachRemoveEvents();
+    });
+  </script>
+{% endblock content %}

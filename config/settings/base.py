@@ -28,12 +28,11 @@ TIME_ZONE = "America/Sao_Paulo"
 # https://docs.djangoproject.com/en/dev/ref/settings/#language-code
 LANGUAGE_CODE = "pt-br"
 # https://docs.djangoproject.com/en/dev/ref/settings/#languages
-# from django.utils.translation import gettext_lazy as _
-# LANGUAGES = [
-#     ('en', _('English')),
-#     ('fr-fr', _('French')),
-#     ('pt-br', _('Portuguese')),
-# ]
+from django.utils.translation import gettext_lazy as _  # noqa: E402
+
+LANGUAGES = [
+    ("pt-br", _("Portuguese")),
+]
 # https://docs.djangoproject.com/en/dev/ref/settings/#site-id
 SITE_ID = 1
 # https://docs.djangoproject.com/en/dev/ref/settings/#use-i18n
@@ -77,8 +76,10 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     # Your stuff: custom apps go here
+    "suapre.comum.apps.ComumConfig",
     "suapre.usuario.apps.UsuarioConfig",
     "suapre.cliente.apps.ClienteConfig",
+    "suapre.tesouraria.apps.TesourariaConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -293,3 +294,4 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 
 # Your stuff...
 # ------------------------------------------------------------------------------
+USE_THOUSAND_SEPARATOR = True

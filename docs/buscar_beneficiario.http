@@ -1,0 +1,6 @@
+POST https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/beneficiario
+Content-Type: application/json
+
+{
+    "nomeBeneficiarioEntrada": "ITAGIMIRIM"
+}

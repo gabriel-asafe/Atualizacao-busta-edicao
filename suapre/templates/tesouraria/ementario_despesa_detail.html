@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Detalhes do Ementário de Despesa
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Detalhes do Ementário de Despesa</h1>
+    <!-- Informações Gerais -->
+    <div class="bg-gray-100 p-6 mb-6 rounded-lg">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Informações Gerais</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Cliente:</span> {{ ementario.cliente.nome }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Exercício:</span> {{ ementario.exercicio.ano|stringformat:"s" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Criado em:</span> {{ ementario.criado_em|date:"d/m/Y H:i" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Atualizado em:</span> {{ ementario.atualizado_em|date:"d/m/Y H:i" }}
+        </div>
+      </div>
+    </div>
+    <!-- Itens do Ementário de Despesa -->
+    <div class="w-full overflow-x-auto mb-6">
+      <div class="bg-gray-100 rounded-lg p-6 inline-block min-w-full align-middle">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Itens do Ementário de Despesa</h2>
+        <table class="p-2 w-full table-auto text-sm">
+          <thead class="bg-gray-100 text-xs font-medium text-gray-700 uppercase">
+            <tr>
+              <th class="px-4 py-2 text-left">Código</th>
+              <th class="px-4 py-2 text-left">Especificação</th>
+              <th class="px-4 py-2 text-left">Código Superior</th>
+              <th class="px-4 py-2 text-left">Escrituração</th>
+              <th class="px-4 py-2 text-left">Criado em</th>
+              <th class="px-4 py-2 text-left">Atualizado em</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-800">
+            {% for item in ementario.itens.all|dictsort:"codigo" %}
+              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+                <td class="px-4 py-2">{{ item.codigo }}</td>
+                <td class="px-4 py-2">{{ item.especificacao }}</td>
+                <td class="px-4 py-2">{{ item.codigo_superior|default:"-" }}</td>
+                <td class="px-4 py-2">{{ item.escrituracao|default:"-" }}</td>
+                <td class="px-4 py-2">{{ item.criado_em|date:"d/m/Y H:i" }}</td>
+                <td class="px-4 py-2">{{ item.atualizado_em|date:"d/m/Y H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr class="bg-gray-50">
+                <td colspan="6" class="text-center text-gray-600 py-4">Nenhum item encontrado para este ementário.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Botões de Ação -->
+    <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2">
+      <a href="{% url 'despesa_ementario_item_create' ementario.id %}"
+         class="w-full sm:w-auto bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg text-center transition duration-200">
+        Adicionar Novo Item
+      </a>
+      <a href="{% url 'despesa_ementario_list' %}"
+         class="w-full sm:w-auto bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg text-center transition duration-200">
+        Voltar
+      </a>
+    </div>
+  </div>
+{% endblock content %}

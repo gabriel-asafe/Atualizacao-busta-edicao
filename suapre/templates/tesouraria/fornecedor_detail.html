@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Detalhes do Fornecedor
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-5xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Detalhes do Fornecedor</h1>
+    <!-- Informações do Fornecedor -->
+    <div class="bg-gray-100 rounded-lg p-6 mb-8">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Informações do Fornecedor</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Nome:</span> {{ fornecedor.nome }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">CNPJ:</span> {{ fornecedor.cnpj }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">E-mail:</span> {{ fornecedor.email|default:"Não informado" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Telefone:</span> {{ fornecedor.telefone|default:"Não informado" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Criado em:</span> {{ fornecedor.criado_em|date:"d/m/Y H:i" }}
+        </div>
+      </div>
+    </div>
+    <!-- Contratos do Fornecedor -->
+    {% if contratos.exists %}
+      <div class="bg-gray-100 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Contratos</h2>
+        <div class="space-y-4 mt-4">
+          {% for contrato in contratos %}
+            <div class="bg-white shadow-sm rounded-lg p-4">
+              <p class="text-gray-700">
+                <span class="font-semibold">Descrição:</span> {{ contrato.descricao }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Valor Total:</span> R$ {{ contrato.valor_total|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Saldo:</span> R$ {{ contrato.saldo|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Status:</span> {{ contrato.get_status_display }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Período:</span> {{ contrato.data_inicio|date:"d/m/Y" }} - {{ contrato.data_fim|date:"d/m/Y" }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Detalhes:</span>
+                <a href="{% url 'contrato_detail' contrato.pk %}"
+                   class="text-blue-600 hover:text-blue-800 font-semibold">Ver Contrato</a>
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <!-- Empenhos do Fornecedor -->
+    {% if empenhos.exists %}
+      <div class="bg-gray-100 rounded-lg p-6">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Empenhos</h2>
+        <div class="space-y-4 mt-4">
+          {% for empenho in empenhos %}
+            <div class="bg-white shadow-sm rounded-lg p-4">
+              <p class="text-gray-700">
+                <span class="font-semibold">Categoria:</span> {{ empenho.despesa.categoria }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Valor Empenhado:</span> R$ {{ empenho.valor_empenhado|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Data do Empenho:</span> {{ empenho.data_empenho|date:"d/m/Y" }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <!-- Botões de Ação -->
+    <div class="mt-6 flex justify-end">
+      <!--<a href="" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 mr-2">
+           Editar
+        </a>
+        <a href="" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 mr-2">
+           Excluir
+        </a>-->
+      <a href="{% url 'fornecedores_list' %}"
+         class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+        Voltar
+      </a>
+    </div>
+  </div>
+{% endblock content %}
