@@ -117,8 +117,8 @@ class Exercicio(models.Model):
 
     class Meta:
         unique_together = ("cliente", "ano")
-        verbose_name = "Exercício Financeiro"
-        verbose_name_plural = "Exercícios Financeiros"
+        verbose_name = "Exercício"
+        verbose_name_plural = "Exercícios"
 
     def __str__(self):
         return f"{self.ano}"
