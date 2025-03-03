@@ -785,3 +785,38 @@ class PagamentoAnexo(models.Model):
 
     def __str__(self):
         return f"Anexo para {self.pagamento} - {self.arquivo.nome_original}"
+
+
+class FonteArrecadacao(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="fontes_arrecadacao",
+    )
+    nome = models.TextField()
+    sigla = models.CharField(max_length=10)
+    codigo = models.IntegerField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Fonte de Arrecadação"
+        verbose_name_plural = "Fontes de Arrecadação"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "codigo"],
+                name="unique_cliente_codigo",
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "nome"],
+                name="unique_cliente_nome",
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "sigla"],
+                name="unique_cliente_sigla",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.sigla} - {self.nome}"
