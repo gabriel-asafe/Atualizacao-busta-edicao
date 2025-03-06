@@ -4,6 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Sum
 from django.forms import formset_factory
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -818,3 +819,28 @@ class FonteReceitaDetailView(LoginRequiredMixin, DetailView):
     model = FonteReceita
     template_name = "tesouraria/fonte_receita_detail.html"
     context_object_name = "fonte_receita"
+
+
+class FonteReceitaSearchView(LoginRequiredMixin, ListView):
+    model = FonteReceita
+
+    def get_queryset(self):
+        term = self.request.GET.get("q", "").strip()
+        cliente = self.request.cliente
+
+        if term:
+            return FonteReceita.objects.filter(
+                cliente=cliente,
+                nome__icontains=term,
+            )[:20]
+        return FonteReceita.objects.filter(cliente=cliente)[:20]
+
+    def render_to_response(self, context, **response_kwargs):
+        fontes = [
+            {
+                "id": fonte.id,
+                "text": fonte.nome,
+            }
+            for fonte in self.get_queryset()
+        ]
+        return JsonResponse(fontes, safe=False)

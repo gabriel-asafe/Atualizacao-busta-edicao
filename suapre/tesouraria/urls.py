@@ -20,6 +20,7 @@ from .views import ExercicioListView
 from .views import FonteReceitaCreateView
 from .views import FonteReceitaDetailView
 from .views import FonteReceitaListView
+from .views import FonteReceitaSearchView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
@@ -143,5 +144,10 @@ urlpatterns = [
         "fontes-receita/<int:pk>/",
         FonteReceitaDetailView.as_view(),
         name="fonte_receita_detail",
+    ),
+    path(
+        "api/fontes-receita/",
+        FonteReceitaSearchView.as_view(),
+        name="fonte_receita_search",
     ),
 ]

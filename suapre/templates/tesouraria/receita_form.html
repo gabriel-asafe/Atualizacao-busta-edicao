@@ -31,10 +31,19 @@
           {{ form.conta_bancaria }}
           {{ form.conta_bancaria.errors }}
         </div>
-        <div>
-          <label for="{{ form.fonte.id_for_label }}"
-                 class="block text-sm font-medium text-gray-700">Fonte</label>
-          {{ form.fonte }}
+        <div class="relative w-full">
+          <label for="fonte-search" class="block text-sm font-medium text-gray-700">Fonte de Receita</label>
+          <input type="text"
+                 id="fonte-search"
+                 class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm"
+                 placeholder="Digite para pesquisar..." />
+          <input type="hidden" id="fonte-id" name="fonte" />
+          <!-- Campo oculto para armazenar o ID -->
+          <!-- Dropdown de resultados -->
+          <div id="fonte-dropdown"
+               class="absolute z-10 w-full bg-white border border-gray-300 rounded-lg shadow-lg hidden max-h-48 overflow-auto">
+            <!-- Os resultados serão inseridos aqui via JavaScript -->
+          </div>
           {{ form.fonte.errors }}
         </div>
       </div>
@@ -202,6 +211,65 @@
       reindexFormset();
       updateRemoveButtons();
       attachRemoveEvents();
+    });
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const input = document.getElementById("fonte-search");
+      const hiddenInput = document.getElementById("fonte-id");
+      const dropdown = document.getElementById("fonte-dropdown");
+
+      let debounceTimer;
+
+      function fetchFontes(query = "") {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          fetch(`/tesouraria/api/fontes-receita/?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => showDropdown(data))
+            .catch(error => console.error("Erro ao buscar fontes:", error));
+        }, 300);
+      }
+
+      function showDropdown(fontes) {
+        dropdown.innerHTML = "";
+        if (fontes.length === 0) {
+          dropdown.classList.add("hidden");
+          return;
+        }
+
+        fontes.forEach(fonte => {
+          const item = document.createElement("div");
+          item.className = "px-3 py-2 hover:bg-gray-200 cursor-pointer text-sm";
+          item.textContent = fonte.text;
+          item.dataset.id = fonte.id;
+
+          item.addEventListener("click", () => {
+            input.value = fonte.text;
+            hiddenInput.value = fonte.id;
+            dropdown.classList.add("hidden");
+          });
+
+          dropdown.appendChild(item);
+        });
+
+        dropdown.classList.remove("hidden");
+      }
+
+      // Apenas carrega as fontes quando o campo é focado
+      input.addEventListener("focus", () => {
+        if (!input.value) {
+          fetchFontes();
+        }
+      });
+
+      input.addEventListener("input", (e) => fetchFontes(e.target.value));
+
+      document.addEventListener("click", (e) => {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add("hidden");
+        }
+      });
     });
   </script>
 {% endblock content %}
