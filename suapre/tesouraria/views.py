@@ -185,6 +185,7 @@ class FonteReceitaListView(LoginRequiredMixin, ListView):
     model = FonteReceita
     template_name = "tesouraria/fontes_receita_list.html"
     context_object_name = "fontes_receita"
+    paginate_by = 10
 
     def get_queryset(self):
         return FonteReceita.objects.filter(cliente=self.request.cliente)
@@ -811,3 +812,9 @@ class PagamentoCreateView(LoginRequiredMixin, CreateView):
             )
             return redirect("despesa_detail", pk=self.despesa.pk)
         return self.form_invalid(form)
+
+
+class FonteReceitaDetailView(LoginRequiredMixin, DetailView):
+    model = FonteReceita
+    template_name = "tesouraria/fonte_receita_detail.html"
+    context_object_name = "fonte_receita"

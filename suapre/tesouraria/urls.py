@@ -18,6 +18,7 @@ from .views import EmpenhoLiquidacaoListView
 from .views import ExercicioCreateView
 from .views import ExercicioListView
 from .views import FonteReceitaCreateView
+from .views import FonteReceitaDetailView
 from .views import FonteReceitaListView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
@@ -137,5 +138,10 @@ urlpatterns = [
         "investimento-receita/",
         InvestimentoReceitaView.as_view(),
         name="investimento_receita",
+    ),
+    path(
+        "fontes-receita/<int:pk>/",
+        FonteReceitaDetailView.as_view(),
+        name="fonte_receita_detail",
     ),
 ]
