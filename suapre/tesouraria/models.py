@@ -162,7 +162,7 @@ class FonteReceita(models.Model):
         on_delete=models.CASCADE,
         related_name="fontes_receita",
     )
-    nome = models.TextField()
+    nome = models.CharField(max_length=255)
     sigla = models.CharField(max_length=10)
     codigo = models.IntegerField()
     descricao = models.TextField(blank=True)
@@ -198,9 +198,9 @@ class ContaBancaria(models.Model):
         on_delete=models.CASCADE,
         related_name="contas_bancarias",
     )
-    banco = models.TextField()
-    agencia = models.TextField()
-    numero_conta = models.TextField()
+    banco = models.CharField(max_length=255)
+    agencia = models.CharField(max_length=255)
+    numero_conta = models.CharField(max_length=255)
     descricao = models.TextField(blank=True)
     saldo_atual = models.DecimalField(
         max_digits=15,
@@ -242,10 +242,10 @@ class Fornecedor(models.Model):
         on_delete=models.CASCADE,
         related_name="fornecedores",
     )
-    nome = models.TextField()
-    cnpj = models.TextField()
+    nome = models.CharField(max_length=255)
+    cnpj = models.CharField(max_length=30)
     email = models.EmailField(blank=True)
-    telefone = models.TextField(blank=True)
+    telefone = models.CharField(max_length=30, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
