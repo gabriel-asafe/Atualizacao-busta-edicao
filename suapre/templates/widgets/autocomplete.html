@@ -1,0 +1,68 @@
+<div class="relative w-full">
+  <input type="text"
+         name="{{ widget.name }}"
+         id="{{ widget.attrs.id }}-search"
+         class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm"
+         placeholder="Digite para pesquisar..."
+         value="{{ widget.value|default:'' }}" />
+  <input type="hidden"
+         id="{{ widget.attrs.id }}"
+         name="{{ widget.name }}"
+         value="{{ widget.value|default:'' }}" />
+  <div id="{{ widget.attrs.id }}-dropdown"
+       class="absolute z-10 w-full bg-white border border-gray-300 rounded-lg shadow-lg hidden max-h-48 overflow-auto">
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const input = document.getElementById("{{ widget.attrs.id }}-search");
+    const hiddenInput = document.getElementById("{{ widget.attrs.id }}");
+    const dropdown = document.getElementById("{{ widget.attrs.id }}-dropdown");
+    let debounceTimer;
+
+    function fetchData(query) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        fetch("{{ widget.data_url }}?q=" + encodeURIComponent(query))
+          .then(response => response.json())
+          .then(data => showDropdown(data))
+          .catch(error => console.error("Erro ao buscar dados:", error));
+      }, 300);
+    }
+
+    function showDropdown(results) {
+      dropdown.innerHTML = "";
+      if (results.length === 0) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      results.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "px-3 py-2 hover:bg-gray-200 cursor-pointer text-sm";
+        div.textContent = item.text;
+        div.dataset.id = item.id;
+        div.addEventListener("click", () => {
+          input.value = item.text;
+          hiddenInput.value = item.id;
+          dropdown.classList.add("hidden");
+        });
+        dropdown.appendChild(div);
+      });
+
+      dropdown.classList.remove("hidden");
+    }
+
+    input.addEventListener("focus", () => {
+      if (!input.value) fetchData("");
+    });
+
+    input.addEventListener("input", (e) => fetchData(e.target.value));
+
+    document.addEventListener("click", (e) => {
+      if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add("hidden");
+      }
+    });
+  });
+</script>

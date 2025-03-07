@@ -1,6 +1,9 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.urls import reverse_lazy
+
+from suapre.comum.widgets import AutocompleteWidget
 
 from .models import DOCUMENTO_TIPO_CHOICES
 from .models import AditivoContrato
@@ -71,10 +74,17 @@ class FornecedorForm(forms.ModelForm):
 
 
 class ContaBancariaForm(forms.ModelForm):
+    fonte_receita = forms.ModelChoiceField(
+        queryset=FonteReceita.objects.all(),
+        empty_label="Selecione uma fonte",
+        widget=AutocompleteWidget(reverse_lazy("fonte_receita_autocomplete")),
+    )
+
     class Meta:
         model = ContaBancaria
         fields = [
             "fundo_municipal",
+            "fonte_receita",
             "banco",
             "agencia",
             "numero_conta",
@@ -84,6 +94,7 @@ class ContaBancariaForm(forms.ModelForm):
         localized_fields = ("saldo_atual",)
         labels = {
             "fundo_municipal": "Fundo Municipal",
+            "fonte_receita": "Fonte de Receita",
             "agencia": "Agência",
             "numero_conta": "Número da Conta",
             "descricao": "Descrição",
@@ -101,19 +112,54 @@ class ContaBancariaForm(forms.ModelForm):
                 },
             ),
             "banco": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
             ),
             "agencia": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
             ),
             "numero_conta": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
             ),
             "descricao": forms.Textarea(
-                attrs={"class": "border rounded px-2 py-1 w-full", "rows": 3},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
             ),
             "saldo_atual": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm border-gray-300 "
+                    ),
+                },
             ),
         }
 
@@ -630,6 +676,11 @@ class ReceitaForm(forms.ModelForm):
             },
         ),
     )
+    fonte = forms.ModelChoiceField(
+        queryset=FonteReceita.objects.all(),
+        empty_label="Selecione uma fonte",
+        widget=AutocompleteWidget(reverse_lazy("fonte_receita_autocomplete")),
+    )
 
     class Meta:
         model = Receita
@@ -642,16 +693,6 @@ class ReceitaForm(forms.ModelForm):
         ]
         localized_fields = ("valor",)
         widgets = {
-            "fonte": forms.Select(
-                attrs={
-                    "class": (
-                        "block w-full px-3 py-2 "
-                        "border border-gray-300 rounded-lg shadow-sm "
-                        "focus:ring-2 focus:ring-blue-500 "
-                        "sm:text-sm"
-                    ),
-                },
-            ),
             "descricao": forms.Textarea(
                 attrs={
                     "class": (

@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from .models import ContaBancaria
 from .models import Exercicio
 from .models import FonteReceita
 from .models import FundoMunicipal
@@ -9,3 +10,4 @@ admin.site.register(Exercicio)
 admin.site.register(FundoMunicipal)
 admin.site.register(IndiceMinimoInvestimento)
 admin.site.register(FonteReceita)
+admin.site.register(ContaBancaria)

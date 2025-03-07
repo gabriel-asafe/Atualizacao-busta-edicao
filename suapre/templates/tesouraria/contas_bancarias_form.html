@@ -1,71 +1,64 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}
-  Nova Conta Bancária
-{% endblock title %}
 {% block content %}
-  <div class="w-full max-w-lg mx-auto bg-white p-8 rounded-lg shadow-lg">
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Nova Conta Bancária</h1>
-    <!-- Formulário -->
-    <form method="post" class="space-y-6">
+    <form method="post">
       {% csrf_token %}
-      <div>
-        <label for="fundo_municipal"
-               class="block text-sm font-medium text-gray-700 mb-1">Fundo Municipal</label>
-        {{ form.fundo_municipal }}
-        {% if form.fundo_municipal.errors %}<p class="text-red-500 text-sm mt-1">{{ form.banco.errors.0 }}</p>{% endif %}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
+        <div>
+          <label for="{{ form.fundo_municipal.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Fundo Municipal</label>
+          {{ form.fundo_municipal }}
+          {{ form.fundo_municipal.errors }}
+        </div>
+        <div>
+          <label for="{{ form.fonte_receita.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Fonte de Receita</label>
+          {{ form.fonte_receita }}
+          {{ form.fonte_receita.errors }}
+        </div>
+        <div>
+          <label for="{{ form.banco.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Banco</label>
+          {{ form.banco }}
+          {{ form.banco.errors }}
+        </div>
+        <div>
+          <label for="{{ form.agencia.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Agência</label>
+          {{ form.agencia }}
+          {{ form.agencia.errors }}
+        </div>
+        <div>
+          <label for="{{ form.numero_conta.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Número da Conta</label>
+          {{ form.numero_conta }}
+          {{ form.numero_conta.errors }}
+        </div>
+        <div>
+          <label for="{{ form.saldo_atual.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Saldo Atual</label>
+          {{ form.saldo_atual }}
+          {{ form.saldo_atual.errors }}
+        </div>
       </div>
-      <div>
-        <label for="banco" class="block text-sm font-medium text-gray-700 mb-1">Banco</label>
-        <input type="text"
-               id="banco"
-               name="banco"
-               required
-               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
-        {% if form.banco.errors %}<p class="text-red-500 text-sm mt-1">{{ form.banco.errors.0 }}</p>{% endif %}
+      <div class="mb-8">
+        <label for="{{ form.descricao.id_for_label }}"
+               class="block text-sm font-medium text-gray-700">Descrição</label>
+        {{ form.descricao }}
+        {{ form.descricao.errors }}
       </div>
-      <div>
-        <label for="agencia" class="block text-sm font-medium text-gray-700 mb-1">Agência</label>
-        <input type="text"
-               id="agencia"
-               name="agencia"
-               required
-               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
-        {% if form.agencia.errors %}<p class="text-red-500 text-sm mt-1">{{ form.agencia.errors.0 }}</p>{% endif %}
+      <div class="mt-6 flex justify-end gap-2">
+        <a href="{% url 'contas_bancarias_list' %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Voltar
+        </a>
+        <button type="submit"
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer">
+          Salvar
+        </button>
       </div>
-      <div>
-        <label for="numero_conta"
-               class="block text-sm font-medium text-gray-700 mb-1">Número da Conta</label>
-        <input type="text"
-               id="numero_conta"
-               name="numero_conta"
-               required
-               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm" />
-        {% if form.numero_conta.errors %}<p class="text-red-500 text-sm mt-1">{{ form.numero_conta.errors.0 }}</p>{% endif %}
-      </div>
-      <div>
-        <label for="descricao" class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
-        <textarea id="descricao"
-                  name="descricao"
-                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm"></textarea>
-        {% if form.descricao.errors %}
-          <p class="text-red-500 text-sm mt-1">{{ form.descricao.errors.0 }}</p>
-        {% endif %}
-      </div>
-      <div>
-        <label for="saldo_atual"
-               class="block text-sm font-medium text-gray-700 mb-1">Saldo Atual</label>
-        <input type="text"
-               id="saldo_atual"
-               name="saldo_atual"
-               required
-               class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:text-sm mask-valor" />
-        {% if form.saldo_atual.errors %}<p class="text-red-500 text-sm mt-1">{{ form.saldo_atual.errors.0 }}</p>{% endif %}
-      </div>
-      <button type="submit"
-              class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
-        Salvar
-      </button>
     </form>
   </div>
 {% endblock content %}

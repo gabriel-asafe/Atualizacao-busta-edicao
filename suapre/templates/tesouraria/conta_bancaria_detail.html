@@ -11,7 +11,10 @@
       <h2 class="text-lg font-medium text-gray-700 mb-6">Informações da Conta</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div class="text-gray-700">
-          <span class="font-semibold">Fundo Municipal:</span> {{ conta.fundo_municipal.nome }}
+          <span class="font-semibold">Fonte de Receita:</span> {{ conta.fonte_receita.nome|default:'-' }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Fundo Municipal:</span> {{ conta.fundo_municipal.nome|default:'-' }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Banco:</span> {{ conta.banco }}
