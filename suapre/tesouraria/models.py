@@ -221,13 +221,35 @@ class ContaBancaria(models.Model):
         blank=True,
         null=True,
     )
+    status = models.CharField(
+        max_length=10,
+        choices=FUNDO_MUNICIPAL_STATUS_CHOICES,
+        default="ativo",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ("cliente", "banco", "agencia", "numero_conta")
         verbose_name = "Conta Bancária"
         verbose_name_plural = "Contas Bancárias"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "banco", "agencia", "numero_conta"],
+                name="unique_cliente_banco_agencia_numeroconta_ativo",
+                condition=Q(status="ativo"),
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "fundo_municipal"],
+                name="unique_cliente_fundomunicipal_ativo",
+                condition=Q(status="ativo") & ~Q(fundo_municipal=None),
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "fonte_receita"],
+                name="unique_cliente_fontereceita_ativo",
+                condition=Q(status="ativo") & ~Q(fonte_receita=None),
+            ),
+        ]
 
     def __str__(self):
         return (
