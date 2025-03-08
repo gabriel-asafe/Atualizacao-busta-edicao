@@ -210,14 +210,14 @@ class ContaBancaria(models.Model):
     fundo_municipal = models.ForeignKey(
         FundoMunicipal,
         on_delete=models.CASCADE,
-        related_name="fundos_municipais",
+        related_name="contas_bancarias",
         blank=True,
         null=True,
     )
     fonte_receita = models.ForeignKey(
         FonteReceita,
         on_delete=models.CASCADE,
-        related_name="fontes_receita",
+        related_name="contas_bancarias",
         blank=True,
         null=True,
     )
