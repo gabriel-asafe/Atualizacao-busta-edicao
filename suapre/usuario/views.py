@@ -45,7 +45,11 @@ class AcessarView(AnonymousRequiredMixin, View):
         if user:
             login(request, user)
             return redirect(settings.LOGIN_REDIRECT_URL)
-        return render(request, "login.html", {"error": "Credenciais inválidas"})
+        return render(
+            request,
+            "login.html",
+            {"error": "Credenciais inválidas"},
+        )
 
 
 class SairView(LoginRequiredMixin, View):

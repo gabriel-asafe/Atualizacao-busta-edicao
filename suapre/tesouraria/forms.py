@@ -1075,7 +1075,9 @@ class DespesaForm(forms.ModelForm):
             self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
                 cliente=self.cliente,
             )
-            self.fields["categoria"].queryset = EmentarioDespesaItem.objects.filter(
+            self.fields[
+                "categoria"
+            ].queryset = EmentarioDespesaItem.objects.filter(
                 ementario__cliente=self.cliente,
             )
             self.fields["contrato"].queryset = Contrato.objects.filter(

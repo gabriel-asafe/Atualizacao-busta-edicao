@@ -459,9 +459,12 @@ class LiquidacaoCreateView(LoginRequiredMixin, CreateView):
             with transaction.atomic():
                 liquidacao = form.save()
                 for arquivo_form in arquivo_formset:
-                    if arquivo_form.cleaned_data and not arquivo_form.cleaned_data.get(
-                        "DELETE",
-                        False,
+                    if (
+                        arquivo_form.cleaned_data
+                        and not arquivo_form.cleaned_data.get(
+                            "DELETE",
+                            False,
+                        )
                     ):
                         arquivo_file = arquivo_form.cleaned_data.get("arquivo")
                         descricao = arquivo_form.cleaned_data.get("descricao")
@@ -620,9 +623,12 @@ class ReceitaCreateView(LoginRequiredMixin, CreateView):
             with transaction.atomic():
                 receita = form.save()
                 for arquivo_form in arquivo_formset:
-                    if arquivo_form.cleaned_data and not arquivo_form.cleaned_data.get(
-                        "DELETE",
-                        False,
+                    if (
+                        arquivo_form.cleaned_data
+                        and not arquivo_form.cleaned_data.get(
+                            "DELETE",
+                            False,
+                        )
                     ):
                         arquivo_file = arquivo_form.cleaned_data.get("arquivo")
                         descricao = arquivo_form.cleaned_data.get("descricao")
@@ -722,7 +728,9 @@ class InvestimentoReceitaView(LoginRequiredMixin, TemplateView):
                 or 0
             )
 
-            percentage = (investido / total_receita) * 100 if total_receita > 0 else 0
+            percentage = (
+                (investido / total_receita) * 100 if total_receita > 0 else 0
+            )
 
             indices_info.append(
                 {
@@ -786,9 +794,12 @@ class PagamentoCreateView(LoginRequiredMixin, CreateView):
             with transaction.atomic():
                 pagamento = form.save()
                 for arquivo_form in arquivo_formset:
-                    if arquivo_form.cleaned_data and not arquivo_form.cleaned_data.get(
-                        "DELETE",
-                        False,
+                    if (
+                        arquivo_form.cleaned_data
+                        and not arquivo_form.cleaned_data.get(
+                            "DELETE",
+                            False,
+                        )
                     ):
                         arquivo_file = arquivo_form.cleaned_data.get("arquivo")
                         descricao = arquivo_form.cleaned_data.get("descricao")

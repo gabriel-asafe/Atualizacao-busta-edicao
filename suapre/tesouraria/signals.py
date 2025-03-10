@@ -21,7 +21,7 @@ def cliente_post_save(sender, instance, created, **kwargs):
     data = {"nomeBeneficiarioEntrada": instance.nome.upper()}
 
     try:
-        response = httpx.post(url=API_URL, json=data, verify=False)  # noqa: S501
+        response = httpx.post(url=API_URL, json=data, verify=False)
         response.raise_for_status()
         parsed = response.json()
 

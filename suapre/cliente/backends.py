@@ -10,7 +10,9 @@ class UsuarioClienteBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
         """
         Autentica via subdomínio (request.cliente).
-        Se o user for staff ou superuser, ignora o subdomínio (libera acesso ao admin).
+
+        Se o user for staff ou superuser, ignora o subdomínio (libera acesso ao
+        admin).
         """
         try:
             user = User.objects.get(username=username)
@@ -18,7 +20,9 @@ class UsuarioClienteBackend(ModelBackend):
             return None
 
         # Verifica a senha e se o usuário está ativo
-        if not user.check_password(password) and not self.user_can_authenticate(user):
+        if not user.check_password(
+            password,
+        ) and not self.user_can_authenticate(user):
             return None
 
         # Se for staff ou superuser, liberamos acesso (admin)

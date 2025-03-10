@@ -37,8 +37,16 @@ from .views import ReceitaListView
 
 urlpatterns = [
     path("exercicios/", ExercicioListView.as_view(), name="exercicios_list"),
-    path("exercicios/novo/", ExercicioCreateView.as_view(), name="exercicio_create"),
-    path("fornecedores/", FornecedorListView.as_view(), name="fornecedores_list"),
+    path(
+        "exercicios/novo/",
+        ExercicioCreateView.as_view(),
+        name="exercicio_create",
+    ),
+    path(
+        "fornecedores/",
+        FornecedorListView.as_view(),
+        name="fornecedores_list",
+    ),
     path(
         "fornecedores/novo/",
         FornecedorCreateView.as_view(),
@@ -54,15 +62,27 @@ urlpatterns = [
         ContaBancariaCreateView.as_view(),
         name="conta_bancaria_create",
     ),
-    path("fontes-receita/", FonteReceitaListView.as_view(), name="fontes_receita_list"),
+    path(
+        "fontes-receita/",
+        FonteReceitaListView.as_view(),
+        name="fontes_receita_list",
+    ),
     path(
         "fontes-receita/novo/",
         FonteReceitaCreateView.as_view(),
         name="fonte_receita_create",
     ),
     path("contratos/", ContratoListView.as_view(), name="contratos_list"),
-    path("contratos/novo/", ContratoCreateView.as_view(), name="contrato_create"),
-    path("contratos/<int:pk>/", ContratoDetailView.as_view(), name="contrato_detail"),
+    path(
+        "contratos/novo/",
+        ContratoCreateView.as_view(),
+        name="contrato_create",
+    ),
+    path(
+        "contratos/<int:pk>/",
+        ContratoDetailView.as_view(),
+        name="contrato_detail",
+    ),
     path(
         "contratos/<int:contrato_id>/aditivos/novo",
         AditivoContratoCreateView.as_view(),
@@ -70,7 +90,11 @@ urlpatterns = [
     ),
     path("despesas/", DespesaListView.as_view(), name="despesas_list"),
     path("despesas/nova/", DespesaCreateView.as_view(), name="despesa_create"),
-    path("despesas/<int:pk>/", DespesaDetailView.as_view(), name="despesa_detail"),
+    path(
+        "despesas/<int:pk>/",
+        DespesaDetailView.as_view(),
+        name="despesa_detail",
+    ),
     path(
         "despesas/<int:despesa_id>/liquidar/",
         LiquidacaoCreateView.as_view(),
@@ -93,7 +117,11 @@ urlpatterns = [
     ),
     path("receitas/novo/", ReceitaCreateView.as_view(), name="receita_create"),
     path("receitas/", ReceitaListView.as_view(), name="receitas_list"),
-    path("receitas/<int:pk>/", ReceitaDetailView.as_view(), name="receita_detail"),
+    path(
+        "receitas/<int:pk>/",
+        ReceitaDetailView.as_view(),
+        name="receita_detail",
+    ),
     path(
         "despesas/ementarios/",
         EmentarioDespesaListView.as_view(),
@@ -134,7 +162,11 @@ urlpatterns = [
         FundoMunicipalDetailView.as_view(),
         name="fundo_municipal_detail",
     ),
-    path("empenhos-liquidacoes/", EmpenhoLiquidacaoListView.as_view(), name="home"),
+    path(
+        "empenhos-liquidacoes/",
+        EmpenhoLiquidacaoListView.as_view(),
+        name="home",
+    ),
     path(
         "investimento-receita/",
         InvestimentoReceitaView.as_view(),
