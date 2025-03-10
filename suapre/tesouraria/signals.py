@@ -86,7 +86,7 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
                     atualizado_em=local_time,
                 )
 
-                exercicio = Exercicio.objects.create(
+                exercicio = Exercicio.objects.get_or_create(
                     cliente=instance,
                     ano=local_time.year,
                     status="ativo",
@@ -98,7 +98,7 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
                 IndiceMinimoInvestimento.objects.create(
                     cliente=instance,
                     fundo_municipal=fundo,
-                    exercicio=exercicio,
+                    exercicio=exercicio[0],
                     percentual_minimo=fundo_data["percentual"],
                     criado_em=local_time,
                     atualizado_em=local_time,
