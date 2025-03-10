@@ -5,9 +5,11 @@ from .models import Exercicio
 from .models import FonteReceita
 from .models import FundoMunicipal
 from .models import IndiceMinimoInvestimento
+from .models import Receita
 
 admin.site.register(Exercicio)
 admin.site.register(FundoMunicipal)
 admin.site.register(IndiceMinimoInvestimento)
 admin.site.register(FonteReceita)
 admin.site.register(ContaBancaria)
+admin.site.register(Receita)
