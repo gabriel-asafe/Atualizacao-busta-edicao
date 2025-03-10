@@ -7,7 +7,9 @@ from django.views import defaults as default_views
 from django.shortcuts import redirect
 
 urlpatterns = [
-    path("", lambda request: redirect(settings.LOGIN_REDIRECT_URL), name="home"),
+    path(
+        "", lambda request: redirect(settings.LOGIN_REDIRECT_URL), name="home"
+    ),
     path("/", include("suapre.comum.urls")),
     path("usuario/", include("suapre.usuario.urls")),
     path("tesouraria/", include("suapre.tesouraria.urls")),
@@ -45,4 +47,6 @@ if settings.DEBUG:
     if "debug_toolbar" in settings.INSTALLED_APPS:
         import debug_toolbar
 
-        urlpatterns = [path("__debug__/", include(debug_toolbar.urls))] + urlpatterns
+        urlpatterns = [
+            path("__debug__/", include(debug_toolbar.urls))
+        ] + urlpatterns
