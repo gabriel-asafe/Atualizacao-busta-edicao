@@ -1,0 +1,183 @@
+import logging
+from datetime import datetime
+
+import httpx
+import pytz
+from celery import shared_task
+from django.db import transaction
+
+from suapre.cliente.models import Cliente
+from suapre.tesouraria.models import Exercicio
+from suapre.tesouraria.models import Receita
+from suapre.tesouraria.models import TransacaoFinanceira
+
+logger = logging.getLogger(__name__)
+
+
+def request_bb_api(nome, payload):
+    apis = {
+        "beneficiario": (
+            "https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/beneficiario"
+        ),
+        "fonte": (
+            "https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/consulta"
+        ),
+    }
+
+    try:
+        response = httpx.post(
+            url=apis["nome"],
+            json=payload,
+            verify=False,
+            timeout=10,
+        )
+        response.raise_for_status()
+        return response.json()
+    except httpx.HTTPStatusError:
+        logger.exception("Erro na API de %s: %s", nome, response.text)
+    except (httpx.RequestError, ValueError):
+        logger.exception("Falha ao acessar API de %s", nome)
+    return None
+
+
+def extrair_total_receita(ocorrencias):
+    chave = "TOTAL NA DATA"
+    for oco in ocorrencias:
+        if chave in oco.get("nomeBeneficio", ""):
+            try:
+                return float(
+                    oco["nomeBeneficio"]
+                    .strip()
+                    .split(" ")[-1][:-1]
+                    .replace(",", "."),
+                )
+            except (IndexError, ValueError):
+                logger.exception("Erro ao converter valor de receita: %s", oco)
+    return 0.0
+
+
+def registrar_receita(**kwargs):
+    cliente = kwargs["cliente"]
+    exercicio = kwargs["exercicio"]
+    fonte = kwargs["fonte"]
+    conta = kwargs.get("conta")
+    total = kwargs["total"]
+    data = kwargs["data"]
+
+    descricao = f"Receita de {total} da fonte {fonte.nome}"
+    if conta:
+        with transaction.atomic():
+            t = TransacaoFinanceira.objects.create(
+                cliente=cliente,
+                exercicio=exercicio,
+                conta_bancaria=conta,
+                tipo="entrada",
+                descricao=f"Entrada de receita da fonte {fonte.nome}",
+                valor=total,
+                data_transacao=data,
+                status="realizado",
+            )
+            conta.saldo_atual += total
+            conta.save()
+
+            Receita.objects.create(
+                cliente=cliente,
+                exercicio=exercicio,
+                fonte=fonte,
+                descricao=descricao,
+                valor=total,
+                data_recebimento=data,
+                status="nao_conciliada",
+                transacao=t,
+            )
+    else:
+        logger.warning(
+            "Cliente %s não tem conta vinculada à fonte %s",
+            cliente.nome,
+            fonte.nome,
+        )
+        Receita.objects.create(
+            cliente=cliente,
+            exercicio=exercicio,
+            fonte=fonte,
+            descricao=descricao,
+            valor=total,
+            data_recebimento=data,
+            status="nao_conciliada",
+        )
+
+
+@shared_task
+def obter_receitas():
+    local_tz = pytz.timezone("America/Sao_Paulo")
+    local_time = datetime.now(local_tz)
+    ano_atual = local_time.strftime("%Y")
+
+    clientes = Cliente.objects.filter(ativo=True).prefetch_related(
+        "fontes_receita",
+    )
+
+    for cliente in clientes:
+        exercicio = Exercicio.objects.filter(
+            cliente=cliente,
+            ano=ano_atual,
+            status="ativo",
+        ).first()
+        if not exercicio:
+            logger.error(
+                "Cliente %s não tem exercício cadastrado para o ano %s",
+                cliente.nome,
+                ano_atual,
+            )
+            continue
+
+        beneficiario_payload = {
+            "nomeBeneficiarioEntrada": cliente.nome.upper(),
+        }
+        beneficiario_parsed = request_bb_api(
+            "beneficiario",
+            beneficiario_payload,
+        )
+
+        if (
+            not beneficiario_parsed
+            or "listaBeneficiario" not in beneficiario_parsed
+        ):
+            continue
+
+        try:
+            codigo_beneficiario = beneficiario_parsed["listaBeneficiario"][0][
+                "codigoBeneficiarioSaida"
+            ]
+        except (IndexError, KeyError):
+            logger.exception(
+                "Resposta inesperada da API de beneficiário: %s",
+                beneficiario_parsed,
+            )
+            continue
+
+        for fonte in cliente.fontes_receita.all():
+            fonte_payload = {
+                "codigoBeneficiario": codigo_beneficiario,
+                "codigoFundo": fonte.codigo,
+                "dataInicio": local_time.strftime("%d.%m.%Y"),
+                "dataFim": local_time.strftime("%d.%m.%Y"),
+            }
+
+            fonte_parsed = request_bb_api("fonte", fonte_payload)
+            if not fonte_parsed or "quantidadeOcorrencia" not in fonte_parsed:
+                continue
+
+            total = extrair_total_receita(fonte_parsed["quantidadeOcorrencia"])
+            if total <= 0:
+                continue
+
+            conta = fonte.contas_bancarias.filter(status="ativo").first()
+            registrar_receita(
+                cliente=cliente,
+                exercicio=exercicio,
+                fonte=fonte,
+                conta=conta,
+                total=total,
+                data=local_time,
+            )

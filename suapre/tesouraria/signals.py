@@ -1,12 +1,17 @@
 import logging
+from datetime import datetime
 
 import httpx
+import pytz
 from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from suapre.cliente.models import Cliente
+from suapre.tesouraria.models import Exercicio
 from suapre.tesouraria.models import FonteReceita
+from suapre.tesouraria.models import FundoMunicipal
+from suapre.tesouraria.models import IndiceMinimoInvestimento
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +19,7 @@ API_URL = "https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/benefic
 
 
 @receiver(post_save, sender=Cliente)
-def cliente_post_save(sender, instance, created, **kwargs):
+def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
     if not created:
         return
 
@@ -49,3 +54,52 @@ def cliente_post_save(sender, instance, created, **kwargs):
             "Erro inesperado ao processar o cliente %s",
             instance.nome,
         )
+
+
+@receiver(post_save, sender=Cliente)
+def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
+    if created:
+        local_tz = pytz.timezone("America/Sao_Paulo")
+        local_time = datetime.now(local_tz)
+
+        fundos = [
+            {
+                "nome": "EDUCAÇÃO",
+                "descricao": "Fundo Municipal para Educação",
+                "percentual": "25.00",
+            },
+            {
+                "nome": "SAÚDE",
+                "descricao": "Fundo Municipal para Saúde",
+                "percentual": "15.00",
+            },
+        ]
+
+        with transaction.atomic():
+            for fundo_data in fundos:
+                fundo = FundoMunicipal.objects.create(
+                    cliente=instance,
+                    nome=fundo_data["nome"],
+                    descricao=fundo_data["descricao"],
+                    status="ativo",
+                    criado_em=local_time,
+                    atualizado_em=local_time,
+                )
+
+                exercicio = Exercicio.objects.create(
+                    cliente=instance,
+                    ano=local_time.year,
+                    status="ativo",
+                    descricao=f"Exercício de {local_time.year}",
+                    criado_em=local_time,
+                    atualizado_em=local_time,
+                )
+
+                IndiceMinimoInvestimento.objects.create(
+                    cliente=instance,
+                    fundo_municipal=fundo,
+                    exercicio=exercicio,
+                    percentual_minimo=fundo_data["percentual"],
+                    criado_em=local_time,
+                    atualizado_em=local_time,
+                )

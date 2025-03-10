@@ -1,0 +1,27 @@
+[
+    {
+        "model": "django_celery_beat.crontabschedule",
+        "pk": 2,
+        "fields": {
+            "minute": "0",
+            "hour": "23",
+            "day_of_week": "*",
+            "day_of_month": "*",
+            "month_of_year": "*",
+            "timezone": "America/Sao_Paulo"
+        }
+    },
+    {
+        "model": "django_celery_beat.periodictask",
+        "pk": 2,
+        "fields": {
+            "name": "Obter Receitas",
+            "task": "suapre.tesouraria.tasks.obter_receitas",
+            "crontab": 2,
+            "args": "[]",
+            "kwargs": "{}",
+            "enabled": true,
+            "date_changed": "2025-03-10T00:00:00Z"
+        }
+    }
+]

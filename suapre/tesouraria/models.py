@@ -42,6 +42,20 @@ TRANSACAO_STATUS_CHOICES = [
     ("cancelado", "Cancelado"),
 ]
 
+RECEITA_STATUS_CHOICES = [
+    ("prevista", "Prevista"),  # Receita esperada, mas ainda não recebida
+    ("arrecadada", "Arrecadada"),  # Receita efetivamente recebida
+    (
+        "nao_conciliada",
+        "Não Conciliada",
+    ),  # Receita recebida no banco, mas sem identificação no sistema
+    (
+        "em_restituicao",
+        "Em Restituição",
+    ),  # Receita recebida, mas sujeita a devolução
+    ("cancelada", "Cancelada"),  # Receita anulada
+]
+
 DESPESA_STATUS_CHOICES = [
     ("empenhada", "Empenhada"),
     ("liquidada", "Liquidada"),
@@ -297,7 +311,10 @@ class Contrato(models.Model):
     data_inicio = models.DateField()
     data_fim = models.DateField()
     status = models.CharField(max_length=10, choices=CONTRATO_STATUS_CHOICES)
-    tipo_licitacao = models.CharField(max_length=255, choices=LICITACAO_TIPO_CHOICES)
+    tipo_licitacao = models.CharField(
+        max_length=255,
+        choices=LICITACAO_TIPO_CHOICES,
+    )
     numero_licitatorio = models.IntegerField()
     exercicio = models.ForeignKey(
         Exercicio,
@@ -321,7 +338,9 @@ class Contrato(models.Model):
                     "tipo_licitacao",
                     "numero_licitatorio",
                 ],
-                name=("unique_cliente_exercicio_tipolicitacao_numerolicitatorio"),
+                name=(
+                    "unique_cliente_exercicio_tipolicitacao_numerolicitatorio"
+                ),
             ),
             models.UniqueConstraint(
                 fields=["cliente", "exercicio", "numero_administrativo"],
@@ -355,7 +374,10 @@ class ContratoAnexo(models.Model):
         verbose_name_plural = "Anexos do Contrato"
 
     def __str__(self):
-        return f"Anexo para {self.contrato.descricao} - {self.arquivo.nome_original}"
+        return (
+            f"Anexo para {self.contrato.descricao} - "
+            f"{self.arquivo.nome_original}"
+        )
 
 
 class AditivoContrato(models.Model):
@@ -451,8 +473,6 @@ class TransacaoFinanceira(models.Model):
         on_delete=models.CASCADE,
         related_name="transacoes_financeiras",
     )
-    tipo = models.CharField(max_length=10, choices=TRANSACAO_TIPO_CHOICES)
-    descricao = models.TextField()
     exercicio = models.ForeignKey(
         Exercicio,
         on_delete=models.CASCADE,
@@ -463,6 +483,8 @@ class TransacaoFinanceira(models.Model):
         on_delete=models.CASCADE,
         related_name="transacoes",
     )
+    tipo = models.CharField(max_length=10, choices=TRANSACAO_TIPO_CHOICES)
+    descricao = models.TextField()
     valor = models.DecimalField(max_digits=15, decimal_places=2)
     data_transacao = models.DateField()
     status = models.CharField(
@@ -514,8 +536,8 @@ class Receita(models.Model):
         on_delete=models.CASCADE,
         related_name="receitas",
     )
-    transacao = models.ForeignKey(
-        TransacaoFinanceira,
+    exercicio = models.ForeignKey(
+        Exercicio,
         on_delete=models.CASCADE,
         related_name="receitas",
     )
@@ -524,13 +546,19 @@ class Receita(models.Model):
         on_delete=models.CASCADE,
         related_name="receitas",
     )
+    transacao = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="receitas",
+        null=True,
+    )
     descricao = models.TextField(blank=True)
     valor = models.DecimalField(max_digits=15, decimal_places=2)
     data_recebimento = models.DateField()
-    exercicio = models.ForeignKey(
-        Exercicio,
-        on_delete=models.CASCADE,
-        related_name="receitas",
+    status = models.CharField(
+        max_length=15,
+        choices=RECEITA_STATUS_CHOICES,
+        default="arrecadada",
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
@@ -582,7 +610,10 @@ class Despesa(models.Model):
         verbose_name_plural = "Despesas"
 
     def __str__(self):
-        return f"Despesa {self.id} - {self.descricao} - {self.get_status_display()}"
+        return (
+            f"Despesa {self.id} - {self.descricao} - "
+            f"{self.get_status_display()}"
+        )
 
 
 class Empenho(models.Model):
@@ -611,7 +642,10 @@ class Empenho(models.Model):
         verbose_name_plural = "Empenhos"
 
     def __str__(self):
-        return f"Empenho {self.id} - {self.fornecedor.nome} - R$ {self.valor_empenhado}"
+        return (
+            f"Empenho {self.id} - {self.fornecedor.nome} - R$ "
+            f"{self.valor_empenhado}"
+        )
 
 
 class Liquidacao(models.Model):
@@ -706,7 +740,10 @@ class Pagamento(models.Model):
         verbose_name_plural = "Pagamentos"
 
     def __str__(self):
-        return f"Pagamento {self.id} - {self.despesa.descricao} - R$ {self.valor_pago}"
+        return (
+            f"Pagamento {self.id} - {self.despesa.descricao} - R$ "
+            f"{self.valor_pago}"
+        )
 
 
 class RestoAPagar(models.Model):
@@ -769,8 +806,10 @@ class IndiceMinimoInvestimento(models.Model):
     Municipal em um determinado exercício.
 
     Exemplo de uso:
-      - Para o FundoMunicipal de nome "SAÚDE", o percentual mínimo deve ser 15.00,
-      - Para o FundoMunicipal de nome "EDUCAÇÃO", o percentual mínimo deve ser 25.00.
+      - Para o FundoMunicipal de nome "SAÚDE", o percentual mínimo deve ser
+      15.00
+      - Para o FundoMunicipal de nome "EDUCAÇÃO", o percentual mínimo deve ser
+      25.00
     """
 
     cliente = models.ForeignKey(
