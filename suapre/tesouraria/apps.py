@@ -6,4 +6,4 @@ class TesourariaConfig(AppConfig):
     name = "suapre.tesouraria"
 
     def ready(self):
-        pass
+        import tesouraria.signals  # noqa: F401
