@@ -49,6 +49,7 @@ def extrair_total_receita(ocorrencias):
                     oco["nomeBeneficio"]
                     .strip()
                     .split(" ")[-1][:-1]
+                    .replace(".", "")
                     .replace(",", "."),
                 )
             except (IndexError, ValueError):
