@@ -26,7 +26,7 @@ def request_bb_api(nome, payload):
 
     try:
         response = httpx.post(
-            url=apis["nome"],
+            url=apis[nome],
             json=payload,
             verify=False,
             timeout=10,
