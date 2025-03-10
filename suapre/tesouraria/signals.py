@@ -76,6 +76,15 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
         ]
 
         with transaction.atomic():
+            exercicio = Exercicio.objects.create(
+                cliente=instance,
+                ano=local_time.year,
+                status="ativo",
+                descricao=f"Exercício de {local_time.year}",
+                criado_em=local_time,
+                atualizado_em=local_time,
+            )
+
             for fundo_data in fundos:
                 fundo = FundoMunicipal.objects.create(
                     cliente=instance,
@@ -86,19 +95,10 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
                     atualizado_em=local_time,
                 )
 
-                exercicio = Exercicio.objects.get_or_create(
-                    cliente=instance,
-                    ano=local_time.year,
-                    status="ativo",
-                    descricao=f"Exercício de {local_time.year}",
-                    criado_em=local_time,
-                    atualizado_em=local_time,
-                )
-
                 IndiceMinimoInvestimento.objects.create(
                     cliente=instance,
                     fundo_municipal=fundo,
-                    exercicio=exercicio[0],
+                    exercicio=exercicio,
                     percentual_minimo=fundo_data["percentual"],
                     criado_em=local_time,
                     atualizado_em=local_time,
