@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime
+from decimal import Decimal
 
 import httpx
 import pytz
@@ -45,7 +46,7 @@ def extrair_total_receita(ocorrencias):
     for oco in ocorrencias:
         if chave in oco.get("nomeBeneficio", ""):
             try:
-                return float(
+                return Decimal(
                     oco["nomeBeneficio"]
                     .strip()
                     .split(" ")[-1][:-1]
