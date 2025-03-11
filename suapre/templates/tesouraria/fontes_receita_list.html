@@ -49,24 +49,24 @@
         </tbody>
       </table>
     </div>
-    <!-- Paginação -->
+    <!-- Paginação Responsiva -->
     {% if is_paginated %}
-      <div class="mt-6 flex justify-center">
-        <nav class="inline-flex rounded-md shadow">
-          {% if page_obj.has_previous %}
-            <a href="?page=1"
-               class="px-3 py-2 text-sm font-medium bg-gray-200 rounded-l-lg">« Primeira</a>
-            <a href="?page={{ page_obj.previous_page_number }}"
-               class="px-3 py-2 text-sm font-medium bg-gray-200">‹ Anterior</a>
-          {% endif %}
-          <span class="px-3 py-2 text-sm font-medium bg-blue-500 text-white">{{ page_obj.number }} de {{ paginator.num_pages }}</span>
-          {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}"
-               class="px-3 py-2 text-sm font-medium bg-gray-200">Próxima ›</a>
-            <a href="?page={{ paginator.num_pages }}"
-               class="px-3 py-2 text-sm font-medium bg-gray-200 rounded-r-lg">Última »</a>
-          {% endif %}
-        </nav>
+      <div class="mt-4 flex flex-wrap justify-center space-x-2">
+        {% if page_obj.has_previous %}
+          <a href="?page=1"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 text-sm md:text-base transition duration-200">Primeira</a>
+          <a href="?page={{ page_obj.previous_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 text-sm md:text-base transition duration-200">Anterior</a>
+        {% endif %}
+        <span class="px-3 md:px-4 py-2 rounded-lg text-sm md:text-base border border-gray-300">
+          {{ page_obj.number }} / {{ paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 text-sm md:text-base transition duration-200">Próxima</a>
+          <a href="?page={{ paginator.num_pages }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 text-sm md:text-base transition duration-200">Última</a>
+        {% endif %}
       </div>
     {% endif %}
   </div>
