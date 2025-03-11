@@ -66,6 +66,28 @@ def registrar_receita(**kwargs):
     total = kwargs["total"]
     data = kwargs["data"]
 
+    receita = Receita.objects.filter(
+        cliente=cliente,
+        exercicio=exercicio,
+        fonte=fonte,
+        valor=total,
+        data_recebimento=data,
+    ).first()
+
+    if receita:
+        msg = (
+            "Receita da fonte %s no valor de %s para cliente %s na data %s"
+            " já existe"
+        )
+        logger.info(
+            msg,
+            fonte,
+            total,
+            cliente,
+            data,
+        )
+        return
+
     descricao = f"Receita de {total} da fonte {fonte.nome}"
     if conta:
         with transaction.atomic():
