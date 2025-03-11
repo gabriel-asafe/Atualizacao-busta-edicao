@@ -186,6 +186,9 @@ class EmentarioDespesaDetailView(LoginRequiredMixin, DetailView):
     template_name = "tesouraria/ementario_despesa_detail.html"
     context_object_name = "ementario"
 
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
+
 
 class FonteReceitaListView(LoginRequiredMixin, ListView):
     model = FonteReceita
@@ -241,6 +244,9 @@ class ContratoDetailView(LoginRequiredMixin, DetailView):
     template_name = "tesouraria/contratos_detail.html"
     context_object_name = "contrato"
 
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["anexos"] = self.object.anexos.all()
@@ -275,14 +281,16 @@ class DespesaDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "despesa"
 
     def get_queryset(self):
-        """Filtra apenas as despesas do cliente logado"""
-        return Despesa.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(cliente=self.request.cliente)
 
 
 class FornecedorDetailView(LoginRequiredMixin, DetailView):
     model = Fornecedor
     template_name = "tesouraria/fornecedor_detail.html"
     context_object_name = "fornecedor"
+
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -297,6 +305,9 @@ class ContaBancariaDetailView(LoginRequiredMixin, DetailView):
     model = ContaBancaria
     template_name = "tesouraria/conta_bancaria_detail.html"
     context_object_name = "conta"
+
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -328,8 +339,7 @@ class ReceitaDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "receita"
 
     def get_queryset(self):
-        cliente = self.request.cliente
-        return Receita.objects.filter(cliente=cliente)
+        return self.model.objects.filter(cliente=self.request.cliente)
 
 
 class EmentarioDespesaUpdateView(LoginRequiredMixin, View):
@@ -511,6 +521,9 @@ class LiquidacaoDetailView(LoginRequiredMixin, DetailView):
     template_name = "tesouraria/liquidacao_detail.html"
     context_object_name = "liquidacao"
 
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
+
 
 class FundoMunicipalListView(LoginRequiredMixin, ListView):
     model = FundoMunicipal
@@ -536,6 +549,9 @@ class FundoMunicipalDetailView(LoginRequiredMixin, DetailView):
     model = FundoMunicipal
     template_name = "tesouraria/fundo_municipal_detail.html"
     context_object_name = "fundo_municipal"
+
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
 
 
 class EmpenhoLiquidacaoListView(LoginRequiredMixin, View):
@@ -845,6 +861,9 @@ class FonteReceitaDetailView(LoginRequiredMixin, DetailView):
     template_name = "tesouraria/fonte_receita_detail.html"
     context_object_name = "fonte_receita"
 
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
+
 
 class FonteReceitaAutocompleteView(LoginRequiredMixin, AutocompleteView):
     model = FonteReceita
@@ -853,7 +872,7 @@ class FonteReceitaAutocompleteView(LoginRequiredMixin, AutocompleteView):
 
 @login_required
 def vincular_fonte_receita_a_conta_bancaria(request, pk):
-    conta = get_object_or_404(ContaBancaria, pk=pk)
+    conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
     if conta.fonte_receita:
         return redirect("conta_bancaria_detail", pk=pk)
@@ -884,7 +903,7 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
 
 @login_required
 def vincular_fundo_municipal_a_conta_bancaria(request, pk):
-    conta = get_object_or_404(ContaBancaria, pk=pk)
+    conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
     if conta.fundo_municipal:
         return redirect("conta_bancaria_detail", pk=pk)
