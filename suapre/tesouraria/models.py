@@ -497,6 +497,10 @@ class TransacaoFinanceira(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name = "Transação Financeira"
+        verbose_name_plural = "Transações Financeiras"
+
     def __str__(self):
         return f"{self.get_tipo_display()} - {self.valor}"
 
