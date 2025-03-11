@@ -2,6 +2,7 @@ import pandas as pd
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.db.models import Q
 from django.db.models import Sum
 from django.forms import formset_factory
 from django.shortcuts import get_object_or_404
@@ -190,7 +191,16 @@ class FonteReceitaListView(LoginRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return FonteReceita.objects.filter(cliente=self.request.cliente)
+        term = self.request.GET.get("search", "").strip()
+        queryset = FonteReceita.objects.filter(cliente=self.request.cliente)
+
+        if term:
+            query = Q(nome__icontains=term) | Q(sigla__icontains=term)
+            if term.isdigit():
+                query |= Q(codigo=term)
+            queryset = queryset.filter(query)
+
+        return queryset
 
 
 class FonteReceitaCreateView(LoginRequiredMixin, CreateView):
