@@ -1,5 +1,6 @@
 import pandas as pd
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Q
@@ -19,6 +20,8 @@ from suapre.comum.views import AutocompleteView
 
 from .forms import AditivoContratoForm
 from .forms import ContaBancariaForm
+from .forms import ContaBancariaVinculoFonteReceitaForm
+from .forms import ContaBancariaVinculoFundoMunicipalForm
 from .forms import ContratoForm
 from .forms import DespesaForm
 from .forms import EmentarioDespesaForm
@@ -845,4 +848,71 @@ class FonteReceitaDetailView(LoginRequiredMixin, DetailView):
 
 class FonteReceitaAutocompleteView(LoginRequiredMixin, AutocompleteView):
     model = FonteReceita
+    query_by = ["nome"]
+
+
+@login_required
+def vincular_fonte_receita_a_conta_bancaria(request, pk):
+    conta = get_object_or_404(ContaBancaria, pk=pk)
+
+    if conta.fonte_receita:
+        return redirect("conta_bancaria_detail", pk=pk)
+
+    if request.method == "POST":
+        form = ContaBancariaVinculoFonteReceitaForm(request.POST)
+        if form.is_valid():
+            conta.fonte_receita = form.cleaned_data.get("fonte_receita")
+            conta.save()
+            messages.success(
+                request,
+                "Fonte de receita vinculada com sucesso",
+            )
+            return redirect("conta_bancaria_detail", pk=pk)
+        messages.error(
+            request,
+            "Erro ao vincular fonte de receita. Verifique os dados",
+        )
+    else:
+        form = ContaBancariaVinculoFonteReceitaForm()
+
+    return render(
+        request,
+        "tesouraria/conta_bancaria_vincular_fonte_receita.html",
+        {"conta": conta, "form": form},
+    )
+
+
+@login_required
+def vincular_fundo_municipal_a_conta_bancaria(request, pk):
+    conta = get_object_or_404(ContaBancaria, pk=pk)
+
+    if conta.fundo_municipal:
+        return redirect("conta_bancaria_detail", pk=pk)
+
+    if request.method == "POST":
+        form = ContaBancariaVinculoFundoMunicipalForm(request.POST)
+        if form.is_valid():
+            conta.fundo_municipal = form.cleaned_data.get("fundo_municipal")
+            conta.save()
+            messages.success(
+                request,
+                "Fundo municipal vinculado com sucesso",
+            )
+            return redirect("conta_bancaria_detail", pk=pk)
+        messages.error(
+            request,
+            "Erro ao vincular fundo municipal. Verifique os dados",
+        )
+    else:
+        form = ContaBancariaVinculoFundoMunicipalForm()
+
+    return render(
+        request,
+        "tesouraria/conta_bancaria_vincular_fundo_municipal.html",
+        {"conta": conta, "form": form},
+    )
+
+
+class FundoMunicipalAutocompleteView(LoginRequiredMixin, AutocompleteView):
+    model = FundoMunicipal
     query_by = ["nome"]

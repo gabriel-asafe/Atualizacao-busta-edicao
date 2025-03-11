@@ -24,6 +24,7 @@ from .views import FonteReceitaListView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
+from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
 from .views import FundoMunicipalListView
@@ -34,6 +35,8 @@ from .views import PagamentoCreateView
 from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
+from .views import vincular_fonte_receita_a_conta_bancaria
+from .views import vincular_fundo_municipal_a_conta_bancaria
 
 urlpatterns = [
     path("exercicios/", ExercicioListView.as_view(), name="exercicios_list"),
@@ -181,5 +184,20 @@ urlpatterns = [
         "fontes-receita-autocomplete/",
         FonteReceitaAutocompleteView.as_view(),
         name="fonte_receita_autocomplete",
+    ),
+    path(
+        "contas-bancarias/<int:pk>/vincular-fonte-receita",
+        vincular_fonte_receita_a_conta_bancaria,
+        name="vincular_fonte_receita_a_conta_bancaria",
+    ),
+    path(
+        "contas-bancarias/<int:pk>/vincular-fundo-municipal",
+        vincular_fundo_municipal_a_conta_bancaria,
+        name="vincular_fundo_municipal_a_conta_bancaria",
+    ),
+    path(
+        "fundo-municipal-autocomplete/",
+        FundoMunicipalAutocompleteView.as_view(),
+        name="fundo_municipal_autocomplete",
     ),
 ]

@@ -67,7 +67,7 @@
       </div>
     {% endif %}
     <!-- Botões de Ação -->
-    <div class="mt-6 flex justify-end">
+    <div class="mt-6 flex justify-end gap-2">
       <!--<a href="" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 mr-2">
            Editar
         </a>
@@ -78,6 +78,18 @@
          class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
         Voltar
       </a>
+      {% if not conta.fonte_receita %}
+        <a href="{% url 'vincular_fonte_receita_a_conta_bancaria' conta.pk %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+          Vincular Fonte de Receita
+        </a>
+      {% endif %}
+      {% if not conta.fundo_municipal %}
+        <a href="{% url 'vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+          Vincular Fundo Municipal
+        </a>
+      {% endif %}
     </div>
   </div>
 {% endblock content %}

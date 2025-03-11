@@ -78,6 +78,7 @@ class ContaBancariaForm(forms.ModelForm):
         queryset=FonteReceita.objects.all(),
         empty_label="Selecione uma fonte",
         widget=AutocompleteWidget(reverse_lazy("fonte_receita_autocomplete")),
+        required=False,
     )
 
     class Meta:
@@ -1243,4 +1244,26 @@ class PagamentoAnexoForm(forms.Form):
                 ),
             },
         ),
+    )
+
+
+class ContaBancariaVinculoFonteReceitaForm(forms.Form):
+    fonte_receita = forms.ModelChoiceField(
+        queryset=FonteReceita.objects.all(),
+        empty_label="Selecione uma fonte",
+        widget=AutocompleteWidget(reverse_lazy("fonte_receita_autocomplete")),
+        required=True,
+        label="Fonte de Receita",
+    )
+
+
+class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
+    fundo_municipal = forms.ModelChoiceField(
+        queryset=FundoMunicipal.objects.all(),
+        empty_label="Selecione um fundo municipal",
+        widget=AutocompleteWidget(
+            reverse_lazy("fundo_municipal_autocomplete"),
+        ),
+        required=True,
+        label="Fundo Municipal",
     )

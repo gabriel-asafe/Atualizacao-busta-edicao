@@ -266,10 +266,12 @@ class ContaBancaria(models.Model):
         ]
 
     def __str__(self):
-        return (
-            f"{self.banco} - {self.numero_conta} - "
-            f"{self.descricao} - {self.fundo_municipal}"
-        )
+        txt = f"{self.banco} - {self.numero_conta}"
+        if self.descricao:
+            txt += f" - {self.descricao}"
+        if self.fundo_municipal:
+            txt += " - {self.fundo_municipal}"
+        return txt
 
 
 class Fornecedor(models.Model):
