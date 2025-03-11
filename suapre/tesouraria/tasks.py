@@ -111,7 +111,7 @@ def registrar_receita(**kwargs):
                 descricao=descricao,
                 valor=total,
                 data_recebimento=data,
-                status="nao_conciliada",
+                status="arrecadada",
                 transacao=t,
             )
     else:
