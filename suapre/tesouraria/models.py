@@ -270,7 +270,7 @@ class ContaBancaria(models.Model):
         if self.descricao:
             txt += f" - {self.descricao}"
         if self.fundo_municipal:
-            txt += " - {self.fundo_municipal}"
+            txt += f" - {self.fundo_municipal}"
         return txt
 
 
