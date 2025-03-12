@@ -1,6 +1,7 @@
 import os
 
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import setup_logging
 
 # set the default Django settings module for the 'celery' program.
@@ -26,3 +27,11 @@ def config_loggers(*args, **kwargs):
 
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks()
+
+# Configure scheduled tasks
+app.conf.beat_schedule = {
+    "obter-receitas-a-cada-hora": {
+        "task": "suapre.tesouraria.tasks.obter_receitas",
+        "schedule": crontab(minute="0"),
+    },
+}
