@@ -23,6 +23,7 @@ from .models import Liquidacao
 from .models import Pagamento
 from .models import Receita
 from .models import TransacaoFinanceira
+from .tasks import conciliar_receitas
 
 
 class ExercicioForm(forms.ModelForm):
@@ -163,6 +164,19 @@ class ContaBancariaForm(forms.ModelForm):
                 },
             ),
         }
+
+    def save(self, commit=True):  # noqa: FBT002
+        if not commit:
+            return super().save(commit=False)
+
+        obj = super().save(commit=True)
+        if obj.fonte_receita:
+            conciliar_receitas.delay(
+                obj.cliente.pk,
+                obj.fonte_receita.pk,
+                obj.pk,
+            )
+        return obj
 
 
 class FonteReceitaForm(forms.ModelForm):
