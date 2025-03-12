@@ -72,22 +72,47 @@ def registrar_receita(**kwargs):
         cliente=cliente,
         exercicio=exercicio,
         fonte=fonte,
-        valor=total,
         data_recebimento=data,
     ).first()
 
     if receita:
-        msg = (
-            "Receita da fonte %s no valor de %s para cliente %s na data %s"
-            " já existe"
-        )
-        logger.info(
-            msg,
-            fonte,
-            total,
-            cliente,
-            data,
-        )
+        diferenca = total - receita.valor
+        if not diferenca:
+            msg = (
+                "Receita da fonte %s no valor de %s para cliente %s na data %s"
+                " já existe"
+            )
+            logger.info(
+                msg,
+                fonte,
+                total,
+                cliente,
+                data,
+            )
+            return
+
+        with transaction.atomic():
+            receita.valor += diferenca
+            receita.save()
+
+            if conta:
+                transacao = receita.transacao
+                transacao.valor += diferenca
+                transacao.save()
+                conta.saldo_atual += diferenca
+                conta.save()
+
+            logger.info(
+                (
+                    "Receita da fonte %s para cliente %s ajustada em %s na"
+                    " data %s. Novo total: %s"
+                ),
+                fonte,
+                cliente,
+                diferenca,
+                data,
+                receita.valor,
+            )
         return
 
     descricao = f"Receita de {total} da fonte {fonte.nome}"
