@@ -8,7 +8,9 @@ from celery import shared_task
 from django.db import transaction
 
 from suapre.cliente.models import Cliente
+from suapre.tesouraria.models import ContaBancaria
 from suapre.tesouraria.models import Exercicio
+from suapre.tesouraria.models import FonteReceita
 from suapre.tesouraria.models import Receita
 from suapre.tesouraria.models import TransacaoFinanceira
 
@@ -205,3 +207,41 @@ def obter_receitas():
                 total=total,
                 data=local_time,
             )
+
+
+def get_or_raise(model, pk):
+    try:
+        return model.objects.get(pk=pk)
+    except model.DoesNotExist as e:
+        msg = f"{model.__name__} {pk} não encontrado"
+        raise ValueError(msg) from e
+
+
+@shared_task
+def conciliar_receitas(cliente_id, fonte_id, conta_id):
+    cliente = get_or_raise(Cliente, cliente_id)
+    fonte = get_or_raise(FonteReceita, fonte_id)
+    conta = get_or_raise(ContaBancaria, conta_id)
+
+    nao_conciliadas = Receita.objects.filter(
+        cliente=cliente,
+        fonte=fonte,
+        status="nao_conciliada",
+    )
+    with transaction.atomic():
+        for receita in nao_conciliadas:
+            t = TransacaoFinanceira.objects.create(
+                cliente=cliente,
+                exercicio=receita.exercicio,
+                conta_bancaria=conta,
+                tipo="entrada",
+                descricao=f"Entrada de receita da fonte {fonte.nome}",
+                valor=receita.valor,
+                data_transacao=receita.data_recebimento,
+                status="realizado",
+            )
+            conta.saldo_atual += receita.valor
+            conta.save()
+            receita.transacao = t
+            receita.status = "arrecadada"
+            receita.save()

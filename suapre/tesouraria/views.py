@@ -55,6 +55,7 @@ from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
 from .models import TransacaoFinanceira
+from .tasks import conciliar_receitas
 
 
 class ExercicioListView(LoginRequiredMixin, ListView):
@@ -882,6 +883,11 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
         if form.is_valid():
             conta.fonte_receita = form.cleaned_data.get("fonte_receita")
             conta.save()
+            conciliar_receitas.delay(
+                request.cliente.pk,
+                conta.fonte_receita.pk,
+                conta.pk,
+            )
             messages.success(
                 request,
                 "Fonte de receita vinculada com sucesso",
