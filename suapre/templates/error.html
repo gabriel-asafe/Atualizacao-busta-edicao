@@ -1,0 +1,32 @@
+{% load static i18n %}
+
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>
+      {% block title %}
+        SUAPRE
+      {% endblock title %}
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+          content="Sistema Unificado de Administração para Prefeituras" />
+    <meta name="author" content="Pedro Gobira Pereira" />
+    <link rel="icon" href="{% static 'images/favicons/favicon.ico' %}" />
+    {% block css %}
+      <!-- CSS do projeto -->
+      <link href="{% static 'css/project.css' %}" rel="stylesheet" />
+      <link href="{% static 'css/output.css' %}" rel="stylesheet" />
+      <!-- Ícones do Material Icons -->
+      <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+            rel="stylesheet" />
+    {% endblock css %}
+  </head>
+  <body class="bg-gray-100 text-gray-900 font-sans antialiased">
+    {% block content %}
+    {% endblock content %}
+  </body>
+</html>
