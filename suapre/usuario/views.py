@@ -41,7 +41,8 @@ class AcessarView(AnonymousRequiredMixin, View):
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            return redirect(settings.LOGIN_REDIRECT_URL)
+            next_url = request.GET.get("next") or settings.LOGIN_REDIRECT_URL
+            return redirect(next_url)
         return render(
             request,
             "login.html",
