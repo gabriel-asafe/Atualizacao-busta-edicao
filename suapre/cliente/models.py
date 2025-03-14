@@ -12,7 +12,11 @@ class Cliente(models.Model):
 
 
 class UsuarioCliente(models.Model):
-    usuario = models.OneToOneField(get_user_model(), on_delete=models.CASCADE)
+    usuario = models.OneToOneField(
+        get_user_model(),
+        on_delete=models.CASCADE,
+        related_name="usuario_cliente",
+    )
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
 
     class Meta:
