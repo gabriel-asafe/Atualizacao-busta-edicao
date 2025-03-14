@@ -30,7 +30,7 @@ class UsuarioClienteBackend(ModelBackend):
             return user
 
         try:
-            UsuarioCliente.objects.get(usuario=user, cliente=request.cliente)
+            UsuarioCliente.objects.get(usuario=user)
         except UsuarioCliente.DoesNotExist:
             return None
 
