@@ -7,7 +7,7 @@ class ClienteMiddleware:
 
     def __set(self, request):
         # Ignorar rotas que começam com /admin/
-        if request.path_info.startswith(settings.ADMIN_URL):
+        if request.path_info.startswith(f"/{settings.ADMIN_URL}"):
             request.cliente = None
             return request
 
