@@ -159,9 +159,17 @@ def registrar_receita(**kwargs):
 
 
 @shared_task
-def obter_receitas():
-    local_tz = pytz.timezone("America/Sao_Paulo")
-    local_time = datetime.now(local_tz)
+def obter_receitas(*args, **kwargs):
+    tz = pytz.timezone("America/Sao_Paulo")
+
+    if data := kwargs.get("data"):
+        try:
+            local_time = datetime.strptime(data, "%Y-%m-%d").astimezone(tz)
+        except ValueError:
+            logging.exception("Data foi informada, mas formato está incorreto")
+    else:
+        local_time = datetime.now(tz)
+
     ano_atual = local_time.strftime("%Y")
 
     clientes = Cliente.objects.filter(ativo=True).prefetch_related(
