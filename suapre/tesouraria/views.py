@@ -16,6 +16,7 @@ from django.views.generic import ListView
 from django.views.generic import TemplateView
 from django.views.generic import View
 
+from suapre.comum.models import Arquivo
 from suapre.comum.views import AutocompleteView
 
 from .forms import AditivoContratoForm
@@ -37,7 +38,6 @@ from .forms import PagamentoAnexoForm
 from .forms import PagamentoForm
 from .forms import ReceitaAnexoForm
 from .forms import ReceitaForm
-from .models import Arquivo
 from .models import ContaBancaria
 from .models import Contrato
 from .models import Despesa
