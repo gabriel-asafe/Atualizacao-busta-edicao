@@ -86,6 +86,9 @@ RUN chmod +x /start-flower
 # copy application code to WORKDIR
 COPY --chown=django:django . ${APP_HOME}
 
+# create media folder and ensure django has write access
+RUN mkdir -p ${APP_HOME}/suapre/media && chown -R django:django ${APP_HOME}/suapre/media
+
 # make django owner of the WORKDIR directory as well.
 RUN chown -R django:django ${APP_HOME}
 
