@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Dashboard Financeiro
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Dashboard Financeiro</h1>
+    </div>
+    <!-- Resumo Pendências -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div class="bg-yellow-500 text-white p-4 rounded-lg shadow-md">
+        <h3 class="text-lg font-semibold">Total Liquidado</h3>
+        <p class="text-2xl font-bold">R$ {{ total_liquidados|floatformat:2 }}</p>
+      </div>
+      <div class="bg-gray-500 text-white p-4 rounded-lg shadow-md">
+        <h3 class="text-lg font-semibold">Total Empenhado</h3>
+        <p class="text-2xl font-bold">R$ {{ total_empenhados|floatformat:2 }}</p>
+      </div>
+    </div>
+    <!-- Liquidações -->
+    <h2 class="text-lg font-semibold text-gray-700 mb-2">Liquidações (Pendentes de Pagamento)</h2>
+    <div class="overflow-x-auto rounded-lg mb-6">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Número</th>
+            <th class="px-4 md:px-6 py-3 text-left">Despesa</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Unidade Tomadora</th>
+            <th class="px-4 md:px-6 py-3 text-left">Valor Liquidado</th>
+            <th class="px-4 md:px-6 py-3 text-left">Data Liquidação</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for liquidado in liquidados %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'despesa_detail' liquidado.despesa.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ liquidado.id }}</td>
+              <td class="px-4 md:px-6 py-4">{{ liquidado.despesa.descricao }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ liquidado.tomador }}</td>
+              <td class="px-4 md:px-6 py-4">R$ {{ liquidado.valor_liquidado|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4">{{ liquidado.data_liquidacao|date:"d/m/Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma liquidação pendente</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Empenhos -->
+    <h2 class="text-lg font-semibold text-gray-700 mb-2">Empenhos (Pendentes de Liquidação)</h2>
+    <div class="overflow-x-auto rounded-lg mb-6">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Número</th>
+            <th class="px-4 md:px-6 py-3 text-left">Fornecedor</th>
+            <th class="px-4 md:px-6 py-3 text-left">Contrato</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Categoria</th>
+            <th class="px-4 md:px-6 py-3 text-left">Valor Empenhado</th>
+            <th class="px-4 md:px-6 py-3 text-left">Data Empenho</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for empenhado in empenhados %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'despesa_detail' empenhado.despesa.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ empenhado.id }}</td>
+              <td class="px-4 md:px-6 py-4">{{ empenhado.despesa.fornecedor.nome }}</td>
+              <td class="px-4 md:px-6 py-4">{{ empenhado.despesa.contrato }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ empenhado.despesa.categoria }}</td>
+              <td class="px-4 md:px-6 py-4">R$ {{ empenhado.valor_empenhado|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4">{{ empenhado.data_empenho|date:"d/m/Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum empenho pendente</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Índices de Investimento -->
+    {% if exercicio_error %}
+      <p class="text-red-600">{{ exercicio_error }}</p>
+    {% else %}
+      <div class="flex items-center bg-green-500 text-white p-4 rounded-lg shadow-md mb-4">
+        <div>
+          <h3 class="text-lg font-semibold">Receita Recebida em {{ exercicio.ano|stringformat:"s" }}</h3>
+          <p class="text-2xl font-bold">R$ {{ total_receita|floatformat:2 }}</p>
+        </div>
+      </div>
+      <h2 class="text-lg font-semibold text-gray-700 mb-2">Índices de Investimento</h2>
+      <div class="overflow-x-auto mb-6 rounded-lg">
+        <table class="min-w-full bg-white">
+          <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+            <tr>
+              <th class="px-4 md:px-6 py-3 text-left">Fundo Municipal</th>
+              <th class="px-4 md:px-6 py-3 text-left">Total Investido</th>
+              <th class="px-4 md:px-6 py-3 text-left">Percentual Mínimo</th>
+              <th class="px-4 md:px-6 py-3 text-left">Porcentagem Alcançada</th>
+              <th class="px-4 md:px-6 py-3 text-left">Meta Atendida?</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm md:text-base text-gray-800">
+            {% for indice in indices %}
+              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+                <td class="px-4 md:px-6 py-4">{{ indice.fundo_municipal.nome }}</td>
+                <td class="px-4 md:px-6 py-4">R$ {{ indice.total_investido|floatformat:2 }}</td>
+                <td class="px-4 md:px-6 py-4">{{ indice.percentual_minimo|floatformat:2 }}%</td>
+                <td class="px-4 md:px-6 py-4">{{ indice.percentage|floatformat:2 }}%</td>
+                <td class="px-4 md:px-6 py-4">
+                  {% if indice.atendido %}
+                    <span class="text-green-600 font-semibold">Sim</span>
+                  {% else %}
+                    <span class="text-red-600 font-semibold">Não</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr class="bg-gray-50">
+                <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">
+                  Nenhum índice configurado para este exercício.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+{% endblock content %}

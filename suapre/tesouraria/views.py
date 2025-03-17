@@ -941,3 +941,108 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
 class FundoMunicipalAutocompleteView(LoginRequiredMixin, AutocompleteView):
     model = FundoMunicipal
     query_by = ["nome"]
+
+
+class DashboardFinanceiroView(LoginRequiredMixin, TemplateView):
+    """Dashboard unificado de pendências e índices de investimento."""
+
+    template_name = "tesouraria/dashboard_financeiro.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        cliente = self.request.cliente
+
+        # --- Pendências ---
+        empenhados = Empenho.objects.filter(
+            cliente=cliente,
+            despesa__status="empenhada",
+        )
+        liquidados = Liquidacao.objects.filter(
+            cliente=cliente,
+            despesa__status="liquidada",
+        )
+
+        total_empenhados = (
+            empenhados.aggregate(
+                Sum("valor_empenhado"),
+            )["valor_empenhado__sum"]
+            or 0
+        )
+        total_liquidados = (
+            liquidados.aggregate(
+                Sum("valor_liquidado"),
+            )["valor_liquidado__sum"]
+            or 0
+        )
+
+        context["empenhados"] = empenhados
+        context["liquidados"] = liquidados
+        context["total_empenhados"] = total_empenhados
+        context["total_liquidados"] = total_liquidados
+
+        # --- Índices de Investimento ---
+        exercicio_id = self.request.GET.get("exercicio")
+        if exercicio_id:
+            try:
+                exercicio = Exercicio.objects.get(
+                    cliente=cliente,
+                    pk=exercicio_id,
+                )
+            except Exercicio.DoesNotExist:
+                exercicio = None
+        else:
+            exercicio = (
+                Exercicio.objects.filter(cliente=cliente)
+                .order_by("-ano")
+                .first()
+            )
+
+        if not exercicio:
+            context["exercicio_error"] = "Exercício não encontrado."
+            return context
+
+        context["exercicio"] = exercicio
+
+        total_receita = (
+            TransacaoFinanceira.objects.filter(
+                cliente=cliente,
+                exercicio=exercicio,
+                tipo="entrada",
+                status="realizado",
+            ).aggregate(total=Sum("valor"))["total"]
+            or 0
+        )
+        context["total_receita"] = total_receita
+
+        indices = IndiceMinimoInvestimento.objects.filter(
+            cliente=cliente,
+            exercicio=exercicio,
+        ).select_related("fundo_municipal")
+
+        indices_info = []
+        for indice in indices:
+            investido = (
+                Liquidacao.objects.filter(
+                    cliente=cliente,
+                    exercicio=exercicio,
+                    tomador=indice.fundo_municipal,
+                    e_investimento=True,
+                ).aggregate(total=Sum("valor_liquidado"))["total"]
+                or 0
+            )
+            percentage = (
+                (investido / total_receita) * 100 if total_receita > 0 else 0
+            )
+            indices_info.append(
+                {
+                    "fundo_municipal": indice.fundo_municipal,
+                    "percentual_minimo": indice.percentual_minimo,
+                    "total_investido": investido,
+                    "percentage": percentage,
+                    "atendido": percentage >= float(indice.percentual_minimo),
+                },
+            )
+
+        context["indices"] = indices_info
+
+        return context

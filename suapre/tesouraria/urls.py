@@ -7,6 +7,7 @@ from .views import ContaBancariaListView
 from .views import ContratoCreateView
 from .views import ContratoDetailView
 from .views import ContratoListView
+from .views import DashboardFinanceiroView
 from .views import DespesaCreateView
 from .views import DespesaDetailView
 from .views import DespesaListView
@@ -14,7 +15,6 @@ from .views import EmentarioDespesaCreateView
 from .views import EmentarioDespesaDetailView
 from .views import EmentarioDespesaItemCreateView
 from .views import EmentarioDespesaListView
-from .views import EmpenhoLiquidacaoListView
 from .views import ExercicioCreateView
 from .views import ExercicioListView
 from .views import FonteReceitaAutocompleteView
@@ -28,7 +28,6 @@ from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
 from .views import FundoMunicipalListView
-from .views import InvestimentoReceitaView
 from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
 from .views import PagamentoCreateView
@@ -166,16 +165,6 @@ urlpatterns = [
         name="fundo_municipal_detail",
     ),
     path(
-        "empenhos-liquidacoes/",
-        EmpenhoLiquidacaoListView.as_view(),
-        name="home",
-    ),
-    path(
-        "investimento-receita/",
-        InvestimentoReceitaView.as_view(),
-        name="investimento_receita",
-    ),
-    path(
         "fontes-receita/<int:pk>/",
         FonteReceitaDetailView.as_view(),
         name="fonte_receita_detail",
@@ -199,5 +188,10 @@ urlpatterns = [
         "fundo-municipal-autocomplete/",
         FundoMunicipalAutocompleteView.as_view(),
         name="fundo_municipal_autocomplete",
+    ),
+    path(
+        "dashboard/",
+        DashboardFinanceiroView.as_view(),
+        name="home",
     ),
 ]
