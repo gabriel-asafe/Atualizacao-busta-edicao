@@ -1,10 +1,9 @@
-from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import AbstractUser
 
+from .models import User
 from .models import UsuarioCliente
-
-User = get_user_model()
 
 
 class UsuarioClienteBackend(ModelBackend):
@@ -29,10 +28,11 @@ class UsuarioClienteBackend(ModelBackend):
         ) and not self.user_can_authenticate(user):
             return None
 
-        # Se for staff ou superuser, liberamos acesso (admin)
-        if isinstance(user, AbstractUser):
-            if user.is_staff or user.is_superuser:
-                return user
+        # Liberar acesso para painel admin
+        if request and request.path_info.startswith(f"/{settings.ADMIN_URL}"):
+            if isinstance(user, AbstractUser):
+                if user.is_staff or user.is_superuser:
+                    return user
 
         try:
             UsuarioCliente.objects.get(usuario=user)

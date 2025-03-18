@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django.contrib.auth import admin as auth_admin
-from django.contrib.auth import get_user_model
 
 from suapre.usuario.forms import UserChangeForm
 from suapre.usuario.forms import UserCreationForm
 
-User = get_user_model()
+from .models import User
+from .models import UsuarioCliente
+
+admin.site.register(UsuarioCliente)
 
 
 @admin.register(User)
