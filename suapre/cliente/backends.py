@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
+from django.contrib.auth.models import AbstractUser
 
 from .models import UsuarioCliente
 
@@ -14,6 +15,9 @@ class UsuarioClienteBackend(ModelBackend):
         Se o user for staff ou superuser, ignora o subdomínio (libera acesso ao
         admin).
         """
+        if username is None or password is None:
+            return None
+
         try:
             user = User.objects.get(username=username)
         except User.DoesNotExist:
@@ -26,8 +30,9 @@ class UsuarioClienteBackend(ModelBackend):
             return None
 
         # Se for staff ou superuser, liberamos acesso (admin)
-        if user.is_staff or user.is_superuser:
-            return user
+        if isinstance(user, AbstractUser):
+            if user.is_staff or user.is_superuser:
+                return user
 
         try:
             UsuarioCliente.objects.get(usuario=user)
