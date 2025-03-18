@@ -1,18 +1,12 @@
-from django.conf import settings
-
-
 class ClienteMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __set(self, request):
-        # Ignorar rotas que começam com /admin/
-        if request.path_info.startswith(f"/{settings.ADMIN_URL}"):
-            request.cliente = None
-            return request
-
-        if request.user.is_authenticated:
-            request.cliente = request.user.usuario_cliente.cliente
+        if request.user.is_authenticated and not (
+            request.user.is_staff or request.user.is_superuser
+        ):
+            request.cliente = request.user.cliente
         else:
             request.cliente = None
         return request
