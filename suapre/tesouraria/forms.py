@@ -32,12 +32,16 @@ class ExercicioForm(forms.ModelForm):
         fields = ["ano", "descricao"]
 
     def __init__(self, *args, **kwargs):
-        self.cliente = kwargs.pop("cliente", None)
+        cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
 
     def clean_ano(self):
         ano = self.cleaned_data.get("ano")
-        if Exercicio.objects.filter(cliente=self.cliente, ano=ano).exists():
+        if Exercicio.objects.filter(
+            cliente=self.instance.cliente,
+            ano=ano,
+        ).exists():
             error = "Já existe um exercício para este ano"
             raise forms.ValidationError(error)
         return ano
@@ -63,12 +67,16 @@ class FornecedorForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        self.cliente = kwargs.pop("cliente", None)
+        cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
 
     def clean_cnpj(self):
         cnpj = self.cleaned_data.get("cnpj")
-        if Fornecedor.objects.filter(cliente=self.cliente, cnpj=cnpj).exists():
+        if Fornecedor.objects.filter(
+            cliente=self.instance.cliente,
+            cnpj=cnpj,
+        ).exists():
             error = "Já existe um fornecedor com este CNPJ"
             raise forms.ValidationError(error)
         return cnpj
@@ -164,6 +172,11 @@ class ContaBancariaForm(forms.ModelForm):
                 },
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
 
     def save(self, commit=True):  # noqa: FBT002
         if not commit:

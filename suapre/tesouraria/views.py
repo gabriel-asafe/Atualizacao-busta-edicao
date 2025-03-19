@@ -18,6 +18,7 @@ from django.views.generic import View
 
 from suapre.comum.models import Arquivo
 from suapre.comum.views import AutocompleteView
+from suapre.usuario.utils import get_safe_user
 
 from .forms import AditivoContratoForm
 from .forms import ContaBancariaForm
@@ -65,7 +66,7 @@ class ExercicioListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Exercicio.objects.filter(
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         ).order_by("-ano")
 
 
@@ -76,12 +77,8 @@ class ExercicioCreateView(LoginRequiredMixin, CreateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
-
-    def form_valid(self, form):
-        form.instance.cliente = self.request.cliente
-        return super().form_valid(form)
 
 
 class FornecedorListView(LoginRequiredMixin, ListView):
@@ -91,7 +88,7 @@ class FornecedorListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Fornecedor.objects.filter(
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         ).order_by("nome")
 
 
@@ -102,12 +99,8 @@ class FornecedorCreateView(LoginRequiredMixin, CreateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
-
-    def form_valid(self, form):
-        form.instance.cliente = self.request.cliente
-        return super().form_valid(form)
 
 
 class ContaBancariaListView(LoginRequiredMixin, ListView):
@@ -117,7 +110,7 @@ class ContaBancariaListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return ContaBancaria.objects.filter(
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         ).order_by(
             "banco",
             "agencia",
@@ -129,9 +122,10 @@ class ContaBancariaCreateView(LoginRequiredMixin, CreateView):
     template_name = "tesouraria/contas_bancarias_form.html"
     success_url = reverse_lazy("contas_bancarias_list")
 
-    def form_valid(self, form):
-        form.instance.cliente = self.request.cliente
-        return super().form_valid(form)
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
 
 
 class EmentarioDespesaListView(LoginRequiredMixin, ListView):
