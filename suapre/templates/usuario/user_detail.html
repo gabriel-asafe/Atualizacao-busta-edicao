@@ -12,7 +12,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div class="text-gray-700">
           <span class="font-semibold">Nome:</span>
-          {{ user.name|default:user.first_name|stringformat:"s " }}{{ user.last_name|default:"" }}
+          {{ user.agente.nome|default:user.first_name|stringformat:"s " }}{{ user.last_name|default:"" }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Usuário:</span>

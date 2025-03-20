@@ -2,37 +2,59 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import CharField
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
 
 from suapre.cliente.models import Cliente
+from suapre.tesouraria.models import FundoMunicipal
 
 
 class User(AbstractUser):
-    name = CharField(_("Name of User"), blank=True, max_length=255)
-
     def get_absolute_url(self):
         return reverse("usuario:detail", kwargs={"username": self.username})
 
     @property
     def cliente(self) -> Cliente | None:
-        usuario_cliente = getattr(self, "usuario_cliente", None)
-        if usuario_cliente:
-            return usuario_cliente.cliente
+        obj = getattr(self, "agente", None)
+        if obj:
+            return obj.cliente
         return None
 
 
-class UsuarioCliente(models.Model):
+class Agente(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="agentes",
+    )
     usuario = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        related_name="usuario_cliente",
+        related_name="agente",
     )
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    nome = CharField("Nome", blank=True, max_length=255)
+    cpf = models.CharField(verbose_name="CPF", max_length=14, unique=True)
+    data_nascimento = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name="Data de nascimento",
+    )
+    fundo = models.ForeignKey(
+        FundoMunicipal,
+        on_delete=models.CASCADE,
+        related_name="agentes",
+        blank=True,
+        null=True,
+    )
 
     class Meta:
-        unique_together = ("usuario", "cliente")
-        verbose_name = "Usuário de cliente"
-        verbose_name_plural = "Usuários de clientes"
+        verbose_name = "Agente"
+        verbose_name_plural = "Agentes"
 
-    def __str__(self):
-        return f"{self.usuario.username} - {self.cliente.nome}"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "usuario"],
+                name="unique_cliente_usuario",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.nome
