@@ -877,7 +877,12 @@ class TipoRetencaoFonte(models.Model):
     )
     nome = models.CharField(max_length=100)
     descricao = models.TextField(blank=True)
-    percentual = models.DecimalField(max_digits=5, decimal_places=2)
+    percentual = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        blank=True,
+        null=True,
+    )
     status = models.CharField(
         max_length=10,
         choices=STATUS_CHOICES,
