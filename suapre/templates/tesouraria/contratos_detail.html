@@ -13,7 +13,11 @@
       <h2 class="text-lg font-medium text-gray-700 mb-6">Informações do Contrato</h2>
       <div class="grid grid-cols-2 gap-4 mt-4">
         <div class="text-gray-700">
-          <span class="font-semibold">Fornecedor:</span> {{ contrato.fornecedor }}
+          <span class="font-semibold">Fornecedor:</span>
+          <a href="{% url 'fornecedor_detail' contrato.fornecedor.pk %}"
+             class="inline-block text-blue-500 hover:text-blue-600 visited:text-purple-500 font-semibold py-2 px-4 rounded-lg transition duration-200 transform">
+            {{ contrato.fornecedor.nome }}
+          </a>
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Tipo de Licitação:</span> {{ contrato.get_tipo_licitacao_display }}

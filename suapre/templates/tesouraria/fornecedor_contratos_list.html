@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Contratos do Fornecedor - {{ fornecedor.nome }}
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Contratos de {{ fornecedor.nome }}</h1>
+      <a href="{% url 'fornecedor_detail' fornecedor.pk %}"
+         class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
+        Voltar
+      </a>
+    </div>
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Fornecedor</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Descrição</th>
+            <th class="px-4 md:px-6 py-3 text-left">Valor Total</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Saldo</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Status</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Data Início</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Data Fim</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for contrato in contratos %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'contrato_detail' contrato.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ contrato.fornecedor }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.descricao }}</td>
+              <td class="px-4 md:px-6 py-4">R$ {{ contrato.valor_total|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">R$ {{ contrato.saldo|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.get_status_display }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.data_inicio|date:"d/m/Y" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.data_fim|date:"d/m/Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="8" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum contrato encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock content %}

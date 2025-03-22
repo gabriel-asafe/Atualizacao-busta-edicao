@@ -1296,3 +1296,28 @@ class FornecedorUpdateView(
         context = super().get_context_data(**kwargs)
         context["fornecedor"] = self.object
         return context
+
+
+class FornecedorContratosListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = Contrato
+    template_name = "tesouraria/fornecedor_contratos_list.html"
+    context_object_name = "contratos"
+    permission_required = ("tesouraria.view_contrato",)
+
+    def get_queryset(self):
+        return Contrato.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+            fornecedor_id=self.kwargs["pk"],
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["fornecedor"] = Fornecedor.objects.get(
+            cliente=get_safe_user(self.request).cliente,
+            pk=self.kwargs["pk"],
+        )
+        return context

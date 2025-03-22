@@ -21,6 +21,7 @@ from .views import FonteReceitaAutocompleteView
 from .views import FonteReceitaCreateView
 from .views import FonteReceitaDetailView
 from .views import FonteReceitaListView
+from .views import FornecedorContratosListView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
@@ -205,5 +206,10 @@ urlpatterns = [
         "fornecedores/<int:pk>/editar/",
         FornecedorUpdateView.as_view(),
         name="fornecedor_update",
+    ),
+    path(
+        "fornecedor/<int:pk>/contratos/",
+        FornecedorContratosListView.as_view(),
+        name="fornecedor_contratos_list",
     ),
 ]
