@@ -12,17 +12,15 @@ logger = logging.getLogger(__name__)
 
 
 @receiver(post_migrate)
-def create_groups_and_assign_permissions(sender, **kwargs):
-    logger.info("Criando grupos e permissões...")
+def criar_grupos_com_permissoes(sender, **kwargs):
+    logger.info("Criando grupos com permissões...")
 
-    # Cache all permissions for efficient lookup
     all_permissions = Permission.objects.all().select_related("content_type")
     permission_lookup = {
         (perm.content_type.app_label, perm.codename): perm
         for perm in all_permissions
     }
 
-    # Iterate over all groups
     for group_enum in GroupEnum:
         group_name = group_enum.value
         group, created = Group.objects.get_or_create(name=group_name)
@@ -32,7 +30,6 @@ def create_groups_and_assign_permissions(sender, **kwargs):
         else:
             logger.info("Grupo já existe: %s", group_name)
 
-        # Get permission list
         perms = GROUP_PERMISSIONS.get(group_name, [])
 
         for app_label, perm_codename in perms:
@@ -47,11 +44,18 @@ def create_groups_and_assign_permissions(sender, **kwargs):
                 )
                 continue
 
-            group.permissions.add(permission)
-            logger.info(
-                "Permissão '%s' atribuída para grupo '%s'",
-                perm_codename,
-                group_name,
-            )
+            if group.permissions.filter(pk=permission.pk).exists():
+                logger.info(
+                    "Permissão '%s' já está atribuída ao grupo '%s'",
+                    perm_codename,
+                    group_name,
+                )
+            else:
+                group.permissions.add(permission)
+                logger.info(
+                    "Permissão '%s' atribuída ao grupo '%s'",
+                    perm_codename,
+                    group_name,
+                )
 
-    logger.info("Criação de grupos e permissões foi concluída")
+    logger.info("Criação de grupos com permissões foi concluída")
