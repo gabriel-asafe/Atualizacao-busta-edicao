@@ -192,6 +192,6 @@ urlpatterns = [
     path(
         "dashboard/",
         DashboardFinanceiroView.as_view(),
-        name="home",
+        name="dashboard",
     ),
 ]

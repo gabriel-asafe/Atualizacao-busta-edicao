@@ -7,10 +7,12 @@
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Fornecedores</h1>
-      <a href="{% url 'fornecedor_create' %}"
-         class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
-        Cadastrar
-      </a>
+      {% if perms.tesouraria.add_fornecedor %}
+        <a href="{% url 'fornecedor_create' %}"
+           class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
+          Cadastrar
+        </a>
+      {% endif %}
     </div>
     <div class="overflow-x-auto rounded-lg">
       <table class="min-w-full bg-white">

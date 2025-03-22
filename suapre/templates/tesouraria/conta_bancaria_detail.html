@@ -78,13 +78,13 @@
          class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
         Voltar
       </a>
-      {% if not conta.fonte_receita %}
+      {% if not conta.fonte_receita and perms.tesouraria.change_contabancaria and perms.tesouraria.change_fontereceita %}
         <a href="{% url 'vincular_fonte_receita_a_conta_bancaria' conta.pk %}"
            class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
           Vincular Fonte de Receita
         </a>
       {% endif %}
-      {% if not conta.fundo_municipal %}
+      {% if not conta.fundo_municipal and perms.tesouraria.change_contabancaria and perms.tesouraria.change_fontereceita %}
         <a href="{% url 'vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
            class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
           Vincular Fundo Municipal

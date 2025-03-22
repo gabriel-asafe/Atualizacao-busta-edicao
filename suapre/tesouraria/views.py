@@ -1,7 +1,9 @@
 import pandas as pd
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.db import transaction
 from django.db.models import Q
 from django.db.models import Sum
@@ -59,10 +61,11 @@ from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
 
 
-class ExercicioListView(LoginRequiredMixin, ListView):
+class ExercicioListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Exercicio
     template_name = "tesouraria/exercicios_list.html"
     context_object_name = "exercicios"
+    permission_required = ("tesouraria.view_exercicio",)
 
     def get_queryset(self):
         return Exercicio.objects.filter(
@@ -70,10 +73,15 @@ class ExercicioListView(LoginRequiredMixin, ListView):
         ).order_by("-ano")
 
 
-class ExercicioCreateView(LoginRequiredMixin, CreateView):
+class ExercicioCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = ExercicioForm
     template_name = "tesouraria/exercicios_form.html"
     success_url = reverse_lazy("exercicios_list")
+    permission_required = ("tesouraria.add_exercicio",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -81,10 +89,15 @@ class ExercicioCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class FornecedorListView(LoginRequiredMixin, ListView):
+class FornecedorListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
     model = Fornecedor
     template_name = "tesouraria/fornecedores_list.html"
     context_object_name = "fornecedores"
+    permission_required = ("tesouraria.view_fornecedor",)
 
     def get_queryset(self):
         return Fornecedor.objects.filter(
@@ -92,10 +105,15 @@ class FornecedorListView(LoginRequiredMixin, ListView):
         ).order_by("nome")
 
 
-class FornecedorCreateView(LoginRequiredMixin, CreateView):
+class FornecedorCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = FornecedorForm
     template_name = "tesouraria/fornecedores_form.html"
     success_url = reverse_lazy("fornecedores_list")
+    permission_required = ("tesouraria.add_fornecedor",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -103,10 +121,15 @@ class FornecedorCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class ContaBancariaListView(LoginRequiredMixin, ListView):
+class ContaBancariaListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
     model = ContaBancaria
     template_name = "tesouraria/contas_bancarias_list.html"
     context_object_name = "contas_bancarias"
+    permission_required = ("tesouraria.view_contabancaria",)
 
     def get_queryset(self):
         return ContaBancaria.objects.filter(
@@ -117,10 +140,15 @@ class ContaBancariaListView(LoginRequiredMixin, ListView):
         )
 
 
-class ContaBancariaCreateView(LoginRequiredMixin, CreateView):
+class ContaBancariaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = ContaBancariaForm
     template_name = "tesouraria/contas_bancarias_form.html"
     success_url = reverse_lazy("contas_bancarias_list")
+    permission_required = ("tesouraria.add_contabancaria",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -128,17 +156,27 @@ class ContaBancariaCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class EmentarioDespesaListView(LoginRequiredMixin, ListView):
+class EmentarioDespesaListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
     model = EmentarioDespesa
     template_name = "tesouraria/ementario_despesa_list.html"
     context_object_name = "objects"
+    permission_required = ("tesouraria.view_ementariodespesa",)
 
     def get_queryset(self):
         return EmentarioDespesa.objects.filter(cliente=self.request.cliente)
 
 
-class EmentarioDespesaUploadView(LoginRequiredMixin, View):
+class EmentarioDespesaUploadView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
     template_name = "tesouraria/ementario_despesa_upload.html"
+    permission_required = ("tesouraria.add_ementariodespesa",)
 
     def get(self, request):
         form = EmentarioDespesaUploadForm(cliente=request.cliente)
@@ -176,20 +214,30 @@ class EmentarioDespesaUploadView(LoginRequiredMixin, View):
         return render(request, self.template_name, {"form": form})
 
 
-class EmentarioDespesaDetailView(LoginRequiredMixin, DetailView):
+class EmentarioDespesaDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = EmentarioDespesa
     template_name = "tesouraria/ementario_despesa_detail.html"
     context_object_name = "ementario"
+    permission_required = ("tesouraria.view_ementariodespesa",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
 
-class FonteReceitaListView(LoginRequiredMixin, ListView):
+class FonteReceitaListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
     model = FonteReceita
     template_name = "tesouraria/fontes_receita_list.html"
     context_object_name = "fontes_receita"
     paginate_by = 10
+    permission_required = ("tesouraria.view_fontereceita",)
 
     def get_queryset(self):
         term = self.request.GET.get("search", "").strip()
@@ -204,29 +252,40 @@ class FonteReceitaListView(LoginRequiredMixin, ListView):
         return queryset
 
 
-class FonteReceitaCreateView(LoginRequiredMixin, CreateView):
+class FonteReceitaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = FonteReceitaForm
     template_name = "tesouraria/fontes_receita_form.html"
     success_url = reverse_lazy("fontes_receita_list")
+    permission_required = ("tesouraria.add_fontereceita",)
 
     def form_valid(self, form):
         form.instance.cliente = self.request.cliente
         return super().form_valid(form)
 
 
-class ContratoListView(LoginRequiredMixin, ListView):
+class ContratoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Contrato
     template_name = "tesouraria/contratos_list.html"
     context_object_name = "contratos"
+    permission_required = ("tesouraria.view_contrato",)
 
     def get_queryset(self):
         return Contrato.objects.filter(cliente=self.request.cliente)
 
 
-class ContratoCreateView(LoginRequiredMixin, CreateView):
+class ContratoCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = ContratoForm
     template_name = "tesouraria/contratos_form.html"
     success_url = reverse_lazy("contratos_list")
+    permission_required = ("tesouraria.add_contrato",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -234,10 +293,15 @@ class ContratoCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class ContratoDetailView(LoginRequiredMixin, DetailView):
+class ContratoDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = Contrato
     template_name = "tesouraria/contratos_detail.html"
     context_object_name = "contrato"
+    permission_required = ("tesouraria.view_contrato",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
@@ -249,20 +313,26 @@ class ContratoDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class DespesaListView(LoginRequiredMixin, ListView):
+class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Despesa
     template_name = "tesouraria/despesa_list.html"
     context_object_name = "despesas"
     paginate_by = 10
+    permission_required = ("tesouraria.view_despesa",)
 
     def get_queryset(self):
         return Despesa.objects.filter(cliente=self.request.cliente)
 
 
-class DespesaCreateView(LoginRequiredMixin, CreateView):
+class DespesaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = DespesaForm
     template_name = "tesouraria/despesa_form.html"
     success_url = reverse_lazy("despesas_list")
+    permission_required = ("tesouraria.add_despesa",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -270,19 +340,29 @@ class DespesaCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class DespesaDetailView(LoginRequiredMixin, DetailView):
+class DespesaDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = Despesa
     template_name = "tesouraria/despesa_detail.html"
     context_object_name = "despesa"
+    permission_required = ("tesouraria.view_despesa",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
 
-class FornecedorDetailView(LoginRequiredMixin, DetailView):
+class FornecedorDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = Fornecedor
     template_name = "tesouraria/fornecedor_detail.html"
     context_object_name = "fornecedor"
+    permission_required = ("tesouraria.view_fornecedor",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
@@ -296,10 +376,15 @@ class FornecedorDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ContaBancariaDetailView(LoginRequiredMixin, DetailView):
+class ContaBancariaDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = ContaBancaria
     template_name = "tesouraria/conta_bancaria_detail.html"
     context_object_name = "conta"
+    permission_required = ("tesouraria.view_contabancaria",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
@@ -312,11 +397,12 @@ class ContaBancariaDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class ReceitaListView(LoginRequiredMixin, ListView):
+class ReceitaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Receita
     template_name = "tesouraria/receitas_list.html"
     context_object_name = "receitas"
     paginate_by = 10
+    permission_required = ("tesouraria.view_receita",)
 
     def get_queryset(self):
         cliente = self.request.cliente
@@ -328,17 +414,27 @@ class ReceitaListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ReceitaDetailView(LoginRequiredMixin, DetailView):
+class ReceitaDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = Receita
     template_name = "tesouraria/receita_detail.html"
     context_object_name = "receita"
+    permission_required = ("tesouraria.view_receita",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
 
-class EmentarioDespesaUpdateView(LoginRequiredMixin, View):
+class EmentarioDespesaUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
     template_name = "tesouraria/ementario_despesa_update.html"
+    permission_required = ("tesouraria.change_ementariodespesa",)
 
     def get(self, request, codigo, exercicio_pk):
         exercicio = Exercicio.objects.get(
@@ -369,7 +465,13 @@ class EmentarioDespesaUpdateView(LoginRequiredMixin, View):
         return redirect("despesa_ementario_create")
 
 
-class EmentarioDespesaDeleteView(LoginRequiredMixin, View):
+class EmentarioDespesaDeleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
+    permission_required = ("tesouraria.delete_ementariodespesa",)
+
     def post(self, request, codigo, exercicio_pk):
         exercicio = Exercicio.objects.get(
             cliente=request.cliente,
@@ -400,11 +502,16 @@ class EmentarioDespesaDeleteView(LoginRequiredMixin, View):
         return redirect("despesa_ementario_create")
 
 
-class EmentarioDespesaCreateView(LoginRequiredMixin, CreateView):
+class EmentarioDespesaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     model = EmentarioDespesa
     form_class = EmentarioDespesaForm
     template_name = "tesouraria/ementario_despesa_form.html"
     success_url = reverse_lazy("despesa_ementario_list")
+    permission_required = ("tesouraria.add_ementariodespesa",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -412,10 +519,15 @@ class EmentarioDespesaCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class EmentarioDespesaItemCreateView(LoginRequiredMixin, CreateView):
+class EmentarioDespesaItemCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     model = EmentarioDespesaItem
     form_class = EmentarioDespesaItemForm
     template_name = "tesouraria/ementario_despesa_item_form.html"
+    permission_required = ("tesouraria.add_ementariodespesaitem",)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -437,9 +549,14 @@ class EmentarioDespesaItemCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy("despesa_ementario_detail", args=[ementario_id])
 
 
-class LiquidacaoCreateView(LoginRequiredMixin, CreateView):
+class LiquidacaoCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = LiquidacaoForm
     template_name = "tesouraria/liquidacao_form.html"
+    permission_required = ("tesouraria.add_liquidacao",)
 
     def dispatch(self, request, *args, **kwargs):
         self.despesa = get_object_or_404(
@@ -511,28 +628,43 @@ class LiquidacaoCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy("despesa_detail", kwargs={"pk": self.despesa.pk})
 
 
-class LiquidacaoDetailView(LoginRequiredMixin, DetailView):
+class LiquidacaoDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = Liquidacao
     template_name = "tesouraria/liquidacao_detail.html"
     context_object_name = "liquidacao"
+    permission_required = ("tesouraria.view_liquidacao",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
 
-class FundoMunicipalListView(LoginRequiredMixin, ListView):
+class FundoMunicipalListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
     model = FundoMunicipal
     template_name = "tesouraria/fundo_municipal_list.html"
     context_object_name = "fundos_municipais"
+    permission_required = ("tesouraria.view_fundomunicipal",)
 
     def get_queryset(self):
         return FundoMunicipal.objects.filter(cliente=self.request.cliente)
 
 
-class FundoMunicipalCreateView(LoginRequiredMixin, CreateView):
+class FundoMunicipalCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = FundoMunicipalForm
     template_name = "tesouraria/fundo_municipal_form.html"
     success_url = reverse_lazy("fundo_municipal_list")
+    permission_required = ("tesouraria.add_fundomunicipal",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -540,10 +672,15 @@ class FundoMunicipalCreateView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class FundoMunicipalDetailView(LoginRequiredMixin, DetailView):
+class FundoMunicipalDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = FundoMunicipal
     template_name = "tesouraria/fundo_municipal_detail.html"
     context_object_name = "fundo_municipal"
+    permission_required = ("tesouraria.view_fundomunicipal",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
@@ -589,9 +726,17 @@ class EmpenhoLiquidacaoListView(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
-class AditivoContratoCreateView(LoginRequiredMixin, CreateView):
+class AditivoContratoCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = AditivoContratoForm
     template_name = "tesouraria/aditivo_contrato_form.html"
+    permission_required = (
+        "tesouraria.change_contrato",
+        "tesouraria.add_aditivocontrato",
+    )
 
     def dispatch(self, request, *args, **kwargs):
         self.contrato = get_object_or_404(
@@ -614,9 +759,14 @@ class AditivoContratoCreateView(LoginRequiredMixin, CreateView):
         return reverse_lazy("contrato_detail", kwargs={"pk": self.contrato.pk})
 
 
-class ReceitaCreateView(LoginRequiredMixin, CreateView):
+class ReceitaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = ReceitaForm
     template_name = "tesouraria/receita_form.html"
+    permission_required = ("tesouraria.add_receita",)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -770,9 +920,14 @@ class InvestimentoReceitaView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class PagamentoCreateView(LoginRequiredMixin, CreateView):
+class PagamentoCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     form_class = PagamentoForm
     template_name = "tesouraria/pagamento_form.html"
+    permission_required = ("tesouraria.add_pagamento",)
 
     def dispatch(self, request, *args, **kwargs):
         self.despesa = get_object_or_404(
@@ -851,21 +1006,34 @@ class PagamentoCreateView(LoginRequiredMixin, CreateView):
         return self.form_invalid(form)
 
 
-class FonteReceitaDetailView(LoginRequiredMixin, DetailView):
+class FonteReceitaDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
     model = FonteReceita
     template_name = "tesouraria/fonte_receita_detail.html"
     context_object_name = "fonte_receita"
+    permission_required = ("tesouraria.view_fontereceita",)
 
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
 
-class FonteReceitaAutocompleteView(LoginRequiredMixin, AutocompleteView):
+class FonteReceitaAutocompleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    AutocompleteView,
+):
     model = FonteReceita
     query_by = ["nome"]
+    permission_required = ("tesouraria.view_fontereceita",)
 
 
 @login_required
+@permission_required(
+    ("tesouraria.change_contabancaria", "change_fontereceita"),
+)
 def vincular_fonte_receita_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
@@ -902,6 +1070,9 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
 
 
 @login_required
+@permission_required(
+    ("tesouraria.change_contabancaria", "change_fundomunicipal"),
+)
 def vincular_fundo_municipal_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
@@ -932,15 +1103,32 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
     )
 
 
-class FundoMunicipalAutocompleteView(LoginRequiredMixin, AutocompleteView):
+class FundoMunicipalAutocompleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    AutocompleteView,
+):
     model = FundoMunicipal
     query_by = ["nome"]
+    permission_required = ("tesouraria.view_fundomunicipal",)
 
 
-class DashboardFinanceiroView(LoginRequiredMixin, TemplateView):
+class DashboardFinanceiroView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    TemplateView,
+):
     """Dashboard unificado de pendências e índices de investimento."""
 
     template_name = "tesouraria/dashboard_financeiro.html"
+    permission_required = (
+        "tesouraria.view_despesa",
+        "tesouraria.view_empenho",
+        "tesouraria.view_liquidacao",
+        "tesouraria.view_pagamento",
+        "tesouraria.view_receita",
+        "tesouraria.view_exercicio",
+    )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
