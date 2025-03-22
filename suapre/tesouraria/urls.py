@@ -5,6 +5,7 @@ from .views import ContaBancariaCreateView
 from .views import ContaBancariaDetailView
 from .views import ContaBancariaListView
 from .views import ContratoCreateView
+from .views import ContratoDetailApiView
 from .views import ContratoDetailView
 from .views import ContratoListView
 from .views import DashboardFinanceiroView
@@ -21,7 +22,7 @@ from .views import FonteReceitaAutocompleteView
 from .views import FonteReceitaCreateView
 from .views import FonteReceitaDetailView
 from .views import FonteReceitaListView
-from .views import FornecedorContratosListView
+from .views import FornecedorContratosApiView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
@@ -208,8 +209,13 @@ urlpatterns = [
         name="fornecedor_update",
     ),
     path(
-        "fornecedor/<int:pk>/contratos/",
-        FornecedorContratosListView.as_view(),
-        name="fornecedor_contratos_list",
+        "api/fornecedores/<int:pk>/contratos/",
+        FornecedorContratosApiView.as_view(),
+        name="fornecedor_contratos",
+    ),
+    path(
+        "api/contratos/<int:pk>/",
+        ContratoDetailApiView.as_view(),
+        name="fornecedor_contratos",
     ),
 ]

@@ -11,14 +11,6 @@
       <!-- Informações do Empenho -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700">Valor Empenhado</label>
-          {{ form.valor_empenhado }}
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Data do Empenho</label>
-          {{ form.data_empenho }}
-        </div>
-        <div>
           <label class="block text-sm font-medium text-gray-700">Exercício</label>
           {{ form.exercicio }}
         </div>
@@ -27,20 +19,24 @@
           {{ form.fornecedor }}
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Categoria de Despesa</label>
-          {{ form.categoria }}
-        </div>
-        <div>
           <label class="block text-sm font-medium text-gray-700">Contrato</label>
           {{ form.contrato }}
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Descrição</label>
-          {{ form.descricao }}
+          <label class="block text-sm font-medium text-gray-700">Categoria de Despesa</label>
+          {{ form.categoria }}
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Valor Total</label>
+          <label class="block text-sm font-medium text-gray-700">Data do Empenho</label>
+          {{ form.data_empenho }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Valor</label>
           {{ form.valor_total }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Descrição</label>
+          {{ form.descricao }}
         </div>
       </div>
       <!-- Botão de Submissão -->
@@ -56,4 +52,68 @@
       </div>
     </form>
   </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const fornecedorSelect = document.querySelector("#id_fornecedor");
+      const contratoSelect = document.querySelector("#id_contrato");
+      const valorInput = document.querySelector("#id_valor_total");
+
+      fornecedorSelect.addEventListener("change", function() {
+        const fornecedorId = fornecedorSelect.value;
+
+        if (fornecedorId) {
+          // Requisição para obter os contratos do fornecedor
+          fetch(`/tesouraria/api/fornecedores/${fornecedorId}/contratos/`)
+            .then(response => response.json())
+            .then(data => {
+              contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>'; // Reseta o conteúdo de contrato
+
+              // Verifica se há contratos para o fornecedor
+              if (data.error) {
+                console.log(data.error);
+                return;
+              }
+
+              // Adiciona as opções de contratos
+              data.forEach(contrato => {
+                const option = document.createElement("option");
+                option.value = contrato.id;
+                option.textContent = contrato.descricao;
+                contratoSelect.appendChild(option);
+              });
+            })
+            .catch(error => console.error("Erro ao carregar contratos:", error));
+        } else {
+          contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>';
+        }
+      });
+
+      contratoSelect.addEventListener("change", function() {
+        const contratoId = contratoSelect.value;
+
+        if (contratoId) {
+          // Requisição para obter o contrato selecionado
+          fetch(`/tesouraria/api/contratos/${contratoId}/`)
+            .then(response => response.json())
+            .then(data => {
+              if (data.error) {
+                console.log(data.error);
+                return;
+              }
+
+              // Atualiza o valor do campo "Valor" com o valor do contrato
+              valorInput.value = formatValor(data.valor_total.toString());
+              const event = new Event('input', {
+                bubbles: true
+              });
+              valorInput.dispatchEvent(event);
+            })
+            .catch(error => console.error("Erro ao carregar contrato:", error));
+        } else {
+          // Se não houver contrato selecionado, limpa o valor
+          valorInput.value = "";
+        }
+      });
+    });
+  </script>
 {% endblock content %}

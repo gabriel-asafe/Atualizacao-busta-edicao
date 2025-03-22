@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.db.models import Sum
 from django.forms import formset_factory
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -1330,26 +1331,50 @@ class FornecedorUpdateView(
         return context
 
 
-class FornecedorContratosListView(
-    LoginRequiredMixin,
-    PermissionRequiredMixin,
-    ListView,
-):
-    model = Contrato
-    template_name = "tesouraria/fornecedor_contratos_list.html"
-    context_object_name = "contratos"
-    permission_required = ("tesouraria.view_contrato",)
-
-    def get_queryset(self):
-        return Contrato.objects.filter(
-            cliente=get_safe_user(self.request).cliente,
-            fornecedor_id=self.kwargs["pk"],
+class FornecedorContratosApiView(LoginRequiredMixin, View):
+    def get(self, request, pk, *args, **kwargs):
+        contratos = Contrato.objects.filter(
+            cliente=get_safe_user(request).cliente,
+            fornecedor_id=pk,
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["fornecedor"] = Fornecedor.objects.get(
-            cliente=get_safe_user(self.request).cliente,
-            pk=self.kwargs["pk"],
-        )
-        return context
+        if not contratos.exists():
+            return JsonResponse(
+                {"error": "Nenhum contrato encontrado para este fornecedor"},
+                status=404,
+            )
+
+        data = [
+            {
+                "id": contrato.pk,
+                "descricao": str(contrato),
+                "valor_total": str(
+                    contrato.valor_total,
+                ),
+            }
+            for contrato in contratos
+        ]
+        return JsonResponse(data, safe=False)
+
+
+class ContratoDetailApiView(LoginRequiredMixin, View):
+    def get(self, request, pk, *args, **kwargs):
+        contrato = Contrato.objects.filter(
+            cliente=get_safe_user(request).cliente,
+            pk=pk,
+        ).first()
+
+        if not contrato:
+            return JsonResponse(
+                {"error": "Contrato não encontrado"},
+                status=404,
+            )
+
+        data = {
+            "id": contrato.pk,
+            "descricao": str(contrato),
+            "valor_total": str(
+                contrato.valor_total,
+            ),
+        }
+        return JsonResponse(data)

@@ -421,6 +421,9 @@ class ContratoForm(forms.ModelForm):
         self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
             cliente=self.cliente,
         )
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.cliente,
+        )
 
     def clean_numero_licitatorio(self):
         numero_licitatorio = self.cleaned_data.get("numero_licitatorio")
@@ -569,6 +572,9 @@ class LiquidacaoForm(forms.ModelForm):
         self.despesa = kwargs.pop("despesa", None)
         super().__init__(*args, **kwargs)
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.despesa.cliente,
+        )
+        self.fields["tomador"].queryset = FundoMunicipal.objects.filter(
             cliente=self.despesa.cliente,
         )
 
@@ -1016,22 +1022,6 @@ class DespesaForm(forms.ModelForm):
             },
         ),
     )
-    valor_empenhado = forms.DecimalField(
-        max_digits=15,
-        decimal_places=2,
-        required=True,
-        label="Valor Empenhado",
-        localize=True,
-        widget=forms.TextInput(
-            attrs={
-                "class": (
-                    "mask-valor block w-full px-3 py-2 border "
-                    "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
-                    "focus:ring-blue-500 sm:text-sm "
-                ),
-            },
-        ),
-    )
     data_empenho = forms.DateField(
         required=True,
         label="Data do Empenho",
@@ -1125,7 +1115,7 @@ class DespesaForm(forms.ModelForm):
                 Empenho.objects.create(
                     cliente=despesa.cliente,
                     despesa=despesa,
-                    valor_empenhado=self.cleaned_data["valor_empenhado"],
+                    valor_empenhado=despesa.valor_total,
                     data_empenho=self.cleaned_data["data_empenho"],
                     exercicio=despesa.exercicio,
                 )
