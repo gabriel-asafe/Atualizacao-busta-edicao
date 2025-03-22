@@ -1371,3 +1371,50 @@ class FornecedorUpdateForm(forms.ModelForm):
                 },
             ),
         }
+
+
+class DespesaAnexoForm(forms.Form):
+    arquivo = forms.FileField(
+        label="Arquivo",
+        required=True,
+        widget=forms.FileInput(
+            attrs={
+                "class": (
+                    "block w-full text-gray-700 px-3 py-2 "
+                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+    )
+    descricao = forms.CharField(
+        required=True,
+        label="Descrição",
+        widget=forms.Textarea(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+                "rows": 2,
+            },
+        ),
+    )
+    tipo = forms.ChoiceField(
+        choices=DOCUMENTO_TIPO_CHOICES,
+        required=True,
+        label="Tipo",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )

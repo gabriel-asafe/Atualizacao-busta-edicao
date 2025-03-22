@@ -1,8 +1,10 @@
 from django.contrib import admin
 
 from .models import ContaBancaria
+from .models import Despesa
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
+from .models import Empenho
 from .models import Exercicio
 from .models import FonteReceita
 from .models import FundoMunicipal
@@ -19,3 +21,5 @@ admin.site.register(Receita)
 admin.site.register(TransacaoFinanceira)
 admin.site.register(EmentarioDespesa)
 admin.site.register(EmentarioDespesaItem)
+admin.site.register(Despesa)
+admin.site.register(Empenho)

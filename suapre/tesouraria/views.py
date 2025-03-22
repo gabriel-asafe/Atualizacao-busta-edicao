@@ -30,6 +30,7 @@ from .forms import ContaBancariaForm
 from .forms import ContaBancariaVinculoFonteReceitaForm
 from .forms import ContaBancariaVinculoFundoMunicipalForm
 from .forms import ContratoForm
+from .forms import DespesaAnexoForm
 from .forms import DespesaForm
 from .forms import EmentarioDespesaForm
 from .forms import EmentarioDespesaItemForm
@@ -51,6 +52,7 @@ from .models import LICITACAO_TIPO_CHOICES
 from .models import ContaBancaria
 from .models import Contrato
 from .models import Despesa
+from .models import DespesaAnexo
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
 from .models import Empenho
@@ -373,8 +375,61 @@ class DespesaCreateView(
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        anexo_formset = formset_factory(
+            DespesaAnexoForm,
+            extra=1,
+            can_delete=True,
+        )
+        if self.request.POST:
+            context["arquivo_formset"] = anexo_formset(
+                self.request.POST,
+                self.request.FILES,
+                prefix="arquivos",
+            )
+        else:
+            context["arquivo_formset"] = anexo_formset(prefix="arquivos")
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        arquivo_formset = context["arquivo_formset"]
+        if arquivo_formset.is_valid():
+            with transaction.atomic():
+                obj = form.save()
+                for arquivo_form in arquivo_formset:
+                    if (
+                        arquivo_form.cleaned_data
+                        and not arquivo_form.cleaned_data.get(
+                            "DELETE",
+                            False,
+                        )
+                    ):
+                        arquivo_file = arquivo_form.cleaned_data.get("arquivo")
+                        descricao = arquivo_form.cleaned_data.get("descricao")
+                        tipo = arquivo_form.cleaned_data.get("tipo")
+
+                        arquivo_obj = Arquivo(
+                            cliente=obj.cliente,
+                            arquivo=arquivo_file,
+                            descricao=descricao,
+                        )
+                        arquivo_obj.save()
+
+                        anexo = DespesaAnexo(
+                            cliente=obj.cliente,
+                            despesa=obj,
+                            arquivo=arquivo_obj,
+                            tipo=tipo,
+                        )
+                        anexo.save()
+            messages.success(self.request, "Despesa foi salva com sucesso")
+            return redirect(reverse("despesa_detail", kwargs={"pk": obj.pk}))
+        return self.form_invalid(form)
 
 
 class DespesaDetailView(

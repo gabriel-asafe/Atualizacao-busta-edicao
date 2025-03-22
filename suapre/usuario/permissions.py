@@ -17,6 +17,10 @@ COMPRAS = [
     ("tesouraria", "change_despesa"),
     ("tesouraria", "delete_despesa"),
     ("tesouraria", "view_despesa"),
+    ("tesouraria", "add_despesaanexo"),
+    ("tesouraria", "change_despesaanexo"),
+    ("tesouraria", "delete_despesaanexo"),
+    ("tesouraria", "view_despesaanexo"),
 ]
 
 MASTER = [
@@ -40,6 +44,10 @@ MASTER = [
     ("tesouraria", "change_despesa"),
     ("tesouraria", "delete_despesa"),
     ("tesouraria", "view_despesa"),
+    ("tesouraria", "add_despesaanexo"),
+    ("tesouraria", "change_despesaanexo"),
+    ("tesouraria", "delete_despesaanexo"),
+    ("tesouraria", "view_despesaanexo"),
     ("tesouraria", "add_exercicio"),
     ("tesouraria", "change_exercicio"),
     ("tesouraria", "delete_exercicio"),

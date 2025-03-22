@@ -589,6 +589,29 @@ class Despesa(models.Model):
         )
 
 
+class DespesaAnexo(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="anexos",
+    )
+    arquivo = models.ForeignKey(Arquivo, on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=20, choices=DOCUMENTO_TIPO_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("cliente", "despesa", "arquivo")
+        verbose_name = "Anexo da Despesa"
+        verbose_name_plural = "Anexos da Despesa"
+
+    def __str__(self):
+        return (
+            f'Anexo {self.arquivo.nome_original} para despesa "{self.despesa}"'
+        )
+
+
 class Empenho(models.Model):
     cliente = models.ForeignKey(
         Cliente,
@@ -615,10 +638,7 @@ class Empenho(models.Model):
         verbose_name_plural = "Empenhos"
 
     def __str__(self):
-        return (
-            f"Empenho {self.id} - {self.fornecedor.nome} - R$ "
-            f"{self.valor_empenhado}"
-        )
+        return f"Empenho {self.pk} - R$ {self.valor_empenhado}"
 
 
 class Liquidacao(models.Model):
