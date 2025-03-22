@@ -31,7 +31,7 @@ class Agente(models.Model):
         related_name="agente",
     )
     nome = CharField("Nome", blank=True, max_length=255)
-    cpf = models.CharField(verbose_name="CPF", max_length=14, unique=True)
+    cpf = models.CharField(verbose_name="CPF", max_length=14)
     data_nascimento = models.DateField(
         blank=True,
         null=True,
@@ -50,6 +50,10 @@ class Agente(models.Model):
         verbose_name_plural = "Agentes"
 
         constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "cpf"],
+                name="unique_cliente_cpf",
+            ),
             models.UniqueConstraint(
                 fields=["cliente", "usuario"],
                 name="unique_cliente_usuario",
