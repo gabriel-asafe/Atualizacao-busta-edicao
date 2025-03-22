@@ -45,6 +45,8 @@ from .forms import PagamentoAnexoForm
 from .forms import PagamentoForm
 from .forms import ReceitaAnexoForm
 from .forms import ReceitaForm
+from .models import CONTRATO_STATUS_CHOICES
+from .models import LICITACAO_TIPO_CHOICES
 from .models import ContaBancaria
 from .models import Contrato
 from .models import Despesa
@@ -278,7 +280,37 @@ class ContratoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("tesouraria.view_contrato",)
 
     def get_queryset(self):
-        return Contrato.objects.filter(cliente=self.request.cliente)
+        queryset = Contrato.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+        # Filtrando por fornecedor
+        fornecedor = self.request.GET.get("fornecedor", "")
+        if fornecedor:
+            queryset = queryset.filter(fornecedor__nome__icontains=fornecedor)
+
+        # Filtrando por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        # Filtrando por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filtrando por tipo de licitação
+        tipo_licitacao = self.request.GET.get("tipo_licitacao", "")
+        if tipo_licitacao:
+            queryset = queryset.filter(tipo_licitacao=tipo_licitacao)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["LICITACAO_TIPO_CHOICES"] = LICITACAO_TIPO_CHOICES
+        context["CONTRATO_STATUS_CHOICES"] = CONTRATO_STATUS_CHOICES
+        return context
 
 
 class ContratoCreateView(
