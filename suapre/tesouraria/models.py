@@ -862,3 +862,27 @@ class PagamentoAnexo(models.Model):
 
     def __str__(self):
         return f"Anexo para {self.pagamento} - {self.arquivo.nome_original}"
+
+
+class TipoRetencaoFonte(models.Model):
+    STATUS_CHOICES = [
+        ("ativo", "Ativo"),
+        ("inativo", "Inativo"),
+    ]
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="tipos_retencao_fonte",
+    )
+    nome = models.CharField(max_length=100)
+    descricao = models.TextField(blank=True)
+    percentual = models.DecimalField(max_digits=5, decimal_places=2)
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default="ativo",
+    )
+
+    def __str__(self):
+        return self.nome

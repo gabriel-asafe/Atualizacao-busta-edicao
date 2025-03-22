@@ -38,6 +38,10 @@ from .views import PagamentoCreateView
 from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
+from .views import TipoRetencaoFonteCreateView
+from .views import TipoRetencaoFonteDetailView
+from .views import TipoRetencaoFonteListView
+from .views import TipoRetencaoFonteUpdateView
 from .views import vincular_fonte_receita_a_conta_bancaria
 from .views import vincular_fundo_municipal_a_conta_bancaria
 
@@ -217,5 +221,25 @@ urlpatterns = [
         "api/contratos/<int:pk>/",
         ContratoDetailApiView.as_view(),
         name="fornecedor_contratos",
+    ),
+    path(
+        "tipos-retencao/",
+        TipoRetencaoFonteListView.as_view(),
+        name="tipo_retencao_fonte_list",
+    ),
+    path(
+        "tipos-retencao/novo/",
+        TipoRetencaoFonteCreateView.as_view(),
+        name="tipo_retencao_fonte_create",
+    ),
+    path(
+        "tipos-retencao/<int:pk>/",
+        TipoRetencaoFonteDetailView.as_view(),
+        name="tipo_retencao_fonte_detail",
+    ),
+    path(
+        "tipos-retencao/<int:pk>/editar/",
+        TipoRetencaoFonteUpdateView.as_view(),
+        name="tipo_retencao_fonte_update",
     ),
 ]

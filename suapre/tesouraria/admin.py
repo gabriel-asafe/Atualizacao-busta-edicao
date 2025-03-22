@@ -10,6 +10,7 @@ from .models import FonteReceita
 from .models import FundoMunicipal
 from .models import IndiceMinimoInvestimento
 from .models import Receita
+from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 
 admin.site.register(Exercicio)
@@ -23,3 +24,4 @@ admin.site.register(EmentarioDespesa)
 admin.site.register(EmentarioDespesaItem)
 admin.site.register(Despesa)
 admin.site.register(Empenho)
+admin.site.register(TipoRetencaoFonte)

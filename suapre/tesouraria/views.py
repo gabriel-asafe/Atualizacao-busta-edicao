@@ -47,6 +47,8 @@ from .forms import PagamentoAnexoForm
 from .forms import PagamentoForm
 from .forms import ReceitaAnexoForm
 from .forms import ReceitaForm
+from .forms import TipoRetencaoFonteForm
+from .forms import TipoRetencaoFonteUpdateForm
 from .models import CONTRATO_STATUS_CHOICES
 from .models import LICITACAO_TIPO_CHOICES
 from .models import ContaBancaria
@@ -66,6 +68,7 @@ from .models import LiquidacaoAnexo
 from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
+from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
 
@@ -1433,3 +1436,70 @@ class ContratoDetailApiView(LoginRequiredMixin, View):
             ),
         }
         return JsonResponse(data)
+
+
+class TipoRetencaoFonteListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = TipoRetencaoFonte
+    template_name = "tesouraria/tipo_retencao_fonte_list.html"
+    context_object_name = "tipos"
+    permission_required = "tesouraria.view_tiporetencaofonte"
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+
+class TipoRetencaoFonteDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = TipoRetencaoFonte
+    template_name = "tesouraria/tipo_retencao_fonte_detail.html"
+    context_object_name = "tipo"
+    permission_required = "tesouraria.view_tiporetencaofonte"
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+
+class TipoRetencaoFonteCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    model = TipoRetencaoFonte
+    form_class = TipoRetencaoFonteForm
+    template_name = "tesouraria/tipo_retencao_fonte_form.html"
+    success_url = reverse_lazy("tipo_retencao_fonte_list")
+    permission_required = "tesouraria.add_tiporetencaofonte"
+
+
+class TipoRetencaoFonteUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = TipoRetencaoFonte
+    form_class = TipoRetencaoFonteUpdateForm
+    template_name = "tesouraria/tipo_retencao_fonte_update.html"
+    context_object_name = "tipo"
+    permission_required = ("tesouraria.change_tiporetencaofonte",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_success_url(self) -> str:
+        return reverse_lazy(
+            "tipo_retencao_fonte_detail",
+            kwargs={"pk": self.kwargs.get("pk")},
+        )

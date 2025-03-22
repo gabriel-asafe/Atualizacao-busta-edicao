@@ -936,6 +936,9 @@
   .text-nowrap {
     text-wrap: nowrap;
   }
+  .text-black {
+    color: var(--color-black);
+  }
   .text-blue-500 {
     color: var(--color-blue-500);
   }

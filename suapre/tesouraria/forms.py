@@ -23,6 +23,7 @@ from .models import FundoMunicipal
 from .models import Liquidacao
 from .models import Pagamento
 from .models import Receita
+from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
 
@@ -1418,3 +1419,96 @@ class DespesaAnexoForm(forms.Form):
             },
         ),
     )
+
+
+class TipoRetencaoFonteForm(forms.ModelForm):
+    class Meta:
+        model = TipoRetencaoFonte
+        fields = ["nome", "descricao", "percentual", "status"]
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "placeholder": "Digite o nome do tipo de retenção",
+                },
+            ),
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                    "placeholder": "Digite uma descrição opcional",
+                },
+            ),
+            "percentual": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "placeholder": "Informe o percentual de retenção",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+        }
+
+
+class TipoRetencaoFonteUpdateForm(forms.ModelForm):
+    class Meta:
+        model = TipoRetencaoFonte
+        fields = ["descricao", "percentual", "status"]
+        widgets = {
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                    "placeholder": "Digite uma descrição",
+                },
+            ),
+            "percentual": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "placeholder": "Digite o percentual",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+        }
