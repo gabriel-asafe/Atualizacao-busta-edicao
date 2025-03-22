@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Sum
 from django.urls import reverse_lazy
 
 from suapre.comum.widgets import AutocompleteWidget
@@ -1104,6 +1105,34 @@ class DespesaForm(forms.ModelForm):
             self.fields["exercicio"].queryset = Exercicio.objects.filter(
                 cliente=self.cliente,
             )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        contrato = cleaned_data.get("contrato")
+        valor_total = cleaned_data.get("valor_total")
+
+        if contrato and valor_total:
+            # Soma das despesas já empenhadas no contrato
+            despesas_empenhadas = (
+                Despesa.objects.filter(
+                    contrato=contrato,
+                    cliente=self.cliente,
+                ).aggregate(total_empenhado=Sum("valor_total"))[
+                    "total_empenhado"
+                ]
+                or 0
+            )
+
+            # Soma total após tentativa de adicionar nova despesa
+            soma_total = despesas_empenhadas + valor_total
+
+            if valor_total > contrato.valor_total:
+                msg = "O valor excede o valor total do contrato"
+                raise ValidationError(msg)
+            if soma_total > contrato.valor_total:
+                msg = "Este contrato já foi totalmente empenhado"
+                raise ValidationError(msg)
+        return cleaned_data
 
     def save(self, commit=True):  # noqa: FBT002
         despesa = super().save(commit=False)

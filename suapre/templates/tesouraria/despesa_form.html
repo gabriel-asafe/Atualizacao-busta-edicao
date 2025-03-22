@@ -9,6 +9,11 @@
     <form method="post">
       {% csrf_token %}
       <!-- Informações do Empenho -->
+      {% if form.non_field_errors %}
+        <div class="px-4 py-3 rounded-lg shadow-md text-white bg-red-500">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
           <label class="block text-sm font-medium text-gray-700">Exercício</label>
