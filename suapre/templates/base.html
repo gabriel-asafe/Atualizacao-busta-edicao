@@ -168,6 +168,9 @@
         {% if perms.tesouraria.view_fontereceita %}
           <a href="{% url 'fontes_receita_list' %}" class="block py-2">Fontes de Receita</a>
         {% endif %}
+        {% if perms.tesouraria.view_tiporetencaofonte %}
+          <a href="{% url 'tipo_retencao_fonte_list' %}" class="block py-2">Tipos de Retenção na Fonte</a>
+        {% endif %}
         {% if perms.tesouraria.view_receita %}
           <a href="{% url 'receitas_list' %}" class="block py-2">Receitas</a>
         {% endif %}
