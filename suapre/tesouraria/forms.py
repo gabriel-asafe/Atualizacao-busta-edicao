@@ -1294,3 +1294,33 @@ class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
         required=True,
         label="Fundo Municipal",
     )
+
+
+class FundoMunicipalUpdateForm(forms.ModelForm):
+    class Meta:
+        model = FundoMunicipal
+        fields = ["descricao", "status"]
+        widgets = {
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                    "placeholder": "Digite uma descrição opcional",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+        }

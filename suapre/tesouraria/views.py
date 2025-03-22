@@ -11,11 +11,13 @@ from django.forms import formset_factory
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
+from django.urls import reverse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 from django.views.generic import DetailView
 from django.views.generic import ListView
 from django.views.generic import TemplateView
+from django.views.generic import UpdateView
 from django.views.generic import View
 
 from suapre.comum.models import Arquivo
@@ -35,6 +37,7 @@ from .forms import ExercicioForm
 from .forms import FonteReceitaForm
 from .forms import FornecedorForm
 from .forms import FundoMunicipalForm
+from .forms import FundoMunicipalUpdateForm
 from .forms import LiquidacaoAnexoForm
 from .forms import LiquidacaoForm
 from .forms import PagamentoAnexoForm
@@ -1228,3 +1231,45 @@ class DashboardFinanceiroView(
         context["indices"] = indices_info
 
         return context
+
+
+class FundoMunicipalUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = FundoMunicipal
+    form_class = FundoMunicipalUpdateForm
+    template_name = "tesouraria/fundo_municipal_update.html"
+    context_object_name = "fundo_municipal"
+    permission_required = ("tesouraria.change_fundomunicipal",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.nome.upper() in ["SAÚDE", "EDUCAÇÃO"]:
+            messages.error(
+                request,
+                f'O Fundo Municipal "{self.object.nome}" não pode ser editado',
+            )
+            return redirect(
+                reverse(
+                    "fundo_municipal_detail",
+                    kwargs={"pk": self.object.pk},
+                ),
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Fundo Municipal atualizado com sucesso",
+        )
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy("fundo_municipal_detail", args=[self.object.pk])

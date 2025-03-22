@@ -28,6 +28,7 @@ from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
 from .views import FundoMunicipalListView
+from .views import FundoMunicipalUpdateView
 from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
 from .views import PagamentoCreateView
@@ -193,5 +194,10 @@ urlpatterns = [
         "dashboard/",
         DashboardFinanceiroView.as_view(),
         name="dashboard",
+    ),
+    path(
+        "fundos-municipais/<int:pk>/editar/",
+        FundoMunicipalUpdateView.as_view(),
+        name="fundo_municipal_update",
     ),
 ]
