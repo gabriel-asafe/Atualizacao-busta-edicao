@@ -8,6 +8,8 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from suapre.cliente.models import Cliente
+from suapre.tesouraria.models import EmentarioDespesa
+from suapre.tesouraria.models import EmentarioDespesaItem
 from suapre.tesouraria.models import Exercicio
 from suapre.tesouraria.models import FonteReceita
 from suapre.tesouraria.models import FundoMunicipal
@@ -102,4 +104,40 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
                     percentual_minimo=fundo_data["percentual"],
                     criado_em=local_time,
                     atualizado_em=local_time,
+                )
+
+
+@receiver(post_save, sender=EmentarioDespesa)
+def criar_itens_ementario(sender, instance, created, **kwargs):
+    if created:
+        # Verifica se já existem itens para evitar duplicação
+        if not instance.itens.exists():
+            # Criação do item DESPESAS CORRENTAS (código 3)
+            with transaction.atomic():
+                EmentarioDespesaItem.objects.create(
+                    ementario=instance,
+                    codigo="3",
+                    especificacao="DESPESAS CORRENTES",
+                )
+
+                # Criação dos filhos de DESPESAS CORRENTES
+                filhos_correntes = [
+                    ("3.1", "SERVIÇOS"),
+                    ("3.2", "PRODUTOS"),
+                    ("3.3", "GASTO COM PESSOAL"),
+                ]
+
+                for codigo, especificacao in filhos_correntes:
+                    EmentarioDespesaItem.objects.create(
+                        ementario=instance,
+                        codigo=codigo,
+                        especificacao=especificacao,
+                        codigo_superior="3",
+                    )
+
+                # Criação do item DESPESAS DE CAPITAL (código 4)
+                EmentarioDespesaItem.objects.create(
+                    ementario=instance,
+                    codigo="4",
+                    especificacao="DESPESAS DE CAPITAL",
                 )
