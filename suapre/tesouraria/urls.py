@@ -24,6 +24,7 @@ from .views import FonteReceitaListView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
+from .views import FornecedorUpdateView
 from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
@@ -199,5 +200,10 @@ urlpatterns = [
         "fundos-municipais/<int:pk>/editar/",
         FundoMunicipalUpdateView.as_view(),
         name="fundo_municipal_update",
+    ),
+    path(
+        "fornecedores/<int:pk>/editar/",
+        FornecedorUpdateView.as_view(),
+        name="fornecedor_update",
     ),
 ]

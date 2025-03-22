@@ -36,6 +36,7 @@ from .forms import EmentarioDespesaUploadForm
 from .forms import ExercicioForm
 from .forms import FonteReceitaForm
 from .forms import FornecedorForm
+from .forms import FornecedorUpdateForm
 from .forms import FundoMunicipalForm
 from .forms import FundoMunicipalUpdateForm
 from .forms import LiquidacaoAnexoForm
@@ -1273,3 +1274,25 @@ class FundoMunicipalUpdateView(
 
     def get_success_url(self):
         return reverse_lazy("fundo_municipal_detail", args=[self.object.pk])
+
+
+class FornecedorUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = Fornecedor
+    form_class = FornecedorUpdateForm
+    template_name = "tesouraria/fornecedor_update.html"
+    success_url = reverse_lazy("fornecedores_list")
+    permission_required = ("tesouraria.change_fornecedor",)
+
+    def get_queryset(self):
+        return Fornecedor.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["fornecedor"] = self.object
+        return context

@@ -1324,3 +1324,31 @@ class FundoMunicipalUpdateForm(forms.ModelForm):
                 },
             ),
         }
+
+
+class FornecedorUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Fornecedor
+        fields = ["email", "telefone"]
+        widgets = {
+            "email": forms.EmailInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+            "telefone": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm mask-celular"
+                    ),
+                },
+            ),
+        }
