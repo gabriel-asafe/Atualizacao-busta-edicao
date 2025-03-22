@@ -102,7 +102,7 @@ class Exercicio(models.Model):
         verbose_name_plural = "Exercícios"
 
     def __str__(self):
-        return f"{self.ano}"
+        return f"{self.cliente.nome} - {self.ano}"
 
 
 class FundoMunicipal(models.Model):
