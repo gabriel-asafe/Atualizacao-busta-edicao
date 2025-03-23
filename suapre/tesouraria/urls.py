@@ -246,7 +246,7 @@ urlpatterns = [
         name="tipo_retencao_fonte_update",
     ),
     path(
-        "tipos-retencao/<int:pk>/percentual/",
+        "api/tipos-retencao/<int:pk>/percentual/",
         TipoRetencaoFontePercentualApiView.as_view(),
         name="tipo_retencao_fonte_percentual",
     ),
