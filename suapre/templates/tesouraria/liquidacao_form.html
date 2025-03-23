@@ -9,9 +9,11 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
         <div>
           <label for="{{ form.valor_liquidado.id_for_label }}"
-                 class="block text-sm font-medium text-gray-700">Valor Liquidado</label>
-          {{ form.valor_liquidado }}
-          {{ form.valor_liquidado.errors }}
+                 class="block text-sm font-medium text-gray-700">Valor Bruto a ser Liquidado</label>
+          <input type="text"
+                 value="{{ form.despesa.valor_total }}"
+                 class="mask-valor block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm "
+                 readonly />
         </div>
         <div>
           <label for="{{ form.data_liquidacao.id_for_label }}"
@@ -80,6 +82,44 @@
           </button>
         </div>
       </div>
+      <!-- Retenções -->
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Retenções</h2>
+        {{ retencao_formset.management_form }}
+        <div id="retencao-formset-container" class="mb-2">
+          {% for form in retencao_formset %}
+            <div class="retencao-form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+              {{ form.non_field_errors }}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.tipo.label }}</label>
+                  {{ form.tipo }}
+                  {{ form.tipo.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.percentual.label }}</label>
+                  {{ form.percentual }}
+                  {{ form.percentual.errors }}
+                </div>
+              </div>
+              <!-- Botão para remover o formulário -->
+              <div class="flex justify-end">
+                <button type="button"
+                        class="cursor-pointer remove-retencao-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+                  Remover
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="flex justify-end">
+          <button type="button"
+                  id="add-retencao"
+                  class="cursor-pointer bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+            Adicionar
+          </button>
+        </div>
+      </div>
       <!-- Botão de Submissão -->
       <div class="mt-6 flex justify-end gap-2">
         <a href="{% url 'despesa_detail' form.despesa.pk %}"
@@ -117,6 +157,30 @@
       <div class="flex justify-end">
         <button type="button"
                 class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+          Remover
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Template para novos formulários de retenção, oculto -->
+  <div id="empty-retencao-form-template" class="hidden">
+    <div class="retencao-form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+      {{ retencao_formset.empty_form.non_field_errors }}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ retencao_formset.empty_form.tipo.label }}</label>
+          {{ retencao_formset.empty_form.tipo }}
+          {{ retencao_formset.empty_form.tipo.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ retencao_formset.empty_form.percentual.label }}</label>
+          {{ retencao_formset.empty_form.percentual }}
+          {{ retencao_formset.empty_form.percentual.errors }}
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button"
+                class="cursor-pointer remove-retencao-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
           Remover
         </button>
       </div>
@@ -200,6 +264,123 @@
       reindexFormset();
       updateRemoveButtons();
       attachRemoveEvents();
+    });
+
+    // Função para reindexar os formulários de retenção após remoção ou adição
+    function reindexRetencaoFormset() {
+      var formRows = document.querySelectorAll('#retencao-formset-container .retencao-form-row');
+      formRows.forEach(function(formRow, index) {
+        // Atualiza atributos de todos os inputs, selects, textareas e labels dentro do form-row
+        formRow.querySelectorAll('input, select, textarea, label').forEach(function(el) {
+          // Atualiza atributo "name"
+          if (el.hasAttribute('name')) {
+            el.name = el.name.replace(/retencao-\d+-/, 'retencao-' + index + '-');
+          }
+          // Atualiza atributo "id"
+          if (el.hasAttribute('id')) {
+            el.id = el.id.replace(/retencao-\d+-/, 'retencao-' + index + '-');
+          }
+          // Atualiza atributo "for" nos labels
+          if (el.tagName.toLowerCase() === 'label' && el.hasAttribute('for')) {
+            el.htmlFor = el.htmlFor.replace(/retencao-\d+-/, 'retencao-' + index + '-');
+          }
+        });
+      });
+      // Atualiza o valor TOTAL_FORMS do management form
+      document.querySelector('input[name="retencao-TOTAL_FORMS"]').value = formRows.length;
+    }
+
+    // Atualiza a visibilidade do botão de remover para garantir que haja sempre pelo menos um formulário de retenção
+    function updateRemoveRetencaoButtons() {
+      var formRows = document.querySelectorAll('#retencao-formset-container .retencao-form-row');
+      if (formRows.length === 1) {
+        formRows[0].querySelector('.remove-retencao-btn').style.display = 'none';
+      } else {
+        formRows.forEach(function(row) {
+          row.querySelector('.remove-retencao-btn').style.display = '';
+        });
+      }
+    }
+
+    // Função para remover um formulário de retenção se houver mais de um
+    function removeRetencaoForm(e) {
+      e.preventDefault();
+      var formRow = e.target.closest('.retencao-form-row');
+      var formRows = document.querySelectorAll('#retencao-formset-container .retencao-form-row');
+      if (formRows.length > 1) {
+        formRow.remove();
+        reindexRetencaoFormset();
+        updateRemoveRetencaoButtons();
+      } else {
+        alert("Você deve ter pelo menos uma retenção.");
+      }
+    }
+
+    // Anexa o evento de clique aos botões de remoção de retenção
+    function attachRemoveRetencaoEvents() {
+      var removeButtons = document.querySelectorAll('.remove-retencao-btn');
+      removeButtons.forEach(function(button) {
+        button.removeEventListener('click', removeRetencaoForm);
+        button.addEventListener('click', removeRetencaoForm);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateRemoveButtons();
+      attachRemoveEvents();
+      updateRemoveRetencaoButtons();
+      attachRemoveRetencaoEvents();
+    });
+
+    // Função para atualizar o percentual quando o tipo é selecionado
+    function updatePercentual(selectElement) {
+      const selectedOption = selectElement.options[selectElement.selectedIndex];
+      const percentualInput = selectElement.closest('.retencao-form-row').querySelector('input[name$="-percentual"]');
+
+      if (selectedOption.value) {
+        fetch(`/tesouraria/tipos-retencao/${selectedOption.value}/percentual/`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.percentual) {
+              percentualInput.value = data.percentual;
+            }
+          })
+          .catch(error => console.error('Error:', error));
+      }
+    }
+
+    // Função para adicionar os event listeners aos selects de tipo
+    function addTipoSelectListeners() {
+      const tipoSelects = document.querySelectorAll('select[name$="-tipo"]');
+      tipoSelects.forEach(select => {
+        select.addEventListener('change', function() {
+          updatePercentual(this);
+        });
+      });
+    }
+
+    // Modifica a função de adicionar novo formulário para incluir os event listeners
+    document.getElementById("add-retencao").addEventListener("click", function(e) {
+      e.preventDefault();
+      var container = document.getElementById("retencao-formset-container");
+      var template = document.getElementById("empty-retencao-form-template").innerHTML;
+      var totalFormsInput = document.querySelector('input[name="retencao-TOTAL_FORMS"]');
+      var currentFormCount = parseInt(totalFormsInput.value);
+      var newFormHtml = template.replace(/__prefix__/g, currentFormCount);
+      container.insertAdjacentHTML('beforeend', newFormHtml);
+      totalFormsInput.value = currentFormCount + 1;
+      reindexRetencaoFormset();
+      updateRemoveRetencaoButtons();
+      attachRemoveRetencaoEvents();
+      addTipoSelectListeners();
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateRemoveButtons();
+      attachRemoveEvents();
+      updateRemoveRetencaoButtons();
+      attachRemoveRetencaoEvents();
+      addTipoSelectListeners();
     });
   </script>
 {% endblock content %}

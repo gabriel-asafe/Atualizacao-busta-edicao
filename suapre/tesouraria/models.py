@@ -891,3 +891,26 @@ class TipoRetencaoFonte(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class RetencaoFonte(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+    )
+    tipo = models.ForeignKey(
+        TipoRetencaoFonte,
+        on_delete=models.CASCADE,
+    )
+    liquidacao = models.ForeignKey(
+        Liquidacao,
+        on_delete=models.CASCADE,
+    )
+    percentual = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+    )
+    valor = models.DecimalField(max_digits=15, decimal_places=2)
+
+    def __str__(self) -> str:
+        return f"{self.cliente} - {self.tipo} - {self.percentual}"

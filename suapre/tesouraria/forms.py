@@ -519,7 +519,6 @@ class LiquidacaoForm(forms.ModelForm):
     class Meta:
         model = Liquidacao
         fields = [
-            "valor_liquidado",
             "data_liquidacao",
             "exercicio",
             "tomador",
@@ -527,15 +526,6 @@ class LiquidacaoForm(forms.ModelForm):
         ]
         localized_fields = ("valor_liquidado",)
         widgets = {
-            "valor_liquidado": forms.TextInput(
-                attrs={
-                    "class": (
-                        "mask-valor block w-full px-3 py-2 border "
-                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
-                        "focus:ring-blue-500 sm:text-sm "
-                    ),
-                },
-            ),
             "data_liquidacao": forms.DateInput(
                 attrs={
                     "class": (
@@ -934,6 +924,74 @@ class LiquidacaoAnexoForm(forms.Form):
             },
         ),
     )
+
+
+class RetencaoFonteForm(forms.Form):
+    tipo = forms.ModelChoiceField(
+        queryset=TipoRetencaoFonte.objects.none(),
+        required=True,
+        label="Tipo de Retenção",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+    percentual = forms.DecimalField(
+        required=True,
+        label="Percentual",
+        min_value=0,
+        max_value=100,
+        widget=forms.NumberInput(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+                "step": "0.01",
+            },
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        if self.cliente:
+            self.fields["tipo"].queryset = TipoRetencaoFonte.objects.filter(
+                cliente=self.cliente,
+                status="ativo",
+            )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not self.formset:
+            return cleaned_data
+
+        current_tipo = cleaned_data.get("tipo")
+        if not current_tipo:
+            return cleaned_data
+
+        for form in self.formset.forms:
+            if form == self:
+                continue
+            if not hasattr(form, "cleaned_data"):
+                continue
+            if form.cleaned_data.get("DELETE", False):
+                continue
+            if form.cleaned_data.get("tipo") == current_tipo:
+                msg = (
+                    "Este tipo de retenção já foi selecionado em outro campo."
+                )
+                raise forms.ValidationError(msg)
+
+        return cleaned_data
 
 
 class FundoMunicipalForm(forms.ModelForm):

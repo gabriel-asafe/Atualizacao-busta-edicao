@@ -41,6 +41,7 @@ from .views import ReceitaListView
 from .views import TipoRetencaoFonteCreateView
 from .views import TipoRetencaoFonteDetailView
 from .views import TipoRetencaoFonteListView
+from .views import TipoRetencaoFontePercentualApiView
 from .views import TipoRetencaoFonteUpdateView
 from .views import vincular_fonte_receita_a_conta_bancaria
 from .views import vincular_fundo_municipal_a_conta_bancaria
@@ -241,5 +242,10 @@ urlpatterns = [
         "tipos-retencao/<int:pk>/editar/",
         TipoRetencaoFonteUpdateView.as_view(),
         name="tipo_retencao_fonte_update",
+    ),
+    path(
+        "tipos-retencao/<int:pk>/percentual/",
+        TipoRetencaoFontePercentualApiView.as_view(),
+        name="tipo_retencao_fonte_percentual",
     ),
 ]
