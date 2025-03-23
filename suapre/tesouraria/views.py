@@ -1203,7 +1203,7 @@ class FonteReceitaAutocompleteView(
 
 @login_required
 @permission_required(
-    ("tesouraria.change_contabancaria", "change_fontereceita"),
+    ("tesouraria.change_contabancaria", "tesouraria.change_fontereceita"),
 )
 def vincular_fonte_receita_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
@@ -1242,7 +1242,7 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
 
 @login_required
 @permission_required(
-    ("tesouraria.change_contabancaria", "change_fundomunicipal"),
+    ("tesouraria.change_contabancaria", "tesouraria.change_fundomunicipal"),
 )
 def vincular_fundo_municipal_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
