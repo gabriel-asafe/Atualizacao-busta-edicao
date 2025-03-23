@@ -151,6 +151,7 @@ CONTABILIDADE = [
     ("tesouraria", "change_liquidacaoanexo"),
     ("tesouraria", "delete_liquidacaoanexo"),
     ("tesouraria", "view_liquidacaoanexo"),
+    ("tesouraria", "view_pagamento"),
     ("tesouraria", "view_tiporetencaofonte"),
     ("tesouraria", "add_tiporetencaofonte"),
     ("tesouraria", "delete_tiporetencaofonte"),

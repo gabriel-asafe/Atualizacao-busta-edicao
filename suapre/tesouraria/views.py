@@ -66,6 +66,7 @@ from .models import FundoMunicipal
 from .models import IndiceMinimoInvestimento
 from .models import Liquidacao
 from .models import LiquidacaoAnexo
+from .models import Pagamento
 from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
@@ -366,6 +367,36 @@ class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
     def get_queryset(self):
         return Despesa.objects.filter(cliente=self.request.cliente)
+
+
+class LiquidacaoListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = Liquidacao
+    template_name = "tesouraria/liquidacao_list.html"
+    context_object_name = "liquidacoes"
+    paginate_by = 10
+    permission_required = ("tesouraria.view_liquidacao",)
+
+    def get_queryset(self):
+        return Liquidacao.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+
+class PagamentoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    model = Pagamento
+    template_name = "tesouraria/pagamento_list.html"
+    context_object_name = "pagamentos"
+    paginate_by = 10
+    permission_required = ("tesouraria.view_pagamento",)
+
+    def get_queryset(self):
+        return Pagamento.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class DespesaCreateView(

@@ -34,7 +34,9 @@ from .views import FundoMunicipalListView
 from .views import FundoMunicipalUpdateView
 from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
+from .views import LiquidacaoListView
 from .views import PagamentoCreateView
+from .views import PagamentoListView
 from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
@@ -247,5 +249,15 @@ urlpatterns = [
         "tipos-retencao/<int:pk>/percentual/",
         TipoRetencaoFontePercentualApiView.as_view(),
         name="tipo_retencao_fonte_percentual",
+    ),
+    path(
+        "liquidacoes/",
+        LiquidacaoListView.as_view(),
+        name="liquidacoes_list",
+    ),
+    path(
+        "pagamentos/",
+        PagamentoListView.as_view(),
+        name="pagamentos_list",
     ),
 ]

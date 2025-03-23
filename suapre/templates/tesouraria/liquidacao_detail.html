@@ -34,6 +34,11 @@
             Não
           {% endif %}
         </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Despesa:</span>
+          <a href="{% url 'despesa_detail' liquidacao.despesa.pk %}"
+             class="text-blue-600 hover:text-blue-800 font-semibold">{{ liquidacao.despesa.descricao }}</a>
+        </div>
       </div>
     </div>
     <!-- Anexos -->

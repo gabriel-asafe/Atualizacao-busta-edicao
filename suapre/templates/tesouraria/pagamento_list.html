@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Lista de Pagamentos
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Pagamentos</h1>
+    </div>
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Despesa</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Fornecedor</th>
+            <th class="px-4 md:px-6 py-3 text-left">Valor Pago</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Data Pagamento</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Conta Bancária</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Criado em</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for pagamento in pagamentos %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'despesa_detail' pagamento.despesa.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ pagamento.despesa.descricao }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.despesa.fornecedor }}</td>
+              <td class="px-4 md:px-6 py-4">R$ {{ pagamento.valor_pago|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.data_pagamento|date:"d/m/Y" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.conta_bancaria }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.criado_em|date:"d/m/Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum pagamento encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Paginação Responsiva -->
+    {% if is_paginated %}
+      <div class="mt-4 flex flex-wrap justify-center space-x-2">
+        {% if page_obj.has_previous %}
+          <a href="?page=1"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Primeira</a>
+          <a href="?page={{ page_obj.previous_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Anterior</a>
+        {% endif %}
+        <span class="px-3 md:px-4 py-2 bg-blue-500 text-white rounded text-sm md:text-base">
+          {{ page_obj.number }} / {{ paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Próxima</a>
+          <a href="?page={{ paginator.num_pages }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Última</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock content %}

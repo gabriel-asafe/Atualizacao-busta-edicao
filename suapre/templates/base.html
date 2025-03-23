@@ -128,6 +128,20 @@
               <span class="ml-2">Despesas</span>
             </a>
           {% endif %}
+          {% if perms.tesouraria.view_liquidacao %}
+            <a href="{% url 'liquidacoes_list' %}"
+               class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+              <span class="material-icons align-middle">receipt_long</span>
+              <span class="ml-2">Liquidações</span>
+            </a>
+          {% endif %}
+          {% if perms.tesouraria.view_pagamento %}
+            <a href="{% url 'pagamentos_list' %}"
+               class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
+              <span class="material-icons align-middle">paid</span>
+              <span class="ml-2">Pagamentos</span>
+            </a>
+          {% endif %}
           <a href="{% url 'usuario:sair' %}"
              class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
             <span class="material-icons align-middle">logout</span>
@@ -176,6 +190,12 @@
         {% endif %}
         {% if perms.tesouraria.view_despesa %}
           <a href="{% url 'despesas_list' %}" class="block py-2">Despesas</a>
+        {% endif %}
+        {% if perms.tesouraria.view_liquidacao %}
+          <a href="{% url 'liquidacoes_list' %}" class="block py-2">Liquidações</a>
+        {% endif %}
+        {% if perms.tesouraria.view_pagamento %}
+          <a href="{% url 'pagamentos_list' %}" class="block py-2">Pagamentos</a>
         {% endif %}
         <a href="{% url 'usuario:sair' %}" class="block py-2 text-red-500">Sair</a>
       </nav>
