@@ -1305,14 +1305,41 @@ class DashboardFinanceiroView(
         context = super().get_context_data(**kwargs)
         cliente = self.request.cliente
 
+        # Get all exercicios for the dropdown
+        context["exercicios"] = Exercicio.objects.filter(
+            cliente=cliente,
+        ).order_by("-ano")
+
+        # Get exercicio
+        exercicio_id = self.request.GET.get("exercicio")
+        if exercicio_id:
+            try:
+                exercicio = Exercicio.objects.get(
+                    cliente=cliente,
+                    pk=exercicio_id,
+                )
+            except Exercicio.DoesNotExist:
+                exercicio = None
+        else:
+            exercicio = context["exercicios"].first()
+
+        if not exercicio:
+            context["exercicio_error"] = "Exercício não encontrado."
+            return context
+
+        context["exercicio"] = exercicio
+        ano = exercicio.ano
+
         # --- Pendências ---
         empenhados = Empenho.objects.filter(
             cliente=cliente,
             despesa__status="empenhada",
+            despesa__exercicio__ano=ano,
         )
         liquidados = Liquidacao.objects.filter(
             cliente=cliente,
             despesa__status="liquidada",
+            despesa__exercicio__ano=ano,
         )
 
         total_empenhados = (
@@ -1334,32 +1361,10 @@ class DashboardFinanceiroView(
         context["total_liquidados"] = total_liquidados
 
         # --- Índices de Investimento ---
-        exercicio_id = self.request.GET.get("exercicio")
-        if exercicio_id:
-            try:
-                exercicio = Exercicio.objects.get(
-                    cliente=cliente,
-                    pk=exercicio_id,
-                )
-            except Exercicio.DoesNotExist:
-                exercicio = None
-        else:
-            exercicio = (
-                Exercicio.objects.filter(cliente=cliente)
-                .order_by("-ano")
-                .first()
-            )
-
-        if not exercicio:
-            context["exercicio_error"] = "Exercício não encontrado."
-            return context
-
-        context["exercicio"] = exercicio
-
         total_receita = (
             TransacaoFinanceira.objects.filter(
                 cliente=cliente,
-                exercicio=exercicio,
+                exercicio__ano=ano,
                 tipo="entrada",
                 status="realizado",
             ).aggregate(total=Sum("valor"))["total"]
@@ -1369,7 +1374,7 @@ class DashboardFinanceiroView(
 
         indices = IndiceMinimoInvestimento.objects.filter(
             cliente=cliente,
-            exercicio=exercicio,
+            exercicio__ano=ano,
         ).select_related("fundo_municipal")
 
         indices_info = []
@@ -1377,7 +1382,7 @@ class DashboardFinanceiroView(
             investido = (
                 Liquidacao.objects.filter(
                     cliente=cliente,
-                    exercicio=exercicio,
+                    exercicio__ano=ano,
                     tomador=indice.fundo_municipal,
                     e_investimento=True,
                 ).aggregate(total=Sum("valor_liquidado"))["total"]
