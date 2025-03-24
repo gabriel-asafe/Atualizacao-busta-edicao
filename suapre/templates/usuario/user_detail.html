@@ -19,7 +19,10 @@
                   aria-haspopup="true">Ações</button>
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
-            <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs"></div>
+            <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
+              <a href="{% url 'usuario:change_password' %}"
+                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Alterar Senha</a>
+            </div>
           </div>
         </div>
       </div>
