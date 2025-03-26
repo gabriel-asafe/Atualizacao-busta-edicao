@@ -50,7 +50,11 @@
           <span class="font-semibold">Descrição:</span> {{ tipo.descricao|default:"-" }}
         </div>
         <div class="text-gray-700">
-          <span class="font-semibold">Percentual:</span> {{ tipo.percentual }}%
+          {% if tipo.percentual %}
+            <span class="font-semibold">Percentual:</span> {{ tipo.percentual }}%
+          {% else %}
+            <span class="font-semibold">Percentual:</span> -
+          {% endif %}
         </div>
       </div>
     </div>
