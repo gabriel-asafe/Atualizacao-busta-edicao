@@ -1562,6 +1562,11 @@ class TipoRetencaoFonteCreateView(
     success_url = reverse_lazy("tipo_retencao_fonte_list")
     permission_required = "tesouraria.add_tiporetencaofonte"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
+
 
 class TipoRetencaoFonteUpdateView(
     LoginRequiredMixin,

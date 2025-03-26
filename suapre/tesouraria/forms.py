@@ -1530,6 +1530,11 @@ class TipoRetencaoFonteForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
+
 
 class TipoRetencaoFonteUpdateForm(forms.ModelForm):
     class Meta:
