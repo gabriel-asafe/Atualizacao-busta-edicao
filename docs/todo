@@ -1,0 +1,18 @@
+- Editar descrição do contrato
+- Mostrar se receita é vinculada ou não (Conta bancária pode ser de receita vinculada)
+- Mostrar valor total das receitas vinculadas a fundo
+- Adicionar ata de registro e preço (mesma aba de contratos, muda o nome do menu para Atas e Contratos). Ata tem o valor total, mas nao é empenhada toda,
+- Separar despesa de empenho
+- Habilitar vários empenhos para Contrato/ata
+- Adicionar documento fiscal para empenho (chave, valor e anexo)
+- Adicionar DAM (número, conta bancária e anexo) quando houver retenção na liquidação
+- Vincular Tipo de Retenção na Fonte a uma conta bancária
+- Adicionar esfera de um Tipo de Retenção na Fonte
+- Mostrar valor total do pagamento
+- Mostrar valor retido do pagamento
+- Mostrar valor a ser pago do pagamento
+- Realizar a entrada de receita da retenção na conta correspondente na efetivação do cadastro do pagamento
+- Adicionar campo Regime de Tributação para Fornecedor com as seguintes opções: MEI, nenhuma retenção; Simples Nacional, apenas ISS e INSS; Outros, todas as retenções aplicáveis
+- Forçar retenção a depender do regime de tributação
+- Destacar receitas, despesas, liquidações e pagamentos para secretário de finanças
+- Modularizar sistema e adicionar todas as funcionalidades atuais no módulo "financeiro"
