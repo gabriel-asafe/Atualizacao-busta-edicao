@@ -20,6 +20,10 @@
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
+              {% if perms.tesouraria.view_empenho %}
+                <a href="{% url 'empenhos_list' %}?despesa_id={{ despesa.pk }}"
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenhos</a>
+              {% endif %}
               {% if perms.tesouraria.add_empenho %}
                 <a href="{% url 'empenho_create' despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Empenhar</a>
@@ -37,17 +41,6 @@
     <div class="bg-gray-100 rounded-lg p-6 mb-8">
       <h2 class="text-lg font-medium text-gray-700 mb-6">Informações da Despesa</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-        {% with empenho=despesa.empenhos.all|first %}
-          <div class="text-gray-700">
-            <span class="font-semibold">Exercício:</span> {{ empenho.exercicio.ano|stringformat:"s" }}
-          </div>
-          <div class="text-gray-700">
-            <span class="font-semibold">Valor Empenhado:</span> R$ {{ empenho.valor_empenhado|floatformat:2 }}
-          </div>
-          <div class="text-gray-700">
-            <span class="font-semibold">Data do Empenho:</span> {{ empenho.data_empenho|date:"d/m/Y" }}
-          </div>
-        {% endwith %}
         <div class="text-gray-700">
           <span class="font-semibold">Fornecedor:</span> {{ despesa.fornecedor }}
         </div>
@@ -95,53 +88,6 @@
           {% endfor %}
         </div>
       </div>
-    {% endif %}
-    <!-- Informações de Liquidação (se houver) -->
-    {% if perms.tesouraria.view_liquidacao %}
-      {% if despesa.liquidacoes.exists %}
-        <div class="bg-gray-100 p-6 mb-8 rounded-lg">
-          <h2 class="text-lg font-medium text-gray-700 mb-6">Liquidações</h2>
-          <div class="space-y-4 mt-4">
-            {% for liquidacao in despesa.liquidacoes.all %}
-              <div class="bg-white shadow-sm rounded-lg p-4">
-                <p class="text-gray-700">
-                  <span class="font-semibold">Data da Liquidação:</span> {{ liquidacao.data_liquidacao|date:"d/m/Y" }}
-                </p>
-                <p class="text-gray-700">
-                  <span class="font-semibold">Valor Liquidado:</span> R$ {{ liquidacao.valor_liquidado|floatformat:2 }}
-                </p>
-                <p class="text-gray-700">
-                  <a href="{% url 'liquidacao_detail' liquidacao.pk %}"
-                     class="text-blue-600 hover:text-blue-800 font-semibold">Ver detalhes</a>
-                </p>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-    {% endif %}
-    <!-- Informações de Pagamento (se houver) -->
-    {% if perms.tesouraria.view_pagamento %}
-      {% if despesa.pagamentos.exists %}
-        <div class="bg-gray-100 p-6 rounded-lg">
-          <h2 class="text-lg font-medium text-gray-700 mb-6">Pagamentos</h2>
-          <div class="space-y-4 mt-4">
-            {% for pagamento in despesa.pagamentos.all %}
-              <div class="bg-white shadow-sm rounded-lg p-4">
-                <p class="text-gray-700">
-                  <span class="font-semibold">Data do Pagamento:</span> {{ pagamento.data_pagamento|date:"d/m/Y" }}
-                </p>
-                <p class="text-gray-700">
-                  <span class="font-semibold">Valor Pago:</span> R$ {{ pagamento.valor_pago|floatformat:2 }}
-                </p>
-                <p class="text-gray-700">
-                  <span class="font-semibold">Transação Financeira:</span> {{ pagamento.transacao }}
-                </p>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
     {% endif %}
   </div>
   <script>

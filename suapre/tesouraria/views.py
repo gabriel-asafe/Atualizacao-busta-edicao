@@ -410,9 +410,26 @@ class LiquidacaoListView(
     permission_required = ("tesouraria.view_liquidacao",)
 
     def get_queryset(self):
-        return Liquidacao.objects.filter(
+        queryset = Liquidacao.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+        empenho_id = self.request.GET.get("empenho_id")
+        if empenho_id:
+            queryset = queryset.filter(empenho_id=empenho_id)
+
+        return queryset.order_by("-criado_em")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        empenho_id = self.request.GET.get("empenho_id")
+        if empenho_id:
+            context["empenho"] = get_object_or_404(
+                Empenho,
+                pk=empenho_id,
+                cliente=self.request.cliente,
+            )
+        return context
 
 
 class PagamentoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -524,6 +541,60 @@ class EmpenhoCreateView(
             pk=self.kwargs["pk"],
             cliente=self.request.user.cliente,
         )
+        return context
+
+
+class EmpenhoDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = Empenho
+    template_name = "tesouraria/empenho_detail.html"
+    context_object_name = "empenho"
+    permission_required = ("tesouraria.view_empenho",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(cliente=self.request.cliente)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["liquidacoes"] = self.object.liquidacoes.all()
+        return context
+
+
+class EmpenhoListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = Empenho
+    template_name = "tesouraria/empenho_list.html"
+    context_object_name = "empenhos"
+    paginate_by = 10
+    permission_required = ("tesouraria.view_empenho",)
+
+    def get_queryset(self):
+        queryset = self.model.objects.filter(
+            cliente=self.request.cliente,
+        )
+
+        # Se despesa_id foi fornecido, filtra por essa despesa
+        despesa_id = self.request.GET.get("despesa_id")
+        if despesa_id:
+            queryset = queryset.filter(despesa_id=despesa_id)
+
+        return queryset.order_by("-criado_em")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        despesa_id = self.request.GET.get("despesa_id")
+        if despesa_id:
+            context["despesa"] = get_object_or_404(
+                Despesa,
+                pk=despesa_id,
+                cliente=self.request.cliente,
+            )
         return context
 
 
@@ -748,13 +819,20 @@ class LiquidacaoCreateView(
     def dispatch(self, request, *args, **kwargs):
         self.despesa = get_object_or_404(
             Despesa,
-            id=self.kwargs.get("despesa_id"),
+            pk=self.kwargs.get("despesa_id"),
+            cliente=self.request.cliente,
+        )
+        self.empenho = get_object_or_404(
+            Empenho,
+            pk=self.kwargs.get("empenho_id"),
+            cliente=self.request.cliente,
         )
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["despesa"] = self.despesa
+        kwargs["empenho"] = self.empenho
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -780,7 +858,6 @@ class LiquidacaoCreateView(
                 prefix="retencao",
                 form_kwargs={"cliente": self.despesa.cliente},
             )
-            # Pass the formset to each form instance
             for form in context["retencao_formset"].forms:
                 form.formset = context["retencao_formset"]
         else:
@@ -789,7 +866,6 @@ class LiquidacaoCreateView(
                 prefix="retencao",
                 form_kwargs={"cliente": self.despesa.cliente},
             )
-            # Pass the formset to each form instance
             for form in context["retencao_formset"].forms:
                 form.formset = context["retencao_formset"]
         return context
@@ -803,9 +879,7 @@ class LiquidacaoCreateView(
             return self.render_to_response(self.get_context_data(form=form))
 
         with transaction.atomic():
-            # First save the liquidacao with a temporary valor_liquidado
             liquidacao = form.save(commit=False)
-            liquidacao.valor_liquidado = self.despesa.valor_total
             liquidacao.save()
 
             # Save the anexos
@@ -845,12 +919,6 @@ class LiquidacaoCreateView(
                         percentual=percentual,
                         valor=valor,
                     )
-
-            # Update the liquidacao with the final valor_liquidado
-            liquidacao.valor_liquidado = (
-                self.despesa.valor_total - total_deductions
-            )
-            liquidacao.save()
 
         return super().form_valid(form)
 
@@ -1160,23 +1228,17 @@ class PagamentoCreateView(
     permission_required = ("tesouraria.add_pagamento",)
 
     def dispatch(self, request, *args, **kwargs):
-        self.despesa = get_object_or_404(
-            Despesa,
+        self.liquidacao = get_object_or_404(
+            Liquidacao,
             pk=kwargs["pk"],
             cliente=request.cliente,
         )
-        if self.despesa.status != "liquidada":
-            messages.error(
-                request,
-                "Apenas despesas liquidadas podem ser pagas",
-            )
-            return redirect("despesa_detail", pk=self.despesa.pk)
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["cliente"] = self.request.cliente
-        kwargs["despesa"] = self.despesa
+        kwargs["liquidacao"] = self.liquidacao
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -1232,7 +1294,7 @@ class PagamentoCreateView(
                 self.request,
                 "Pagamento foi cadastrado com sucesso",
             )
-            return redirect("despesa_detail", pk=self.despesa.pk)
+            return redirect("liquidacao_detail", pk=self.liquidacao.pk)
         return self.form_invalid(form)
 
 

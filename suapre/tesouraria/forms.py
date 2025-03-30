@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 from django.urls import reverse_lazy
+from django.utils import timezone
 
 from suapre.comum.widgets import AutocompleteWidget
 
@@ -538,6 +539,7 @@ class LiquidacaoForm(forms.ModelForm):
     class Meta:
         model = Liquidacao
         fields = [
+            "valor_liquidado",
             "data_liquidacao",
             "exercicio",
             "tomador",
@@ -545,6 +547,15 @@ class LiquidacaoForm(forms.ModelForm):
         ]
         localized_fields = ("valor_liquidado",)
         widgets = {
+            "valor_liquidado": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
             "data_liquidacao": forms.DateInput(
                 attrs={
                     "class": (
@@ -581,7 +592,11 @@ class LiquidacaoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         self.despesa = kwargs.pop("despesa", None)
+        self.empenho = kwargs.pop("empenho", None)
         super().__init__(*args, **kwargs)
+        self.instance.despesa = self.despesa
+        self.instance.empenho = self.empenho
+        self.instance.cliente = self.despesa.cliente
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=self.despesa.cliente,
         )
@@ -589,17 +604,71 @@ class LiquidacaoForm(forms.ModelForm):
             cliente=self.despesa.cliente,
         )
 
+    def clean_valor_liquidado(self):
+        valor_liquidado = self.cleaned_data.get("valor_liquidado")
+
+        if not valor_liquidado:
+            msg = "O valor da liquidação é obrigatório"
+            raise forms.ValidationError(msg)
+
+        if valor_liquidado > self.empenho.valor_empenhado:
+            msg = "O valor liquidado não pode exceder o valor empenhado"
+            raise forms.ValidationError(msg)
+
+        liquidacoes_realizadas = (
+            Liquidacao.objects.filter(
+                empenho=self.empenho,
+                cliente=self.despesa.cliente,
+            )
+            .exclude(
+                pk=self.instance.pk if self.instance.pk else None,
+            )
+            .aggregate(total_liquidado=Sum("valor_liquidado"))[
+                "total_liquidado"
+            ]
+            or 0
+        )
+
+        if liquidacoes_realizadas == self.empenho.valor_empenhado:
+            msg = "Este empenho já foi totalmente liquidado"
+            raise ValidationError(msg)
+
+        soma_total = liquidacoes_realizadas + valor_liquidado
+        if soma_total > self.empenho.valor_empenhado:
+            msg = "O valor liquidado não pode exceder o valor empenhado"
+            raise ValidationError(msg)
+
+        return valor_liquidado
+
+    def clean_data_liquidacao(self):
+        data_liquidacao = self.cleaned_data.get("data_liquidacao")
+
+        if not data_liquidacao:
+            return data_liquidacao
+
+        if data_liquidacao > timezone.now().date():
+            msg = "A data da liquidação não pode ser futura"
+            raise forms.ValidationError(msg)
+
+        return data_liquidacao
+
     def save(self, commit=True):  # noqa: FBT002
-        with transaction.atomic():
-            liquidacao = super().save(commit=False)
-            liquidacao.despesa = self.despesa
-            liquidacao.cliente = self.despesa.cliente
-            self.despesa.status = "liquidada"
+        liquidacao = super().save(commit=False)
+        if commit:
+            with transaction.atomic():
+                liquidado = (
+                    Liquidacao.objects.filter(
+                        despesa=self.despesa,
+                        cliente=self.despesa.cliente,
+                    ).aggregate(total=Sum("valor_liquidado"))["total"]
+                    or 0
+                )
 
-            if commit:
+                total = liquidado + liquidacao.valor_liquidado
+                if total >= self.despesa.valor_total:
+                    self.despesa.status = Despesa.Status.PROCESSADA
+                    self.despesa.save()
                 liquidacao.save()
-                self.despesa.save()
-
         return liquidacao
 
 
@@ -662,15 +731,49 @@ class PagamentoForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        self.despesa = kwargs.pop("despesa", None)
+        self.liquidacao = kwargs.pop("liquidacao", None)
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
+        self.instance.liquidacao = self.liquidacao
+        self.instance.despesa = self.liquidacao.despesa
+        self.instance.cliente = cliente
+        self.despesa = self.liquidacao.despesa
         self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
             cliente=cliente,
         )
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=cliente,
         )
+
+    def clean_valor_pago(self):
+        valor_pago = self.cleaned_data.get("valor_pago")
+
+        total_pagamentos = (
+            Pagamento.objects.filter(
+                despesa=self.despesa,
+                liquidacao=self.liquidacao,
+                cliente=self.despesa.cliente,
+            )
+            .exclude(
+                pk=self.instance.pk if self.instance.pk else None,
+            )
+            .aggregate(total=Sum("valor_pago"))["total"]
+            or 0
+        )
+
+        if total_pagamentos == self.liquidacao.valor_liquidado:
+            msg = "Liquidação já foi totalmente paga"
+            raise forms.ValidationError(msg)
+
+        total_com_pagamento_atual = total_pagamentos + valor_pago
+        if total_com_pagamento_atual > self.liquidacao.valor_liquidado:
+            msg = (
+                "O valor total dos pagamentos "
+                "não pode exceder o valor liquidado"
+            )
+            raise forms.ValidationError(msg)
+
+        return valor_pago
 
     def save(self, commit=True):  # noqa: FBT002
         with transaction.atomic():
@@ -689,18 +792,27 @@ class PagamentoForm(forms.ModelForm):
             )
 
             pagamento = super().save(commit=False)
-            pagamento.despesa = self.despesa
-            pagamento.cliente = self.despesa.cliente
             pagamento.transacao = transacao
-
-            conta_bancaria.saldo_atual -= valor_pago
-            self.despesa.status = "paga"
 
             if commit:
                 transacao.save()
+
+                conta_bancaria.saldo_atual -= valor_pago
                 conta_bancaria.save()
-                self.despesa.save()
+
                 pagamento.save()
+
+                total_pagamentos = (
+                    Pagamento.objects.filter(
+                        despesa=self.despesa,
+                        cliente=self.despesa.cliente,
+                    ).aggregate(total=Sum("valor_pago"))["total"]
+                    or 0
+                )
+
+                if total_pagamentos == self.despesa.valor_total:
+                    self.despesa.status = Despesa.Status.PAGA
+                    self.despesa.save()
 
         return pagamento
 
@@ -1176,7 +1288,6 @@ class DespesaForm(forms.ModelForm):
         valor_total = cleaned_data.get("valor_total")
 
         if contrato and valor_total:
-            # Soma das despesas já empenhadas no contrato
             despesas_empenhadas = (
                 Despesa.objects.filter(
                     contrato=contrato,
@@ -1187,7 +1298,6 @@ class DespesaForm(forms.ModelForm):
                 or 0
             )
 
-            # Soma total após tentativa de adicionar nova despesa
             soma_total = despesas_empenhadas + valor_total
 
             if valor_total > contrato.valor_total:
@@ -1253,33 +1363,60 @@ class EmpenhoForm(forms.ModelForm):
             cliente=self.cliente,
         )
 
-    def clean(self):
-        cleaned_data = super().clean()
-        valor_empenhado = cleaned_data.get("valor_empenhado")
+    def clean_valor_empenhado(self):
+        valor_empenhado = self.cleaned_data.get("valor_empenhado")
 
-        if self.despesa and valor_empenhado:
-            # Soma dos empenhos já realizados na despesa
-            empenhos_realizados = (
-                Empenho.objects.filter(
-                    despesa=self.despesa,
-                    cliente=self.cliente,
-                ).aggregate(total_empenhado=Sum("valor_empenhado"))[
-                    "total_empenhado"
-                ]
-                or 0
+        if not self.despesa:
+            return valor_empenhado
+
+        if valor_empenhado > self.despesa.valor_total:
+            msg = "O valor excede o valor total da despesa"
+            raise forms.ValidationError(
+                msg,
             )
 
-            # Soma total após tentativa de adicionar novo empenho
-            soma_total = empenhos_realizados + valor_empenhado
+        empenhos_realizados = (
+            Empenho.objects.filter(
+                despesa=self.despesa,
+                cliente=self.cliente,
+            )
+            .exclude(
+                pk=self.instance.pk if self.instance.pk else None,
+            )
+            .aggregate(total_empenhado=Sum("valor_empenhado"))[
+                "total_empenhado"
+            ]
+            or 0
+        )
 
-            if valor_empenhado > self.despesa.valor_total:
-                msg = "O valor excede o valor total da despesa"
-                raise ValidationError(msg)
-            if soma_total > self.despesa.valor_total:
-                msg = "Esta despesa já foi totalmente empenhada"
-                raise ValidationError(msg)
+        if empenhos_realizados == self.despesa.valor_total:
+            msg = "Esta despesa já foi totalmente empenhada"
+            raise forms.ValidationError(
+                msg,
+            )
 
-        return cleaned_data
+        soma_total = empenhos_realizados + valor_empenhado
+        if soma_total > self.despesa.valor_total:
+            msg = "O valor empenhado não pode exceder o valor da despesa"
+            raise forms.ValidationError(
+                msg,
+            )
+
+        return valor_empenhado
+
+    def clean_data_empenho(self):
+        data_empenho = self.cleaned_data.get("data_empenho")
+
+        if not data_empenho:
+            return data_empenho
+
+        if data_empenho > timezone.now().date():
+            msg = "A data do empenho não pode ser futura"
+            raise forms.ValidationError(
+                msg,
+            )
+
+        return data_empenho
 
 
 class AditivoContratoForm(forms.ModelForm):

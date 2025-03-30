@@ -18,6 +18,8 @@ from .views import EmentarioDespesaDetailView
 from .views import EmentarioDespesaItemCreateView
 from .views import EmentarioDespesaListView
 from .views import EmpenhoCreateView
+from .views import EmpenhoDetailView
+from .views import EmpenhoListView
 from .views import ExercicioCreateView
 from .views import ExercicioListView
 from .views import FonteReceitaAutocompleteView
@@ -116,12 +118,12 @@ urlpatterns = [
         name="despesa_detail",
     ),
     path(
-        "despesas/<int:despesa_id>/liquidar/",
+        "despesas/<int:despesa_id>/empenhos/<int:empenho_id>/liquidar/",
         LiquidacaoCreateView.as_view(),
         name="liquidacao_create",
     ),
     path(
-        "despesas/<int:pk>/pagar/",
+        "liquidacoes/<int:pk>/pagar/",
         PagamentoCreateView.as_view(),
         name="pagamento_create",
     ),
@@ -271,5 +273,15 @@ urlpatterns = [
         "despesas/<int:pk>/empenhar/",
         EmpenhoCreateView.as_view(),
         name="empenho_create",
+    ),
+    path(
+        "empenhos/",
+        EmpenhoListView.as_view(),
+        name="empenhos_list",
+    ),
+    path(
+        "empenhos/<int:pk>/",
+        EmpenhoDetailView.as_view(),
+        name="empenho_detail",
     ),
 ]

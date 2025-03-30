@@ -12,18 +12,22 @@
         <div>
           <label class="block text-sm font-medium text-gray-700">Valor Pago</label>
           {{ form.valor_pago }}
+          {{ form.valor_pago.errors }}
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Data do Pagamento</label>
           {{ form.data_pagamento }}
+          {{ form.data_pagamento.errors }}
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Exercício</label>
           {{ form.exercicio }}
+          {{ form.exercicio.errors }}
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Conta Bancária</label>
           {{ form.conta_bancaria }}
+          {{ form.conta_bancaria.errors }}
         </div>
       </div>
       <!-- Anexos -->

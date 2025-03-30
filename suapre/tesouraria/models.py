@@ -432,7 +432,10 @@ class EmentarioDespesaItem(models.Model):
         verbose_name_plural = "Itens de Ementário de Despesa"
 
     def __str__(self):
-        return f"{self.ementario} - {self.codigo} - {self.especificacao}"
+        return (
+            f"{self.ementario.exercicio.ano} - {self.codigo} - "
+            f"{self.especificacao}"
+        )
 
 
 class TransacaoFinanceira(models.Model):
