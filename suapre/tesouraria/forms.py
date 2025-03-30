@@ -623,7 +623,7 @@ class LiquidacaoForm(forms.ModelForm):
 
         if valor_liquidado > self.empenho.valor_empenhado:
             msg = "O valor liquidado não pode exceder o valor empenhado"
-            raise forms.ValidationError(msg)
+            raise ValidationError(msg)
 
         liquidacoes_realizadas = (
             Liquidacao.objects.filter(
@@ -823,6 +823,15 @@ class PagamentoForm(forms.ModelForm):
                 if total_pagamentos == self.despesa.valor_total:
                     self.despesa.status = Despesa.Status.PAGA
                     self.despesa.save()
+
+                if self.despesa.contrato:
+                    contrato = self.despesa.contrato
+                    contrato.saldo += valor_pago
+                    contrato.save()
+
+                    if contrato.saldo >= contrato.valor_total:
+                        contrato.status = Contrato.Status.PAGO
+                        contrato.save()
 
         return pagamento
 

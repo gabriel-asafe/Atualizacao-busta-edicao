@@ -68,7 +68,7 @@
             <a href="{% url 'contratos_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">assignment</span>
-              <span class="ml-2">Contratos</span>
+              <span class="ml-2">Atas e Contratos</span>
             </a>
           {% endif %}
           {% if perms.tesouraria.view_fundomunicipal %}
@@ -175,7 +175,7 @@
           <a href="{% url 'fornecedores_list' %}" class="block py-2">Fornecedores</a>
         {% endif %}
         {% if perms.tesouraria.view_contrato %}
-          <a href="{% url 'contratos_list' %}" class="block py-2">Contratos</a>
+          <a href="{% url 'contratos_list' %}" class="block py-2">Atas e Contratos</a>
         {% endif %}
         {% if perms.tesouraria.view_fundomunicipal %}
           <a href="{% url 'fundo_municipal_list' %}" class="block py-2">Fundos Municipais</a>

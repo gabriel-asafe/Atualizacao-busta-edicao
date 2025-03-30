@@ -270,6 +270,15 @@ class Fornecedor(models.Model):
 
 
 class Contrato(models.Model):
+    class Status(models.TextChoices):
+        ATIVO = (
+            "ATV",
+            _("Ativo"),
+        )
+        PAGO = "PAG", _("Pago")
+        FINALIZADO = "FIN", _("Finalizado")
+        CANCELADO = "CAN", _("Cancelado")
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
@@ -285,7 +294,11 @@ class Contrato(models.Model):
     saldo = models.DecimalField(max_digits=15, decimal_places=2)
     data_inicio = models.DateField()
     data_fim = models.DateField()
-    status = models.CharField(max_length=10, choices=CONTRATO_STATUS_CHOICES)
+    status = models.CharField(
+        max_length=10,
+        choices=Status,
+        default=Status.ATIVO,
+    )
     tipo_licitacao = models.CharField(
         max_length=255,
         choices=LICITACAO_TIPO_CHOICES,
