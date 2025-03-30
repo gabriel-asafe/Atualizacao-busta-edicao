@@ -203,6 +203,11 @@ class ContaBancaria(models.Model):
         blank=True,
         null=True,
     )
+    e_receita_vinculada = models.BooleanField(
+        default=False,
+        verbose_name="É Receita Vinculada",
+        help_text="Indica se esta conta é para receita vinculada",
+    )
     status = models.CharField(
         max_length=10,
         choices=FUNDO_MUNICIPAL_STATUS_CHOICES,

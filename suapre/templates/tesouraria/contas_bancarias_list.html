@@ -21,6 +21,7 @@
             <th class="px-4 md:px-6 py-3 text-left">Número</th>
             <th class="px-4 md:px-6 py-3 text-left">Saldo Atual</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Descrição</th>
+            <th class="px-4 md:px-6 py-3 text-left">Receita Vinculada</th>
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
@@ -32,10 +33,17 @@
               <td class="px-4 md:px-6 py-4">{{ conta.numero_conta }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ conta.saldo_atual|floatformat:2 }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.descricao }}</td>
+              <td class="px-4 md:px-6 py-4">
+                {% if conta.e_receita_vinculada %}
+                  Sim
+                {% else %}
+                  Não
+                {% endif %}
+              </td>
             </tr>
           {% empty %}
             <tr class="bg-gray-50">
-              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma conta bancária encontrada.</td>
+              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma conta bancária encontrada.</td>
             </tr>
           {% endfor %}
         </tbody>

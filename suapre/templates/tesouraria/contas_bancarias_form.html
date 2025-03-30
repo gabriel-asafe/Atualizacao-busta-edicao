@@ -49,6 +49,14 @@
         {{ form.descricao }}
         {{ form.descricao.errors }}
       </div>
+      <div class="mb-8">
+        <div class="flex items-center">
+          {{ form.e_receita_vinculada }}
+          <label for="{{ form.e_receita_vinculada.id_for_label }}"
+                 class="ml-2 text-sm font-medium text-gray-700">É Receita Vinculada</label>
+        </div>
+        {{ form.e_receita_vinculada.errors }}
+      </div>
       <div class="mt-6 flex justify-end gap-2">
         <a href="{% url 'contas_bancarias_list' %}"
            class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">

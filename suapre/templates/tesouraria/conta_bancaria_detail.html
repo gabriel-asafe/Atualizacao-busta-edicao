@@ -22,7 +22,7 @@
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if not conta.fonte_receita and perms.tesouraria.change_contabancaria and perms.tesouraria.change_fontereceita %}
                 <a href="{% url 'vincular_fonte_receita_a_conta_bancaria' conta.pk %}"
-                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fonte de Receita</a>
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fonte de Receita</a>conta_banca
               {% endif %}
               {% if not conta.fundo_municipal and perms.tesouraria.change_contabancaria and perms.tesouraria.change_fontereceita %}
                 <a href="{% url 'vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
@@ -65,6 +65,14 @@
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Criada em:</span> {{ conta.criado_em|date:"d/m/Y H:i" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Receita Vinculada:</span>
+          {% if conta.e_receita_vinculada %}
+            Sim
+          {% else %}
+            Não
+          {% endif %}
         </div>
       </div>
     </div>

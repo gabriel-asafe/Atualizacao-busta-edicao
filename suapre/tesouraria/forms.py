@@ -103,6 +103,7 @@ class ContaBancariaForm(forms.ModelForm):
             "numero_conta",
             "descricao",
             "saldo_atual",
+            "e_receita_vinculada",
         ]
         localized_fields = ("saldo_atual",)
         labels = {
@@ -112,6 +113,7 @@ class ContaBancariaForm(forms.ModelForm):
             "numero_conta": "Número da Conta",
             "descricao": "Descrição",
             "saldo_atual": "Saldo Atual",
+            "e_receita_vinculada": "É Receita Vinculada",
         }
         widgets = {
             "fundo_municipal": forms.Select(
@@ -171,6 +173,14 @@ class ContaBancariaForm(forms.ModelForm):
                         "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
                         "focus:ring-blue-500 focus:border-transparent "
                         "sm:text-sm border-gray-300 "
+                    ),
+                },
+            ),
+            "e_receita_vinculada": forms.CheckboxInput(
+                attrs={
+                    "class": (
+                        "block w-6 h-6 border-gray-300 rounded focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent"
                     ),
                 },
             ),
