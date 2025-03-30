@@ -22,6 +22,7 @@
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">CNPJ</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">E-mail</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Telefone</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Regime de Tributação</th>
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
@@ -32,10 +33,11 @@
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.cnpj }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.email }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.telefone }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.get_regime_tributacao_display }}</td>
             </tr>
           {% empty %}
             <tr class="bg-gray-50">
-              <td colspan="4" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum fornecedor encontrado.</td>
+              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum fornecedor encontrado.</td>
             </tr>
           {% endfor %}
         </tbody>

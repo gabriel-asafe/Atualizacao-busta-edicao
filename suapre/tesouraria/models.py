@@ -248,6 +248,14 @@ class ContaBancaria(models.Model):
 
 
 class Fornecedor(models.Model):
+    class RegimeTributacao(models.TextChoices):
+        MEI = (
+            "MEI",
+            _("MEI"),
+        )
+        SIMPLES_NACIONAL = "SIN", _("Simples Nacional")
+        OUTROS = "OUT", _("Outros")
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
@@ -257,6 +265,10 @@ class Fornecedor(models.Model):
     cnpj = models.CharField(max_length=30)
     email = models.EmailField(blank=True)
     telefone = models.CharField(max_length=30, blank=True)
+    regime_tributacao = models.CharField(
+        max_length=10,
+        choices=RegimeTributacao,
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 

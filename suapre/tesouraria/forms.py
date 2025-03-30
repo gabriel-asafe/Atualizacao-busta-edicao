@@ -53,19 +53,57 @@ class ExercicioForm(forms.ModelForm):
 class FornecedorForm(forms.ModelForm):
     class Meta:
         model = Fornecedor
-        fields = ["nome", "cnpj", "email", "telefone"]
+        fields = ["nome", "cnpj", "email", "telefone", "regime_tributacao"]
         widgets = {
             "nome": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
             ),
             "cnpj": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
             ),
             "email": forms.EmailInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
             ),
             "telefone": forms.TextInput(
-                attrs={"class": "border rounded px-2 py-1 w-full"},
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "regime_tributacao": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
             ),
         }
 
@@ -1616,7 +1654,7 @@ class FundoMunicipalUpdateForm(forms.ModelForm):
 class FornecedorUpdateForm(forms.ModelForm):
     class Meta:
         model = Fornecedor
-        fields = ["email", "telefone"]
+        fields = ["email", "telefone", "regime_tributacao"]
         widgets = {
             "email": forms.EmailInput(
                 attrs={
@@ -1624,7 +1662,7 @@ class FornecedorUpdateForm(forms.ModelForm):
                         "block w-full px-3 py-2 border border-gray-300 "
                         "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
                         "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm "
+                        "sm:text-sm"
                     ),
                 },
             ),
@@ -1634,7 +1672,17 @@ class FornecedorUpdateForm(forms.ModelForm):
                         "block w-full px-3 py-2 border border-gray-300 "
                         "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
                         "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm mask-celular"
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "regime_tributacao": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
                     ),
                 },
             ),

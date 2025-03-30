@@ -51,6 +51,9 @@
           <span class="font-semibold">Telefone:</span> {{ fornecedor.telefone|default:"Não informado" }}
         </div>
         <div class="text-gray-700">
+          <span class="font-semibold">Regime de Tributação:</span> {{ fornecedor.get_regime_tributacao_display }}
+        </div>
+        <div class="text-gray-700">
           <span class="font-semibold">Criado em:</span> {{ fornecedor.criado_em|date:"d/m/Y H:i" }}
         </div>
       </div>
