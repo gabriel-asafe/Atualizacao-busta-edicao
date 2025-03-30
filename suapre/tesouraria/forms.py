@@ -503,6 +503,25 @@ class ContratoForm(forms.ModelForm):
             return contrato
 
 
+class ContratoUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Contrato
+        fields = ["descricao"]
+        widgets = {
+            "descricao": forms.Textarea(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                    "rows": 3,
+                },
+            ),
+        }
+
+
 class LiquidacaoForm(forms.ModelForm):
     e_investimento = forms.BooleanField(
         required=False,

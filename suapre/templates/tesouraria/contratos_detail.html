@@ -23,6 +23,8 @@
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if perms.tesouraria.change_contrato %}
+                <a href="{% url 'contrato_update' contrato.pk %}"
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Editar Contrato</a>
                 <a href="{% url 'aditivo_contrato_create' contrato.id %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Adicionar Aditivo</a>
               {% endif %}

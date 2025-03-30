@@ -30,6 +30,7 @@ from .forms import ContaBancariaForm
 from .forms import ContaBancariaVinculoFonteReceitaForm
 from .forms import ContaBancariaVinculoFundoMunicipalForm
 from .forms import ContratoForm
+from .forms import ContratoUpdateForm
 from .forms import DespesaAnexoForm
 from .forms import DespesaForm
 from .forms import EmentarioDespesaForm
@@ -356,6 +357,33 @@ class ContratoDetailView(
         context["anexos"] = self.object.anexos.all()
         context["aditivos"] = self.object.aditivos.all()
         return context
+
+
+class ContratoUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = Contrato
+    form_class = ContratoUpdateForm
+    template_name = "tesouraria/contrato_update.html"
+    context_object_name = "contrato"
+    permission_required = ("tesouraria.change_contrato",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Contrato atualizado com sucesso",
+        )
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy("contrato_detail", kwargs={"pk": self.object.pk})
 
 
 class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):

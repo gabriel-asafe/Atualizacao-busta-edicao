@@ -8,6 +8,7 @@ from .views import ContratoCreateView
 from .views import ContratoDetailApiView
 from .views import ContratoDetailView
 from .views import ContratoListView
+from .views import ContratoUpdateView
 from .views import DashboardFinanceiroView
 from .views import DespesaCreateView
 from .views import DespesaDetailView
@@ -95,6 +96,11 @@ urlpatterns = [
         "contratos/<int:pk>/",
         ContratoDetailView.as_view(),
         name="contrato_detail",
+    ),
+    path(
+        "contratos/<int:pk>/editar/",
+        ContratoUpdateView.as_view(),
+        name="contrato_update",
     ),
     path(
         "contratos/<int:contrato_id>/aditivos/novo",
