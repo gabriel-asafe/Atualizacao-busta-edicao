@@ -18,7 +18,8 @@
           <tr>
             <th class="px-4 md:px-6 py-3 text-left">Nome</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Status</th>
-            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Descrição</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Percentual</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Esfera</th>
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
@@ -27,7 +28,14 @@
                 onclick="window.location.href='{% url 'tipo_retencao_fonte_detail' tipo.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ tipo.nome }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ tipo.get_status_display }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ tipo.descricao|default:"-" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">
+                {% if tipo.percentual %}
+                  {{ tipo.percentual }}%
+                {% else %}
+                  -
+                </td>
+              {% endif %}
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ tipo.get_esfera_display|default:"-" }}</td>
             </tr>
           {% empty %}
             <tr class="bg-gray-50">
