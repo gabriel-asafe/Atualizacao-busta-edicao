@@ -20,6 +20,7 @@
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Status</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Percentual</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Esfera</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Conta de Destino</th>
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
@@ -33,13 +34,14 @@
                   {{ tipo.percentual }}%
                 {% else %}
                   -
-                </td>
-              {% endif %}
+                {% endif %}
+              </td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ tipo.get_esfera_display|default:"-" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ tipo.conta_bancaria_destino|default:"-" }}</td>
             </tr>
           {% empty %}
             <tr class="bg-gray-50">
-              <td colspan="3" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum tipo de retenção encontrado.</td>
+              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum tipo de retenção encontrado.</td>
             </tr>
           {% endfor %}
         </tbody>

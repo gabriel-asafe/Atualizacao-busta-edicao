@@ -1709,7 +1709,14 @@ class DespesaAnexoForm(forms.Form):
 class TipoRetencaoFonteForm(forms.ModelForm):
     class Meta:
         model = TipoRetencaoFonte
-        fields = ["nome", "descricao", "percentual", "esfera", "status"]
+        fields = [
+            "nome",
+            "descricao",
+            "percentual",
+            "esfera",
+            "conta_bancaria_destino",
+            "status",
+        ]
         widgets = {
             "nome": forms.TextInput(
                 attrs={
@@ -1753,6 +1760,16 @@ class TipoRetencaoFonteForm(forms.ModelForm):
                     ),
                 },
             ),
+            "conta_bancaria_destino": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
             "status": forms.Select(
                 attrs={
                     "class": (
@@ -1769,6 +1786,12 @@ class TipoRetencaoFonteForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
+        if cliente:
+            self.fields[
+                "conta_bancaria_destino"
+            ].queryset = ContaBancaria.objects.filter(
+                cliente=cliente,
+            )
 
 
 class TipoRetencaoFonteUpdateForm(forms.ModelForm):

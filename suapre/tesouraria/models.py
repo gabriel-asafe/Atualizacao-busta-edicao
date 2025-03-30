@@ -934,6 +934,13 @@ class TipoRetencaoFonte(models.Model):
         max_length=10,
         choices=ESFERA_CHOICES,
     )
+    conta_bancaria_destino = models.ForeignKey(
+        ContaBancaria,
+        on_delete=models.CASCADE,
+        related_name="tipos_retencao_fonte_destino",
+        verbose_name="Conta Bancária de Destino",
+        help_text="Conta bancária para onde será direcionado o valor retido",
+    )
     status = models.CharField(
         max_length=10,
         choices=STATUS_CHOICES,
