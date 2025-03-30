@@ -35,6 +35,7 @@ from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
 from .views import FundoMunicipalListView
+from .views import FundoMunicipalReceitasView
 from .views import FundoMunicipalUpdateView
 from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
@@ -283,5 +284,10 @@ urlpatterns = [
         "empenhos/<int:pk>/",
         EmpenhoDetailView.as_view(),
         name="empenho_detail",
+    ),
+    path(
+        "fundo-municipal/<int:pk>/receitas/",
+        FundoMunicipalReceitasView.as_view(),
+        name="fundo_municipal_receitas",
     ),
 ]

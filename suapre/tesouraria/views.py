@@ -983,6 +983,29 @@ class FundoMunicipalDetailView(
     def get_queryset(self):
         return self.model.objects.filter(cliente=self.request.cliente)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Get all contas bancarias related to this fundo municipal
+        contas_bancarias = ContaBancaria.objects.filter(
+            cliente=self.request.cliente,
+            fundo_municipal=self.object,
+        )
+
+        # Calculate total receitas from all related contas bancarias
+        total_receitas = (
+            TransacaoFinanceira.objects.filter(
+                cliente=self.request.cliente,
+                conta_bancaria__in=contas_bancarias,
+                tipo="entrada",
+                status="realizado",
+            ).aggregate(total=Sum("valor"))["total"]
+            or 0
+        )
+
+        context["total_receitas"] = total_receitas
+        return context
+
 
 class EmpenhoLiquidacaoListView(LoginRequiredMixin, View):
     """Exibe os empenhos e liquidações pendentes de pagamento,
@@ -1731,3 +1754,50 @@ class TipoRetencaoFontePercentualApiView(LoginRequiredMixin, View):
                 {"error": "Tipo de retenção não encontrado"},
                 status=404,
             )
+
+
+class FundoMunicipalReceitasView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = Receita
+    template_name = "tesouraria/fundo_municipal_receitas.html"
+    context_object_name = "receitas"
+    permission_required = (
+        "tesouraria.view_fundomunicipal",
+        "tesouraria.view_receita",
+    )
+
+    def get_queryset(self):
+        fundo_municipal = get_object_or_404(
+            FundoMunicipal,
+            pk=self.kwargs["pk"],
+            cliente=self.request.cliente,
+        )
+
+        # Get all contas bancarias related to this fundo municipal
+        contas_bancarias = ContaBancaria.objects.filter(
+            cliente=self.request.cliente,
+            fundo_municipal=fundo_municipal,
+        )
+
+        # Get all receitas from these contas bancarias
+        return (
+            Receita.objects.filter(
+                cliente=self.request.cliente,
+                transacao__conta_bancaria__in=contas_bancarias,
+            )
+            .select_related("transacao__conta_bancaria")
+            .order_by("-criado_em")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        fundo_municipal = get_object_or_404(
+            FundoMunicipal,
+            pk=self.kwargs["pk"],
+            cliente=self.request.cliente,
+        )
+        context["fundo_municipal"] = fundo_municipal
+        return context

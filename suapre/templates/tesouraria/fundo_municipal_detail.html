@@ -52,6 +52,11 @@
         <div class="text-gray-700">
           <span class="font-semibold">Criado em:</span> {{ fundo_municipal.criado_em|date:"d/m/Y H:i" }}
         </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Total de Receitas:</span>
+          <a href="{% url 'fundo_municipal_receitas' fundo_municipal.pk %}"
+             class="text-blue-600 hover:text-blue-800 hover:underline">R$ {{ total_receitas|floatformat:2 }}</a>
+        </div>
       </div>
     </div>
   </div>
