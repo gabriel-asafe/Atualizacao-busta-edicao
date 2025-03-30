@@ -716,18 +716,8 @@ class PagamentoForm(forms.ModelForm):
 
     class Meta:
         model = Pagamento
-        fields = ["valor_pago", "data_pagamento", "exercicio"]
-        localized_fields = ("valor_pago",)
+        fields = ["data_pagamento", "exercicio"]
         widgets = {
-            "valor_pago": forms.TextInput(
-                attrs={
-                    "class": (
-                        "mask-valor block w-full px-3 py-2 border "
-                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
-                        "focus:ring-blue-500 sm:text-sm "
-                    ),
-                },
-            ),
             "data_pagamento": forms.DateInput(
                 attrs={
                     "class": (
@@ -755,40 +745,10 @@ class PagamentoForm(forms.ModelForm):
             cliente=cliente,
         )
 
-    def clean_valor_pago(self):
-        valor_pago = self.cleaned_data.get("valor_pago")
-
-        total_pagamentos = (
-            Pagamento.objects.filter(
-                despesa=self.despesa,
-                liquidacao=self.liquidacao,
-                cliente=self.despesa.cliente,
-            )
-            .exclude(
-                pk=self.instance.pk if self.instance.pk else None,
-            )
-            .aggregate(total=Sum("valor_pago"))["total"]
-            or 0
-        )
-
-        if total_pagamentos == self.liquidacao.valor_liquidado:
-            msg = "Liquidação já foi totalmente paga"
-            raise forms.ValidationError(msg)
-
-        total_com_pagamento_atual = total_pagamentos + valor_pago
-        if total_com_pagamento_atual > self.liquidacao.valor_liquidado:
-            msg = (
-                "O valor total dos pagamentos "
-                "não pode exceder o valor liquidado"
-            )
-            raise forms.ValidationError(msg)
-
-        return valor_pago
-
     def save(self, commit=True):  # noqa: FBT002
         with transaction.atomic():
             conta_bancaria = self.cleaned_data["conta_bancaria"]
-            valor_pago = self.cleaned_data["valor_pago"]
+            valor_pago = self.liquidacao.valor_liquidado
 
             transacao = TransacaoFinanceira(
                 cliente=self.despesa.cliente,
@@ -802,6 +762,14 @@ class PagamentoForm(forms.ModelForm):
             )
 
             pagamento = super().save(commit=False)
+            pagamento.valor_pago = valor_pago
+            retido = (
+                self.liquidacao.retencaofonte_set.all().aggregate(
+                    total=Sum("valor"),
+                )["total"]
+                or 0
+            )
+            pagamento.valor_retido = retido
             pagamento.transacao = transacao
 
             if commit:
@@ -811,6 +779,20 @@ class PagamentoForm(forms.ModelForm):
                 conta_bancaria.save()
 
                 pagamento.save()
+
+                for retencao in self.liquidacao.retencaofonte_set.all():
+                    conta_destino = retencao.tipo.conta_bancaria_destino
+                    TransacaoFinanceira.objects.create(
+                        cliente=self.despesa.cliente,
+                        exercicio=self.cleaned_data["exercicio"],
+                        tipo="entrada",
+                        descricao=f"Retenção de fonte {retencao.tipo.nome}",
+                        conta_bancaria=conta_destino,
+                        valor=retencao.valor,
+                        data_transacao=self.cleaned_data["data_pagamento"],
+                    )
+                    conta_destino.saldo_atual += retencao.valor
+                    conta_destino.save()
 
                 total_pagamentos = (
                     Pagamento.objects.filter(

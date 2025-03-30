@@ -31,7 +31,7 @@
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ despesa.empenho.fornecedor }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ despesa.valor_total|floatformat:2 }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">
-                <span class="px-2 py-1 text-xs font-semibold text-white rounded {% if despesa.status == 'empenhada' %} bg-yellow-500 {% elif despesa.status == 'liquidada' %} bg-blue-500 {% elif despesa.status == 'paga' %} bg-green-500 {% else %} bg-red-500 {% endif %}">
+                <span class="px-2 py-1 text-xs font-semibold text-white rounded {% if despesa.status == 'NPR' %} bg-yellow-500 {% elif despesa.status == 'PRO' %} bg-blue-500 {% elif despesa.status == 'PAG' %} bg-green-500 {% else %} bg-red-500 {% endif %}">
                   {{ despesa.get_status_display }}
                 </span>
               </td>

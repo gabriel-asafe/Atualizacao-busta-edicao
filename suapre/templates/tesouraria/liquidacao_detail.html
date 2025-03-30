@@ -114,6 +114,9 @@
                 <p class="text-gray-700">
                   <span class="font-semibold">Valor Pago:</span> R$ {{ pagamento.valor_pago|floatformat:2 }}
                 </p>
+                <p class="text-gray-700">
+                  <span class="font-semibold">Valor Retido:</span> R$ {{ pagamento.valor_retido|floatformat:2 }}
+                </p>
               </div>
             {% endfor %}
           </div>

@@ -760,6 +760,7 @@ class Pagamento(models.Model):
         related_name="pagamentos",
     )
     valor_pago = models.DecimalField(max_digits=15, decimal_places=2)
+    valor_retido = models.DecimalField(max_digits=15, decimal_places=2)
     data_pagamento = models.DateField(default=now)
     exercicio = models.ForeignKey(
         Exercicio,

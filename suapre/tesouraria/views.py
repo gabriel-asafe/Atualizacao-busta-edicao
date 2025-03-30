@@ -1266,11 +1266,13 @@ class PagamentoCreateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         anexo_formset = formset_factory(
             PagamentoAnexoForm,
             extra=1,
             can_delete=True,
         )
+
         if self.request.POST:
             context["arquivo_formset"] = anexo_formset(
                 self.request.POST,
@@ -1279,6 +1281,16 @@ class PagamentoCreateView(
             )
         else:
             context["arquivo_formset"] = anexo_formset(prefix="arquivos")
+            context["valor_total"] = self.liquidacao.valor_liquidado
+            retido = (
+                self.liquidacao.retencaofonte_set.all().aggregate(
+                    total=Sum("valor"),
+                )["total"]
+                or 0
+            )
+            context["valor_retido"] = retido
+            context["valor_a_pagar"] = self.liquidacao.valor_liquidado - retido
+
         return context
 
     def form_valid(self, form):
