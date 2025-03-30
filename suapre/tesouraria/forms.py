@@ -1709,49 +1709,57 @@ class DespesaAnexoForm(forms.Form):
 class TipoRetencaoFonteForm(forms.ModelForm):
     class Meta:
         model = TipoRetencaoFonte
-        fields = ["nome", "descricao", "percentual", "status"]
+        fields = ["nome", "descricao", "percentual", "esfera", "status"]
         widgets = {
             "nome": forms.TextInput(
                 attrs={
                     "class": (
-                        "block w-full px-3 py-2 border border-gray-300 "
-                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
-                        "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm "
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
                     ),
-                    "placeholder": "Digite o nome do tipo de retenção",
                 },
             ),
             "descricao": forms.Textarea(
                 attrs={
                     "class": (
-                        "block w-full px-3 py-2 border border-gray-300 "
-                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
-                        "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm "
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
                     ),
                     "rows": 3,
-                    "placeholder": "Digite uma descrição opcional",
                 },
             ),
             "percentual": forms.NumberInput(
                 attrs={
                     "class": (
-                        "block w-full px-3 py-2 border border-gray-300 "
-                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
-                        "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm "
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
                     ),
-                    "placeholder": "Informe o percentual de retenção",
+                    "step": "0.01",
+                },
+            ),
+            "esfera": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
                 },
             ),
             "status": forms.Select(
                 attrs={
                     "class": (
-                        "block w-full px-3 py-2 border border-gray-300 "
-                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
-                        "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm "
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
                     ),
                 },
             ),

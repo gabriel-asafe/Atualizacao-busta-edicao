@@ -911,6 +911,12 @@ class TipoRetencaoFonte(models.Model):
         ("inativo", "Inativo"),
     ]
 
+    ESFERA_CHOICES = [
+        ("federal", "Federal"),
+        ("estadual", "Estadual"),
+        ("municipal", "Municipal"),
+    ]
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
@@ -923,6 +929,10 @@ class TipoRetencaoFonte(models.Model):
         decimal_places=2,
         blank=True,
         null=True,
+    )
+    esfera = models.CharField(
+        max_length=10,
+        choices=ESFERA_CHOICES,
     )
     status = models.CharField(
         max_length=10,
