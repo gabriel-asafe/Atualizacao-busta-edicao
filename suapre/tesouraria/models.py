@@ -4,6 +4,7 @@ from django.db import models
 from django.db import transaction
 from django.db.models import Q
 from django.utils.timezone import now
+from django.utils.translation import gettext_lazy as _
 
 from suapre.cliente.models import Cliente
 from suapre.comum.models import Arquivo
@@ -541,6 +542,15 @@ class Receita(models.Model):
 
 
 class Despesa(models.Model):
+    class Status(models.TextChoices):
+        NAO_PROCESSADA = (
+            "NPR",
+            _("Não Processada"),
+        )  # Obrigação não foi reconhecida
+        PROCESSADA = "PRO", _("Processada")  # Obrigação foi reconhecida
+        PAGA = "PAG", _("Paga")  # Totalmente quitada
+        CANCELADA = "CAN", _("Cancelada")  # Anulada e sem efeito
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
@@ -572,8 +582,8 @@ class Despesa(models.Model):
     )
     status = models.CharField(
         max_length=10,
-        choices=DESPESA_STATUS_CHOICES,
-        default="empenhada",
+        choices=Status,  # type: ignore noqa: PGH003
+        default=Status.NAO_PROCESSADA,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
@@ -652,6 +662,11 @@ class Liquidacao(models.Model):
         on_delete=models.CASCADE,
         related_name="liquidacoes",
     )
+    empenho = models.ForeignKey(
+        Empenho,
+        on_delete=models.CASCADE,
+        related_name="liquidacoes",
+    )
     valor_liquidado = models.DecimalField(max_digits=15, decimal_places=2)
     data_liquidacao = models.DateField(default=now)
     exercicio = models.ForeignKey(
@@ -710,6 +725,11 @@ class Pagamento(models.Model):
     )
     despesa = models.ForeignKey(
         Despesa,
+        on_delete=models.CASCADE,
+        related_name="pagamentos",
+    )
+    liquidacao = models.ForeignKey(
+        Liquidacao,
         on_delete=models.CASCADE,
         related_name="pagamentos",
     )

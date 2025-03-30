@@ -1101,20 +1101,6 @@ class DespesaForm(forms.ModelForm):
             },
         ),
     )
-    data_empenho = forms.DateField(
-        required=True,
-        label="Data do Empenho",
-        widget=forms.DateInput(
-            attrs={
-                "class": (
-                    "block w-full px-3 py-2 border border-gray-300 "
-                    "rounded-lg shadow-sm focus:ring-2 "
-                    "focus:ring-blue-500 sm:text-sm"
-                ),
-                "type": "date",
-            },
-        ),
-    )
     exercicio = forms.ModelChoiceField(
         queryset=Exercicio.objects.none(),
         required=True,
@@ -1168,21 +1154,21 @@ class DespesaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
-        if self.cliente:
-            self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
-                cliente=self.cliente,
-            )
-            self.fields[
-                "categoria"
-            ].queryset = EmentarioDespesaItem.objects.filter(
-                ementario__cliente=self.cliente,
-            )
-            self.fields["contrato"].queryset = Contrato.objects.filter(
-                cliente=self.cliente,
-            )
-            self.fields["exercicio"].queryset = Exercicio.objects.filter(
-                cliente=self.cliente,
-            )
+        self.instance.cliente = self.cliente
+        self.fields["fornecedor"].queryset = Fornecedor.objects.filter(
+            cliente=self.cliente,
+        )
+        self.fields[
+            "categoria"
+        ].queryset = EmentarioDespesaItem.objects.filter(
+            ementario__cliente=self.cliente,
+        )
+        self.fields["contrato"].queryset = Contrato.objects.filter(
+            cliente=self.cliente,
+        )
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.cliente,
+        )
 
     def clean(self):
         cleaned_data = super().clean()
@@ -1210,24 +1196,90 @@ class DespesaForm(forms.ModelForm):
             if soma_total > contrato.valor_total:
                 msg = "Este contrato já foi totalmente empenhado"
                 raise ValidationError(msg)
+
         return cleaned_data
 
-    def save(self, commit=True):  # noqa: FBT002
-        despesa = super().save(commit=False)
-        despesa.cliente = self.cliente
 
-        if commit:
-            with transaction.atomic():
-                despesa.save()
-                Empenho.objects.create(
-                    cliente=despesa.cliente,
-                    despesa=despesa,
-                    valor_empenhado=despesa.valor_total,
-                    data_empenho=self.cleaned_data["data_empenho"],
-                    exercicio=despesa.exercicio,
-                )
+class EmpenhoForm(forms.ModelForm):
+    exercicio = forms.ModelChoiceField(
+        queryset=Exercicio.objects.none(),
+        required=True,
+        label="Exercício Financeiro",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
 
-        return despesa
+    class Meta:
+        model = Empenho
+        fields = ["valor_empenhado", "data_empenho", "exercicio"]
+        localized_fields = ("valor_empenhado",)
+        widgets = {
+            "valor_empenhado": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
+            "data_empenho": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        self.despesa = kwargs.pop("despesa", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = self.cliente
+        self.instance.despesa = self.despesa
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=self.cliente,
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        valor_empenhado = cleaned_data.get("valor_empenhado")
+
+        if self.despesa and valor_empenhado:
+            # Soma dos empenhos já realizados na despesa
+            empenhos_realizados = (
+                Empenho.objects.filter(
+                    despesa=self.despesa,
+                    cliente=self.cliente,
+                ).aggregate(total_empenhado=Sum("valor_empenhado"))[
+                    "total_empenhado"
+                ]
+                or 0
+            )
+
+            # Soma total após tentativa de adicionar novo empenho
+            soma_total = empenhos_realizados + valor_empenhado
+
+            if valor_empenhado > self.despesa.valor_total:
+                msg = "O valor excede o valor total da despesa"
+                raise ValidationError(msg)
+            if soma_total > self.despesa.valor_total:
+                msg = "Esta despesa já foi totalmente empenhada"
+                raise ValidationError(msg)
+
+        return cleaned_data
 
 
 class AditivoContratoForm(forms.ModelForm):

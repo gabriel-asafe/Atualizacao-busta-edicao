@@ -21,16 +21,8 @@
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if perms.tesouraria.add_empenho %}
-                {% if despesa.status == 'empenhada' %}
-                  <a href="{% url 'liquidacao_create' despesa.pk %}"
-                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Liquidar</a>
-                {% endif %}
-              {% endif %}
-              {% if perms.tesouraria.add_liquidacao %}
-                {% if despesa.status == "liquidada" %}
-                  <a href="{% url 'pagamento_create' despesa.pk %}"
-                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pagar</a>
-                {% endif %}
+                <a href="{% url 'empenho_create' despesa.pk %}"
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Empenhar</a>
               {% endif %}
             </div>
           </div>

@@ -36,6 +36,7 @@ from .forms import DespesaForm
 from .forms import EmentarioDespesaForm
 from .forms import EmentarioDespesaItemForm
 from .forms import EmentarioDespesaUploadForm
+from .forms import EmpenhoForm
 from .forms import ExercicioForm
 from .forms import FonteReceitaForm
 from .forms import FornecedorForm
@@ -494,6 +495,36 @@ class DespesaCreateView(
             messages.success(self.request, "Despesa foi salva com sucesso")
             return redirect(reverse("despesa_detail", kwargs={"pk": obj.pk}))
         return self.form_invalid(form)
+
+
+class EmpenhoCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    form_class = EmpenhoForm
+    template_name = "tesouraria/empenho_form.html"
+    success_url = reverse_lazy("despesas_list")
+    permission_required = ("tesouraria.add_empenho",)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = self.request.user.cliente
+        kwargs["despesa"] = get_object_or_404(
+            Despesa,
+            pk=self.kwargs["pk"],
+            cliente=self.request.user.cliente,
+        )
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["despesa"] = get_object_or_404(
+            Despesa,
+            pk=self.kwargs["pk"],
+            cliente=self.request.user.cliente,
+        )
+        return context
 
 
 class DespesaDetailView(
