@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.text import slugify
 
 
 class Modulo(models.Model):
@@ -12,7 +13,8 @@ class Modulo(models.Model):
 
 class Cliente(models.Model):
     nome = models.CharField(max_length=255, unique=True)
-    subdominio = models.CharField(max_length=255, unique=True)
+    municipio = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True, blank=True)
     ativo = models.BooleanField(default=True)
     modulos = models.ManyToManyField(
         Modulo,
@@ -21,7 +23,12 @@ class Cliente(models.Model):
     )
 
     def __str__(self):
-        return f"{self.nome} - {self.subdominio} - {self.ativo}"
+        return f"{self.nome} - {self.municipio}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.nome)
+        super().save(*args, **kwargs)
 
 
 class ClienteModulo(models.Model):

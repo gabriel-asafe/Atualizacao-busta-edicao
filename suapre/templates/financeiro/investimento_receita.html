@@ -28,7 +28,7 @@
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
               <td class="px-4 md:px-6 py-4">{{ indice.fundo_municipal.nome }}</td>
               <td class="px-4 md:px-6 py-4">{{ indice.total_investido }}</td>
-              <td class="px-4 md:px-6 py-4">{{ indice.percentual_minimo|floatformat:2 }}%</td>
+              <td class="px-4 md:px-6 py-4">{{ indice.percentual|floatformat:2 }}%</td>
               <td class="px-4 md:px-6 py-4">{{ indice.percentage|floatformat:2 }}%</td>
               <td class="px-4 md:px-6 py-4">
                 {% if indice.atendido %}

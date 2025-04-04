@@ -8,11 +8,11 @@ from celery import shared_task
 from django.db import transaction
 
 from suapre.cliente.models import Cliente
-from suapre.tesouraria.models import ContaBancaria
-from suapre.tesouraria.models import Exercicio
-from suapre.tesouraria.models import FonteReceita
-from suapre.tesouraria.models import Receita
-from suapre.tesouraria.models import TransacaoFinanceira
+from suapre.financeiro.models import ContaBancaria
+from suapre.financeiro.models import Exercicio
+from suapre.financeiro.models import FonteReceita
+from suapre.financeiro.models import Receita
+from suapre.financeiro.models import TransacaoFinanceira
 
 logger = logging.getLogger(__name__)
 

@@ -8,12 +8,12 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from suapre.cliente.models import Cliente
-from suapre.tesouraria.models import EmentarioDespesa
-from suapre.tesouraria.models import EmentarioDespesaItem
-from suapre.tesouraria.models import Exercicio
-from suapre.tesouraria.models import FonteReceita
-from suapre.tesouraria.models import FundoMunicipal
-from suapre.tesouraria.models import IndiceMinimoInvestimentoReceita
+from suapre.financeiro.models import EmentarioDespesa
+from suapre.financeiro.models import EmentarioDespesaItem
+from suapre.financeiro.models import Exercicio
+from suapre.financeiro.models import FonteReceita
+from suapre.financeiro.models import FundoMunicipal
+from suapre.financeiro.models import IndiceMinimoInvestimentoReceita
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
     if not created:
         return
 
-    data = {"nomeBeneficiarioEntrada": instance.nome.upper()}
+    data = {"nomeBeneficiarioEntrada": instance.municipio.upper()}
 
     try:
         response = httpx.post(url=API_URL, json=data, verify=False)
@@ -99,9 +99,9 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
 
                 IndiceMinimoInvestimentoReceita.objects.create(
                     cliente=instance,
-                    fundo_municipal=fundo,
+                    fundo=fundo,
                     exercicio=exercicio,
-                    percentual_minimo=fundo_data["percentual"],
+                    percentual=fundo_data["percentual"],
                     criado_em=local_time,
                     atualizado_em=local_time,
                 )

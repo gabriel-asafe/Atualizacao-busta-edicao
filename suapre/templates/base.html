@@ -43,63 +43,63 @@
            class="bg-white shadow-md w-64 h-screen fixed top-0 left-0 flex flex-col justify-between overflow-y-auto transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out md:block">
       <div class="p-4">
         <nav class="space-y-2">
-          {% if perms.tesouraria.view_despesa and perms.tesouraria.view_empenho and perms.tesouraria.view_liquidacao and perms.tesouraria.view_pagamento and perms.tesouraria.view_receita and perms.tesouraria.view_exercicio %}
+          {% if perms.financeiro.view_despesa and perms.financeiro.view_empenho and perms.financeiro.view_liquidacao and perms.financeiro.view_pagamento and perms.financeiro.view_receita and perms.financeiro.view_exercicio %}
             <a href="{% url 'dashboard' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">bar_chart</span>
               <span class="ml-2">Início</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_exercicio %}
+          {% if perms.financeiro.view_exercicio %}
             <a href="{% url 'exercicios_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">calendar_today</span>
               <span class="ml-2">Exercícios</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_fornecedor %}
+          {% if perms.financeiro.view_fornecedor %}
             <a href="{% url 'fornecedores_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">people</span>
               <span class="ml-2">Fornecedores</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_contrato %}
+          {% if perms.financeiro.view_contrato %}
             <a href="{% url 'contratos_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">assignment</span>
               <span class="ml-2">Atas e Contratos</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_fundomunicipal %}
+          {% if perms.financeiro.view_fundomunicipal %}
             <a href="{% url 'fundo_municipal_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">savings</span>
               <span class="ml-2">Fundos Municipais</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_contabancaria %}
+          {% if perms.financeiro.view_contabancaria %}
             <a href="{% url 'contas_bancarias_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">account_balance</span>
               <span class="ml-2">Contas Bancárias</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_ementariodespesa %}
+          {% if perms.financeiro.view_ementariodespesa %}
             <a href="{% url 'despesa_ementario_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">category</span>
               <span class="ml-2">Ementários de Despesa</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_fontereceita %}
+          {% if perms.financeiro.view_fontereceita %}
             <a href="{% url 'fontes_receita_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">trending_up</span>
               <span class="ml-2">Fontes de Receita</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_tiporetencaofonte %}
+          {% if perms.financeiro.view_tiporetencaofonte %}
             <a href="{% url 'tipo_retencao_fonte_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle text-black">
@@ -114,35 +114,35 @@
               <span class="ml-2">Tipos de Retenção na Fonte</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_receita %}
+          {% if perms.financeiro.view_receita %}
             <a href="{% url 'receitas_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">attach_money</span>
               <span class="ml-2">Receitas</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_despesa %}
+          {% if perms.financeiro.view_despesa %}
             <a href="{% url 'despesas_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">payment</span>
               <span class="ml-2">Despesas</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_empenho %}
+          {% if perms.financeiro.view_empenho %}
             <a href="{% url 'empenhos_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">receipt</span>
               <span class="ml-2">Empenhos</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_liquidacao %}
+          {% if perms.financeiro.view_liquidacao %}
             <a href="{% url 'liquidacoes_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">receipt_long</span>
               <span class="ml-2">Liquidações</span>
             </a>
           {% endif %}
-          {% if perms.tesouraria.view_pagamento %}
+          {% if perms.financeiro.view_pagamento %}
             <a href="{% url 'pagamentos_list' %}"
                class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
               <span class="material-icons align-middle">paid</span>
@@ -172,46 +172,46 @@
         <span class="material-icons">close</span>
       </button>
       <nav class="text-lg space-y-4 mt-16 p-6 w-full max-w-xs">
-        {% if perms.tesouraria.view_despesa and perms.tesouraria.view_empenho and perms.tesouraria.view_liquidacao and perms.tesouraria.view_pagamento and perms.tesouraria.view_receita and perms.tesouraria.view_exercicio %}
+        {% if perms.financeiro.view_despesa and perms.financeiro.view_empenho and perms.financeiro.view_liquidacao and perms.financeiro.view_pagamento and perms.financeiro.view_receita and perms.financeiro.view_exercicio %}
           <a href="{% url 'dashboard' %}" class="block py-2">Início</a>
         {% endif %}
-        {% if perms.tesouraria.view_exercicio %}
+        {% if perms.financeiro.view_exercicio %}
           <a href="{% url 'exercicios_list' %}" class="block py-2">Exercícios</a>
         {% endif %}
-        {% if perms.tesouraria.view_fornecedor %}
+        {% if perms.financeiro.view_fornecedor %}
           <a href="{% url 'fornecedores_list' %}" class="block py-2">Fornecedores</a>
         {% endif %}
-        {% if perms.tesouraria.view_contrato %}
+        {% if perms.financeiro.view_contrato %}
           <a href="{% url 'contratos_list' %}" class="block py-2">Atas e Contratos</a>
         {% endif %}
-        {% if perms.tesouraria.view_fundomunicipal %}
+        {% if perms.financeiro.view_fundomunicipal %}
           <a href="{% url 'fundo_municipal_list' %}" class="block py-2">Fundos Municipais</a>
         {% endif %}
-        {% if perms.tesouraria.view_contabancaria %}
+        {% if perms.financeiro.view_contabancaria %}
           <a href="{% url 'contas_bancarias_list' %}" class="block py-2">Contas Bancárias</a>
         {% endif %}
-        {% if perms.tesouraria.view_ementariodespesa %}
+        {% if perms.financeiro.view_ementariodespesa %}
           <a href="{% url 'despesa_ementario_list' %}" class="block py-2">Ementários de Despesa</a>
         {% endif %}
-        {% if perms.tesouraria.view_fontereceita %}
+        {% if perms.financeiro.view_fontereceita %}
           <a href="{% url 'fontes_receita_list' %}" class="block py-2">Fontes de Receita</a>
         {% endif %}
-        {% if perms.tesouraria.view_tiporetencaofonte %}
+        {% if perms.financeiro.view_tiporetencaofonte %}
           <a href="{% url 'tipo_retencao_fonte_list' %}" class="block py-2">Tipos de Retenção na Fonte</a>
         {% endif %}
-        {% if perms.tesouraria.view_receita %}
+        {% if perms.financeiro.view_receita %}
           <a href="{% url 'receitas_list' %}" class="block py-2">Receitas</a>
         {% endif %}
-        {% if perms.tesouraria.view_despesa %}
+        {% if perms.financeiro.view_despesa %}
           <a href="{% url 'despesas_list' %}" class="block py-2">Despesas</a>
         {% endif %}
-        {% if perms.tesouraria.view_empenho %}
+        {% if perms.financeiro.view_empenho %}
           <a href="{% url 'empenhos_list' %}" class="block py-2">Empenhos</a>
         {% endif %}
-        {% if perms.tesouraria.view_liquidacao %}
+        {% if perms.financeiro.view_liquidacao %}
           <a href="{% url 'liquidacoes_list' %}" class="block py-2">Liquidações</a>
         {% endif %}
-        {% if perms.tesouraria.view_pagamento %}
+        {% if perms.financeiro.view_pagamento %}
           <a href="{% url 'pagamentos_list' %}" class="block py-2">Pagamentos</a>
         {% endif %}
         {% if perms.usuario.add_agente %}

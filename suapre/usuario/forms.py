@@ -6,7 +6,7 @@ from django.contrib.auth.models import Group
 from django.db import transaction
 from django.utils import timezone
 
-from suapre.tesouraria.models import FundoMunicipal
+from suapre.financeiro.models import FundoMunicipal
 
 from .models import Agente
 from .models import User

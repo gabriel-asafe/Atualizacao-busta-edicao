@@ -4,7 +4,7 @@ from django.db.models import CharField
 from django.urls import reverse
 
 from suapre.cliente.models import Cliente
-from suapre.tesouraria.models import FundoMunicipal
+from suapre.financeiro.models import FundoMunicipal
 
 
 class User(AbstractUser):

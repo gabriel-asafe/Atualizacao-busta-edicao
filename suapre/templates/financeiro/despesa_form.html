@@ -135,7 +135,7 @@
 
         if (fornecedorId) {
           // Requisição para obter os contratos do fornecedor
-          fetch(`/tesouraria/api/fornecedores/${fornecedorId}/contratos/`)
+          fetch(`/financeiro/api/fornecedores/${fornecedorId}/contratos/`)
             .then(response => response.json())
             .then(data => {
               contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>'; // Reseta o conteúdo de contrato
@@ -165,7 +165,7 @@
 
         if (contratoId) {
           // Requisição para obter o contrato selecionado
-          fetch(`/tesouraria/api/contratos/${contratoId}/`)
+          fetch(`/financeiro/api/contratos/${contratoId}/`)
             .then(response => response.json())
             .then(data => {
               if (data.error) {

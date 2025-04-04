@@ -12,7 +12,7 @@ urlpatterns = [
     ),
     path("/", include("suapre.comum.urls")),
     path("usuario/", include("suapre.usuario.urls")),
-    path("tesouraria/", include("suapre.tesouraria.urls")),
+    path("financeiro/", include("suapre.financeiro.urls")),
     # Django Admin, use {% url 'admin:index' %}
     path(settings.ADMIN_URL, admin.site.urls),
     # User management

@@ -8,7 +8,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views import View
 
-from suapre.tesouraria.models import Arquivo
+from suapre.financeiro.models import Arquivo
 
 
 class ArquivoDownloadView(LoginRequiredMixin, View):

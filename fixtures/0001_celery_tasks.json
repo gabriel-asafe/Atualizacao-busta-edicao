@@ -16,7 +16,7 @@
         "pk": 2,
         "fields": {
             "name": "Obter Receitas",
-            "task": "suapre.tesouraria.tasks.obter_receitas",
+            "task": "suapre.financeiro.tasks.obter_receitas",
             "crontab": 2,
             "args": "[]",
             "kwargs": "{}",

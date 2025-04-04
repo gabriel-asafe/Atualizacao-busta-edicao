@@ -20,15 +20,15 @@
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
-              {% if perms.tesouraria.view_despesa %}
+              {% if perms.financeiro.view_despesa %}
                 <a href="{% url 'despesa_detail' liquidacao.despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver despesa</a>
               {% endif %}
-              {% if perms.tesouraria.view_empenho %}
+              {% if perms.financeiro.view_empenho %}
                 <a href="{% url 'empenho_detail' liquidacao.empenho.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenho</a>
               {% endif %}
-              {% if perms.tesouraria.add_pagamento and not liquidacao.pagamentos.exists %}
+              {% if perms.financeiro.add_pagamento and not liquidacao.pagamentos.exists %}
                 <a href="{% url 'pagamento_create' liquidacao.despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pagar</a>
               {% endif %}
@@ -97,7 +97,7 @@
       </div>
     {% endif %}
     <!-- Pagamentos (se houver) -->
-    {% if perms.tesouraria.view_pagamento %}
+    {% if perms.financeiro.view_pagamento %}
       {% if liquidacao.pagamentos.exists %}
         <div class="bg-gray-100 p-6 rounded-lg mb-8">
           <h2 class="text-lg font-medium text-gray-700 mb-6">Pagamento</h2>

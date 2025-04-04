@@ -336,7 +336,7 @@
       const percentualInput = selectElement.closest('.retencao-form-row').querySelector('input[name$="-percentual"]');
 
       if (selectedOption.value) {
-        fetch(`/tesouraria/api/tipos-retencao/${selectedOption.value}/percentual/`)
+        fetch(`/financeiro/api/tipos-retencao/${selectedOption.value}/percentual/`)
           .then(response => response.json())
           .then(data => {
             if (data.percentual) {

@@ -79,7 +79,7 @@ LOCAL_APPS = [
     "suapre.comum.apps.ComumConfig",
     "suapre.usuario.apps.UsuarioConfig",
     "suapre.cliente.apps.ClienteConfig",
-    "suapre.tesouraria.apps.TesourariaConfig",
+    "suapre.financeiro.apps.FinanceiroConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

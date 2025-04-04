@@ -31,7 +31,7 @@ app.autodiscover_tasks()
 # Configure scheduled tasks
 app.conf.beat_schedule = {
     "obter-receitas-a-cada-hora": {
-        "task": "suapre.tesouraria.tasks.obter_receitas",
+        "task": "suapre.financeiro.tasks.obter_receitas",
         "schedule": crontab(minute="0"),
     },
 }
