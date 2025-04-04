@@ -8,6 +8,8 @@ from suapre.tesouraria.models import FundoMunicipal
 
 
 class User(AbstractUser):
+    primeiro_acesso = models.BooleanField(default=True)
+
     def get_absolute_url(self):
         return reverse("usuario:detail", kwargs={"username": self.username})
 

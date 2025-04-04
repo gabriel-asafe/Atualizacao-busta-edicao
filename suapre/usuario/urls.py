@@ -1,6 +1,7 @@
 from django.urls import path
 
 from suapre.usuario.views import AcessarView
+from suapre.usuario.views import AgenteCreateView
 from suapre.usuario.views import ChangePasswordView
 from suapre.usuario.views import SairView
 from suapre.usuario.views import UserDetailView
@@ -16,5 +17,10 @@ urlpatterns = [
         "alterar-senha/",
         view=ChangePasswordView.as_view(),
         name="change_password",
+    ),
+    path(
+        "criar-agente/",
+        view=AgenteCreateView.as_view(),
+        name="create_agente",
     ),
 ]

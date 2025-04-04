@@ -1,23 +1,27 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate
-from django.contrib.auth import get_user_model
 from django.contrib.auth import login
 from django.contrib.auth import logout
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.urls import reverse_lazy
 from django.views import View
+from django.views.generic import CreateView
 from django.views.generic import DetailView
 from django.views.generic import RedirectView
+from django.views.generic.base import logger
 
+from suapre.usuario.forms import AgenteForm
 from suapre.usuario.utils import get_safe_user
 
 from .mixins import AnonymousRequiredMixin
-
-User = get_user_model()
+from .models import Agente
+from .models import User
 
 MIN_PASSWORD_LENGTH = 8
 
@@ -63,40 +67,75 @@ class SairView(LoginRequiredMixin, View):
 
 
 class ChangePasswordView(LoginRequiredMixin, View):
+    template_name = "usuario/change_password.html"
+
     def get(self, request, *args, **kwargs):
-        return render(request, "usuario/change_password.html")
+        return render(request, self.template_name)
 
     def post(self, request, *args, **kwargs):
         current_password = request.POST.get("current_password")
         new_password = request.POST.get("new_password")
         confirm_password = request.POST.get("confirm_password")
 
-        user = get_safe_user(request.user)
+        user = get_safe_user(request)
 
         if not user.check_password(current_password):
             return render(
                 request,
-                "change_password.html",
+                self.template_name,
                 {"error": "Senha atual incorreta"},
             )
 
         if new_password != confirm_password:
             return render(
                 request,
-                "change_password.html",
+                self.template_name,
                 {"error": "As novas senhas não coincidem"},
             )
 
         if len(new_password) < MIN_PASSWORD_LENGTH:
             return render(
                 request,
-                "change_password.html",
+                self.template_name,
                 {"error": "A nova senha deve ter pelo menos 8 caracteres"},
             )
 
         user.set_password(new_password)
+        user.primeiro_acesso = False
         user.save()
         update_session_auth_hash(request, user)
 
         messages.success(request, "Senha alterada com sucesso!")
         return redirect("usuario:detail")
+
+
+class AgenteCreateView(CreateView):
+    model = Agente
+    form_class = AgenteForm
+    template_name = "usuario/agente_form.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
+
+    def get_success_url(self) -> str:
+        return reverse_lazy("usuario:detail")
+
+    def form_valid(self, form):
+        try:
+            agente = form.save()
+            username = agente.usuario.username
+            senha = agente.cpf
+            m = f"Agente criado com nome de usuário {username} e senha {senha}"
+            messages.success(
+                self.request,
+                m,
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("Erro no cadastro de agente")
+            messages.error(
+                self.request,
+                "Cadastro de agente falhou. Tente novamente",
+            )
+        return HttpResponseRedirect(self.get_success_url())

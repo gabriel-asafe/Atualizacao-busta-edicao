@@ -140,6 +140,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "suapre.cliente.middlewares.ClienteMiddleware",
+    "suapre.usuario.middlewares.ForcarRedefinirSenhaMiddleware",
 ]
 
 # STATIC
