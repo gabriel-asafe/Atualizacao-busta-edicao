@@ -7,7 +7,7 @@
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Despesas</h1>
-      <a href="{% url 'despesa_create' %}"
+      <a href="{% url 'financeiro:despesa_create' %}"
          class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
         Cadastrar
       </a>
@@ -26,7 +26,7 @@
         <tbody class="text-sm md:text-base text-gray-800">
           {% for despesa in despesas %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'despesa_detail' despesa.pk %}'">
+                onclick="window.location.href='{% url 'financeiro:despesa_detail' despesa.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ despesa.descricao }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ despesa.empenho.fornecedor }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ despesa.valor_total|floatformat:2 }}</td>

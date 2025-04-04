@@ -23,7 +23,7 @@
         <tbody class="text-sm md:text-base text-gray-800">
           {% for pagamento in pagamentos %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'despesa_detail' pagamento.despesa.pk %}'">
+                onclick="window.location.href='{% url 'financeiro:despesa_detail' pagamento.despesa.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ pagamento.despesa.descricao }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.despesa.fornecedor }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ pagamento.valor_pago|floatformat:2 }}</td>

@@ -23,14 +23,14 @@
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if perms.financeiro.change_fundomunicipal %}
-                <a href="{% url 'fundo_municipal_update' fundo_municipal.pk %}"
+                <a href="{% url 'financeiro:fundo_municipal_update' fundo_municipal.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Editar</a>
               {% endif %}
             </div>
           </div>
         </div>
         <!-- Botão Voltar (sempre visível) -->
-        <a href="{% url 'fundo_municipal_list' %}"
+        <a href="{% url 'financeiro:fundo_municipal_list' %}"
            class="text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 w-full sm:w-full md:w-auto">
           Voltar
         </a>
@@ -54,7 +54,7 @@
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Total de Receitas:</span>
-          <a href="{% url 'fundo_municipal_receitas' fundo_municipal.pk %}"
+          <a href="{% url 'financeiro:fundo_municipal_receitas' fundo_municipal.pk %}"
              class="text-blue-600 hover:text-blue-800 hover:underline">R$ {{ total_receitas|floatformat:2 }}</a>
         </div>
       </div>

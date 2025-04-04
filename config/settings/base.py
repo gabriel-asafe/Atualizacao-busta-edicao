@@ -141,6 +141,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "suapre.cliente.middlewares.ClienteMiddleware",
     "suapre.usuario.middlewares.ForcarRedefinirSenhaMiddleware",
+    "suapre.cliente.middlewares.ModuloMiddleware",
 ]
 
 # STATIC

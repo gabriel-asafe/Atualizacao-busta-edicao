@@ -7,7 +7,7 @@
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Fundos Municipais</h1>
-      <a href="{% url 'fundo_municipal_create' %}"
+      <a href="{% url 'financeiro:fundo_municipal_create' %}"
          class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
         Cadastrar
       </a>
@@ -24,7 +24,7 @@
         <tbody class="text-sm md:text-base text-gray-800">
           {% for fundo in fundos_municipais %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'fundo_municipal_detail' fundo.pk %}'">
+                onclick="window.location.href='{% url 'financeiro:fundo_municipal_detail' fundo.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ fundo.nome }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fundo.get_status_display }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fundo.descricao|default:"-" }}</td>

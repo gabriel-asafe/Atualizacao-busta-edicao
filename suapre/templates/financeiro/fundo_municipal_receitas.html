@@ -7,7 +7,7 @@
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Receitas do Fundo Municipal {{ fundo_municipal.nome }}</h1>
-      <a href="{% url 'fundo_municipal_detail' fundo_municipal.pk %}"
+      <a href="{% url 'financeiro:fundo_municipal_detail' fundo_municipal.pk %}"
          class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
         Voltar
       </a>
@@ -24,7 +24,7 @@
         <tbody class="text-sm md:text-base text-gray-800">
           {% for receita in receitas %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'receita_detail' receita.pk %}'">
+                onclick="window.location.href='{% url 'financeiro:receita_detail' receita.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ receita.criado_em|date:"d/m/Y" }}</td>
               <td class="px-4 md:px-6 py-4">{{ receita.fonte }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ receita.valor|floatformat:2 }}</td>

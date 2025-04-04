@@ -53,6 +53,7 @@ from .views import TipoRetencaoFonteUpdateView
 from .views import vincular_fonte_receita_a_conta_bancaria
 from .views import vincular_fundo_municipal_a_conta_bancaria
 
+app_name = "financeiro"
 urlpatterns = [
     path("exercicios/", ExercicioListView.as_view(), name="exercicios_list"),
     path(

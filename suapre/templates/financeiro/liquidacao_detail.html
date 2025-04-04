@@ -21,22 +21,22 @@
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if perms.financeiro.view_despesa %}
-                <a href="{% url 'despesa_detail' liquidacao.despesa.pk %}"
+                <a href="{% url 'financeiro:despesa_detail' liquidacao.despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver despesa</a>
               {% endif %}
               {% if perms.financeiro.view_empenho %}
-                <a href="{% url 'empenho_detail' liquidacao.empenho.pk %}"
+                <a href="{% url 'financeiro:empenho_detail' liquidacao.empenho.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenho</a>
               {% endif %}
               {% if perms.financeiro.add_pagamento and not liquidacao.pagamentos.exists %}
-                <a href="{% url 'pagamento_create' liquidacao.despesa.pk %}"
+                <a href="{% url 'financeiro:pagamento_create' liquidacao.despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pagar</a>
               {% endif %}
             </div>
           </div>
         </div>
         <!-- Botão Voltar (sempre visível) -->
-        <a href="{% url 'empenho_detail' liquidacao.empenho.pk %}"
+        <a href="{% url 'financeiro:empenho_detail' liquidacao.empenho.pk %}"
            class="text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 w-full sm:w-full md:w-auto">
           Voltar
         </a>
@@ -135,7 +135,7 @@
               </p>
               <p class="text-gray-700">
                 <span class="font-semibold">Arquivo:</span>
-                <a href="{% url 'arquivo_download' anexo.arquivo.pk %}"
+                <a href="{% url 'financeiro:arquivo_download' anexo.arquivo.pk %}"
                    target="_blank"
                    class="text-blue-600 hover:text-blue-800 font-semibold">{{ anexo.arquivo.nome_original }}</a>
               </p>

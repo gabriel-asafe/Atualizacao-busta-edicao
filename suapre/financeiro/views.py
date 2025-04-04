@@ -97,7 +97,7 @@ class ExercicioCreateView(
 ):
     form_class = ExercicioForm
     template_name = "financeiro/exercicios_form.html"
-    success_url = reverse_lazy("exercicios_list")
+    success_url = reverse_lazy("financeiro:exercicios_list")
     permission_required = ("financeiro.add_exercicio",)
 
     def get_form_kwargs(self):
@@ -129,7 +129,7 @@ class FornecedorCreateView(
 ):
     form_class = FornecedorForm
     template_name = "financeiro/fornecedores_form.html"
-    success_url = reverse_lazy("fornecedores_list")
+    success_url = reverse_lazy("financeiro:fornecedores_list")
     permission_required = ("financeiro.add_fornecedor",)
 
     def get_form_kwargs(self):
@@ -164,7 +164,7 @@ class ContaBancariaCreateView(
 ):
     form_class = ContaBancariaForm
     template_name = "financeiro/contas_bancarias_form.html"
-    success_url = reverse_lazy("contas_bancarias_list")
+    success_url = reverse_lazy("financeiro:contas_bancarias_list")
     permission_required = ("financeiro.add_contabancaria",)
 
     def get_form_kwargs(self):
@@ -276,7 +276,7 @@ class FonteReceitaCreateView(
 ):
     form_class = FonteReceitaForm
     template_name = "financeiro/fontes_receita_form.html"
-    success_url = reverse_lazy("fontes_receita_list")
+    success_url = reverse_lazy("financeiro:fontes_receita_list")
     permission_required = ("financeiro.add_fontereceita",)
 
     def form_valid(self, form):
@@ -331,7 +331,7 @@ class ContratoCreateView(
 ):
     form_class = ContratoForm
     template_name = "financeiro/contratos_form.html"
-    success_url = reverse_lazy("contratos_list")
+    success_url = reverse_lazy("financeiro:contratos_list")
     permission_required = ("financeiro.add_contrato",)
 
     def get_form_kwargs(self):
@@ -384,7 +384,10 @@ class ContratoUpdateView(
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse_lazy("contrato_detail", kwargs={"pk": self.object.pk})
+        return reverse_lazy(
+            "financeiro:contrato_detail",
+            kwargs={"pk": self.object.pk},
+        )
 
 
 class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -452,7 +455,7 @@ class DespesaCreateView(
 ):
     form_class = DespesaForm
     template_name = "financeiro/despesa_form.html"
-    success_url = reverse_lazy("despesas_list")
+    success_url = reverse_lazy("financeiro:despesas_list")
     permission_required = ("financeiro.add_despesa",)
 
     def get_form_kwargs(self):
@@ -510,7 +513,9 @@ class DespesaCreateView(
                         )
                         anexo.save()
             messages.success(self.request, "Despesa foi salva com sucesso")
-            return redirect(reverse("despesa_detail", kwargs={"pk": obj.pk}))
+            return redirect(
+                reverse("financeiro:despesa_detail", kwargs={"pk": obj.pk}),
+            )
         return self.form_invalid(form)
 
 
@@ -521,7 +526,7 @@ class EmpenhoCreateView(
 ):
     form_class = EmpenhoForm
     template_name = "financeiro/empenho_form.html"
-    success_url = reverse_lazy("despesas_list")
+    success_url = reverse_lazy("financeiro:despesas_list")
     permission_required = ("financeiro.add_empenho",)
 
     def get_form_kwargs(self):
@@ -720,7 +725,7 @@ class EmentarioDespesaUpdateView(
         )
         despesa.especificacao = request.POST.get("especificacao")
         despesa.save()
-        return redirect("despesa_ementario_create")
+        return redirect("financeiro:despesa_ementario_create")
 
 
 class EmentarioDespesaDeleteView(
@@ -757,7 +762,7 @@ class EmentarioDespesaDeleteView(
             ).delete()
 
         excluir_com_filhos(request, exercicio, codigo)
-        return redirect("despesa_ementario_create")
+        return redirect("financeiro:despesa_ementario_create")
 
 
 class EmentarioDespesaCreateView(
@@ -768,7 +773,7 @@ class EmentarioDespesaCreateView(
     model = EmentarioDespesa
     form_class = EmentarioDespesaForm
     template_name = "financeiro/ementario_despesa_form.html"
-    success_url = reverse_lazy("despesa_ementario_list")
+    success_url = reverse_lazy("financeiro:despesa_ementario_list")
     permission_required = ("financeiro.add_ementariodespesa",)
 
     def get_form_kwargs(self):
@@ -804,7 +809,10 @@ class EmentarioDespesaItemCreateView(
 
     def get_success_url(self):
         ementario_id = self.kwargs.get("ementario_id")
-        return reverse_lazy("despesa_ementario_detail", args=[ementario_id])
+        return reverse_lazy(
+            "financeiro:despesa_ementario_detail",
+            args=[ementario_id],
+        )
 
 
 class LiquidacaoCreateView(
@@ -923,7 +931,10 @@ class LiquidacaoCreateView(
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse_lazy("liquidacao_detail", kwargs={"pk": self.object.pk})
+        return reverse_lazy(
+            "financeiro:liquidacao_detail",
+            kwargs={"pk": self.object.pk},
+        )
 
 
 class LiquidacaoDetailView(
@@ -961,7 +972,7 @@ class FundoMunicipalCreateView(
 ):
     form_class = FundoMunicipalForm
     template_name = "financeiro/fundo_municipal_form.html"
-    success_url = reverse_lazy("fundo_municipal_list")
+    success_url = reverse_lazy("financeiro:fundo_municipal_list")
     permission_required = ("financeiro.add_fundomunicipal",)
 
     def get_form_kwargs(self):
@@ -1077,7 +1088,10 @@ class AditivoContratoCreateView(
         return context
 
     def get_success_url(self):
-        return reverse_lazy("contrato_detail", kwargs={"pk": self.contrato.pk})
+        return reverse_lazy(
+            "financeiro:contrato_detail",
+            kwargs={"pk": self.contrato.pk},
+        )
 
 
 class ReceitaCreateView(
@@ -1151,7 +1165,7 @@ class ReceitaCreateView(
         return self.form_invalid(form)
 
     def get_success_url(self):
-        return reverse_lazy("receitas_list")
+        return reverse_lazy("financeiro:receitas_list")
 
 
 class PagamentoCreateView(
@@ -1242,7 +1256,10 @@ class PagamentoCreateView(
                 self.request,
                 "Pagamento foi cadastrado com sucesso",
             )
-            return redirect("liquidacao_detail", pk=self.liquidacao.pk)
+            return redirect(
+                "financeiro:liquidacao_detail",
+                pk=self.liquidacao.pk,
+            )
         return self.form_invalid(form)
 
 
@@ -1278,7 +1295,7 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
     if conta.fonte_receita:
-        return redirect("conta_bancaria_detail", pk=pk)
+        return redirect("financeiro:conta_bancaria_detail", pk=pk)
 
     if request.method == "POST":
         form = ContaBancariaVinculoFonteReceitaForm(request.POST)
@@ -1294,7 +1311,7 @@ def vincular_fonte_receita_a_conta_bancaria(request, pk):
                 request,
                 "Fonte de receita vinculada com sucesso",
             )
-            return redirect("conta_bancaria_detail", pk=pk)
+            return redirect("financeiro:conta_bancaria_detail", pk=pk)
         messages.error(
             request,
             "Erro ao vincular fonte de receita. Verifique os dados",
@@ -1317,7 +1334,7 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
     conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
 
     if conta.fundo_municipal:
-        return redirect("conta_bancaria_detail", pk=pk)
+        return redirect("financeiro:conta_bancaria_detail", pk=pk)
 
     if request.method == "POST":
         form = ContaBancariaVinculoFundoMunicipalForm(request.POST)
@@ -1328,7 +1345,7 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
                 request,
                 "Fundo municipal vinculado com sucesso",
             )
-            return redirect("conta_bancaria_detail", pk=pk)
+            return redirect("financeiro:conta_bancaria_detail", pk=pk)
         messages.error(
             request,
             "Erro ao vincular fundo municipal. Verifique os dados",
@@ -1500,7 +1517,7 @@ class FundoMunicipalUpdateView(
             )
             return redirect(
                 reverse(
-                    "fundo_municipal_detail",
+                    "financeiro:fundo_municipal_detail",
                     kwargs={"pk": self.object.pk},
                 ),
             )
@@ -1514,7 +1531,10 @@ class FundoMunicipalUpdateView(
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse_lazy("fundo_municipal_detail", args=[self.object.pk])
+        return reverse_lazy(
+            "financeiro:fundo_municipal_detail",
+            args=[self.object.pk],
+        )
 
 
 class FornecedorUpdateView(
@@ -1525,7 +1545,7 @@ class FornecedorUpdateView(
     model = Fornecedor
     form_class = FornecedorUpdateForm
     template_name = "financeiro/fornecedor_update.html"
-    success_url = reverse_lazy("fornecedores_list")
+    success_url = reverse_lazy("financeiro:fornecedores_list")
     permission_required = ("financeiro.change_fornecedor",)
 
     def get_queryset(self):
@@ -1628,7 +1648,7 @@ class TipoRetencaoFonteCreateView(
     model = TipoRetencaoFonte
     form_class = TipoRetencaoFonteForm
     template_name = "financeiro/tipo_retencao_fonte_form.html"
-    success_url = reverse_lazy("tipo_retencao_fonte_list")
+    success_url = reverse_lazy("financeiro:tipo_retencao_fonte_list")
     permission_required = "financeiro.add_tiporetencaofonte"
 
     def get_form_kwargs(self):
@@ -1655,7 +1675,7 @@ class TipoRetencaoFonteUpdateView(
 
     def get_success_url(self) -> str:
         return reverse_lazy(
-            "tipo_retencao_fonte_detail",
+            "financeiro:tipo_retencao_fonte_detail",
             kwargs={"pk": self.kwargs.get("pk")},
         )
 

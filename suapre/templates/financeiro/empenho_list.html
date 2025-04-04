@@ -8,7 +8,7 @@
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Empenhos</h1>
       {% if despesa %}
-        <a href="{% url 'despesa_detail' despesa.pk %}"
+        <a href="{% url 'financeiro:despesa_detail' despesa.pk %}"
            class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
           Voltar
         </a>
@@ -28,7 +28,7 @@
         <tbody class="text-sm md:text-base text-gray-800">
           {% for empenho in empenhos %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'empenho_detail' empenho.pk %}'">
+                onclick="window.location.href='{% url 'financeiro:empenho_detail' empenho.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ empenho.despesa.descricao }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ empenho.despesa.fornecedor }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ empenho.valor_empenhado|floatformat:2 }}</td>

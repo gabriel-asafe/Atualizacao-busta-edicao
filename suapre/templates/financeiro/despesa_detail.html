@@ -21,18 +21,18 @@
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if perms.financeiro.view_empenho %}
-                <a href="{% url 'empenhos_list' %}?despesa_id={{ despesa.pk }}"
+                <a href="{% url 'financeiro:empenhos_list' %}?despesa_id={{ despesa.pk }}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenhos</a>
               {% endif %}
               {% if perms.financeiro.add_empenho %}
-                <a href="{% url 'empenho_create' despesa.pk %}"
+                <a href="{% url 'financeiro:empenho_create' despesa.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Empenhar</a>
               {% endif %}
             </div>
           </div>
         </div>
         <!-- Botão Voltar (sempre visível) -->
-        <a href="{% url 'despesas_list' %}"
+        <a href="{% url 'financeiro:despesas_list' %}"
            class="text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 w-full sm:w-full md:w-auto">
           Voltar
         </a>

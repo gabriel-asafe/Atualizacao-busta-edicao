@@ -22,13 +22,13 @@
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
-              <a href="{% url 'despesa_ementario_item_create' ementario.pk %}"
+              <a href="{% url 'financeiro:despesa_ementario_item_create' ementario.pk %}"
                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Adicionar Item</a>
             </div>
           </div>
         </div>
         <!-- Botão Voltar (sempre visível) -->
-        <a href="{% url 'despesa_ementario_list' %}"
+        <a href="{% url 'financeiro:despesa_ementario_list' %}"
            class="text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 w-full sm:w-full md:w-auto">
           Voltar
         </a>
