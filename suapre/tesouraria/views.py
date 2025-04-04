@@ -65,7 +65,7 @@ from .models import Exercicio
 from .models import FonteReceita
 from .models import Fornecedor
 from .models import FundoMunicipal
-from .models import IndiceMinimoInvestimento
+from .models import IndiceMinimoInvestimentoReceita
 from .models import Liquidacao
 from .models import LiquidacaoAnexo
 from .models import Pagamento
@@ -1206,10 +1206,10 @@ class InvestimentoReceitaView(LoginRequiredMixin, TemplateView):
         )
         context["total_receita"] = total_receita
 
-        indices = IndiceMinimoInvestimento.objects.filter(
+        indices = IndiceMinimoInvestimentoReceita.objects.filter(
             cliente=self.request.cliente,
             exercicio=exercicio,
-        ).select_related("fundo_municipal")
+        ).select_related("fundo")
         indices_info = []
 
         for indice in indices:
@@ -1217,7 +1217,7 @@ class InvestimentoReceitaView(LoginRequiredMixin, TemplateView):
                 Liquidacao.objects.filter(
                     cliente=self.request.cliente,
                     exercicio=exercicio,
-                    tomador=indice.fundo_municipal,
+                    tomador=indice.fundo,
                     e_investimento=True,
                 ).aggregate(total=Sum("valor_liquidado"))["total"]
                 or 0
@@ -1528,10 +1528,10 @@ class DashboardFinanceiroView(
         )
         context["total_receita"] = total_receita
 
-        indices = IndiceMinimoInvestimento.objects.filter(
+        indices = IndiceMinimoInvestimentoReceita.objects.filter(
             cliente=cliente,
             exercicio__ano=ano,
-        ).select_related("fundo_municipal")
+        ).select_related("fundo")
 
         indices_info = []
         for indice in indices:
@@ -1539,7 +1539,7 @@ class DashboardFinanceiroView(
                 Liquidacao.objects.filter(
                     cliente=cliente,
                     exercicio__ano=ano,
-                    tomador=indice.fundo_municipal,
+                    tomador=indice.fundo,
                     e_investimento=True,
                 ).aggregate(total=Sum("valor_liquidado"))["total"]
                 or 0

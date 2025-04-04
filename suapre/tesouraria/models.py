@@ -848,9 +848,9 @@ class ReceitaAnexo(models.Model):
         return f"Anexo para {self.receita} - {self.arquivo.nome_original}"
 
 
-class IndiceMinimoInvestimento(models.Model):
-    """Configura o índice mínimo de investimento exigido para um Fundo
-    Municipal em um determinado exercício.
+class IndiceMinimoInvestimentoReceita(models.Model):
+    """Configura o índice mínimo de investimento sobre receita
+    exigido para um Fundo Municipal em um determinado exercício.
 
     Exemplo de uso:
       - Para o FundoMunicipal de nome "SAÚDE", o percentual mínimo deve ser
@@ -862,37 +862,76 @@ class IndiceMinimoInvestimento(models.Model):
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
-        related_name="indices_minimos_investimento",
+        related_name="indices_minimos_investimento_receita",
     )
-    fundo_municipal = models.ForeignKey(
+    fundo = models.ForeignKey(
         FundoMunicipal,
         on_delete=models.CASCADE,
-        related_name="indices_minimos_investimento",
+        related_name="indices_minimos_investimento_receita",
     )
     exercicio = models.ForeignKey(
         Exercicio,
         on_delete=models.CASCADE,
-        related_name="indices_minimos_investimento",
+        related_name="indices_minimos_investimento_receita",
     )
-    percentual_minimo = models.DecimalField(
+    percentual = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        help_text=(
-            "Percentual mínimo exigido "
-            "(por exemplo, 15.00 para SAÚDE e 25.00 para EDUCAÇÃO)"
-        ),
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Índice Mínimo de Investimento"
-        verbose_name_plural = "Índices Mínimos de Investimento"
-        unique_together = (("cliente", "fundo_municipal", "exercicio"),)
+        verbose_name = "Índice Mínimo de Investimento sobre Receita"
+        verbose_name_plural = "Índices Mínimos de Investimento sobre Receita"
+        unique_together = (("cliente", "fundo", "exercicio"),)
 
     def __str__(self):
         return (
-            f"{self.fundo_municipal.nome} - {self.percentual_minimo}% "
+            f"{self.fundo.nome} - {self.percentual}% "
+            f"no exercício {self.exercicio}"
+        )
+
+
+class IndiceMinimoInvestimentoFundo(models.Model):
+    """
+    Configura o índice mínimo de investimento sobre verba de fundo
+    em um determinado exercício.
+    """
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento_fundo",
+    )
+    fundo = models.ForeignKey(
+        FundoMunicipal,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento_fundo",
+    )
+    exercicio = models.ForeignKey(
+        Exercicio,
+        on_delete=models.CASCADE,
+        related_name="indices_minimos_investimento_fundo",
+    )
+    percentual = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+    )
+    nome = models.CharField(max_length=100)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Índice Mínimo de Investimento sobre Fundo Municipal"
+        verbose_name_plural = (
+            "Índices Mínimos de Investimento sobre Fundo Municipal"
+        )
+        unique_together = (("cliente", "fundo", "exercicio"),)
+
+    def __str__(self):
+        return (
+            f"{self.fundo.nome} - {self.percentual}% "
             f"no exercício {self.exercicio}"
         )
 

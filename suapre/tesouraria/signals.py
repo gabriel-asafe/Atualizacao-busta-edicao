@@ -13,7 +13,7 @@ from suapre.tesouraria.models import EmentarioDespesaItem
 from suapre.tesouraria.models import Exercicio
 from suapre.tesouraria.models import FonteReceita
 from suapre.tesouraria.models import FundoMunicipal
-from suapre.tesouraria.models import IndiceMinimoInvestimento
+from suapre.tesouraria.models import IndiceMinimoInvestimentoReceita
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,7 @@ def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
                     atualizado_em=local_time,
                 )
 
-                IndiceMinimoInvestimento.objects.create(
+                IndiceMinimoInvestimentoReceita.objects.create(
                     cliente=instance,
                     fundo_municipal=fundo,
                     exercicio=exercicio,
