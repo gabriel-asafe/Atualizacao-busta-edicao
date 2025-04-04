@@ -191,7 +191,7 @@ def obter_receitas(*args, **kwargs):
             continue
 
         beneficiario_payload = {
-            "nomeBeneficiarioEntrada": cliente.nome.upper(),
+            "nomeBeneficiarioEntrada": cliente.municipio.upper(),
         }
         beneficiario_parsed = request_bb_api(
             "beneficiario",
