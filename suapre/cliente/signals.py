@@ -13,6 +13,11 @@ def ensure_default_modules(sender, **kwargs):
             "descricao": "Módulo de gestão financeira",
             "ativo": True,
         },
+        {
+            "nome": "Ouvidoria",
+            "descricao": "Módulo de ouvidoria",
+            "ativo": True,
+        },
     ]
 
     for module_data in default_modules:
