@@ -5,12 +5,24 @@ from django.contrib import admin
 from django.urls import path, include
 from django.views import defaults as default_views
 from django.shortcuts import redirect
+from django.views.generic import TemplateView
+
+
+class PoliticaPrivacidadeView(TemplateView):
+    template_name = "politica_privacidade.html"
+
+
+class TermosServicoView(TemplateView):
+    template_name = "termos_servico.html"
+
 
 urlpatterns = [
     path(
         "", lambda request: redirect(settings.LOGIN_REDIRECT_URL), name="home"
     ),
     path("/", include("suapre.comum.urls")),
+    path("politica-de-privacidade/", PoliticaPrivacidadeView.as_view()),
+    path("termos-de-servico/", TermosServicoView.as_view()),
     path("usuario/", include("suapre.usuario.urls")),
     path("financeiro/", include("suapre.financeiro.urls")),
     # Django Admin, use {% url 'admin:index' %}
