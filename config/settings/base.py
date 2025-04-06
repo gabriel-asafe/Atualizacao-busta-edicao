@@ -302,6 +302,18 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # Your stuff...
 # ------------------------------------------------------------------------------
 USE_THOUSAND_SEPARATOR = True
+WHATSAPP_API_VERSION = env(
+    "WHATSAPP_API_VERSION",
+    default="v22.0",
+)
+WHATSAPP_PHONE_NUMBER_ID = env(
+    "WHATSAPP_PHONE_NUMBER_ID",
+    default="+5511111111",
+)
+WHATSAPP_ACCESS_TOKEN = env(
+    "WHATSAPP_ACCESS_TOKEN",
+    default="whatsapp_access_token",
+)
 WHATSAPP_WEBHOOK_VERIFY_TOKEN = env(
     "WHATSAPP_WEBHOOK_VERIFY_TOKEN",
     default="3HU59Xfp?i2yBF4ez",

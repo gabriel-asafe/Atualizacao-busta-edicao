@@ -1,6 +1,7 @@
 import json
 import logging
 
+import httpx
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse
@@ -52,6 +53,30 @@ def get_menu_text(menu_id):
     for key, option in menu["options"].items():
         text += f"{key}. {option['text']}\n"
     return text
+
+
+def send_whatsapp_message(to_number, text):
+    url = (
+        "https://graph.facebook.com/"
+        f"{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/"
+        "messages"
+    )
+    headers = {
+        "Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to_number,
+        "type": "text",
+        "text": {"body": text},
+    }
+    response = httpx.post(url, headers=headers, json=payload)
+    logger.info(
+        "WhatsApp response status: %s, body: %s",
+        response.status_code,
+        response.text,
+    )
 
 
 @csrf_exempt
@@ -140,18 +165,9 @@ def webhook_view(request):  # noqa: PLR0912, C901
             message,
         )
 
-        # Resposta JSON
-        response_data = {
-            "to": sender_number,
-            "message": response_text,
-        }
-
-        return HttpResponse(
-            json.dumps(response_data),
-            content_type="application/json",
-            status=200,
-        )
-
+        # Resposta
+        send_whatsapp_message(sender_number, response_text)
+        return HttpResponse(status=200)
     except json.JSONDecodeError:
         logger.exception("Erro na leitura do JSON")
         return HttpResponse(
