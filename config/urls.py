@@ -25,6 +25,7 @@ urlpatterns = [
     path("termos-de-servico/", TermosServicoView.as_view()),
     path("usuario/", include("suapre.usuario.urls")),
     path("financeiro/", include("suapre.financeiro.urls")),
+    path("ouvidoria/", include("suapre.ouvidoria.urls")),
     # Django Admin, use {% url 'admin:index' %}
     path(settings.ADMIN_URL, admin.site.urls),
     # User management

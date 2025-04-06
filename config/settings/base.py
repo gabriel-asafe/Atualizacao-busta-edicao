@@ -80,6 +80,7 @@ LOCAL_APPS = [
     "suapre.usuario.apps.UsuarioConfig",
     "suapre.cliente.apps.ClienteConfig",
     "suapre.financeiro.apps.FinanceiroConfig",
+    "suapre.ouvidoria.apps.OuvidoriaConfig",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -301,3 +302,7 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # Your stuff...
 # ------------------------------------------------------------------------------
 USE_THOUSAND_SEPARATOR = True
+WHATSAPP_WEBHOOK_VERIFY_TOKEN = env(
+    "WHATSAPP_WEBHOOK_VERIFY_TOKEN",
+    default="3HU59Xfp?i2yBF4ez",
+)
