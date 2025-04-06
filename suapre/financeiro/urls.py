@@ -16,6 +16,7 @@ from .views import DespesaListView
 from .views import EmentarioDespesaCreateView
 from .views import EmentarioDespesaDetailView
 from .views import EmentarioDespesaItemCreateView
+from .views import EmentarioDespesaItemDetailView
 from .views import EmentarioDespesaListView
 from .views import EmpenhoCreateView
 from .views import EmpenhoDetailView
@@ -37,6 +38,7 @@ from .views import FundoMunicipalDetailView
 from .views import FundoMunicipalListView
 from .views import FundoMunicipalReceitasView
 from .views import FundoMunicipalUpdateView
+from .views import IndiceMinimoInvestimentoDespesaCreateView
 from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
 from .views import LiquidacaoListView
@@ -290,5 +292,15 @@ urlpatterns = [
         "fundo-municipal/<int:pk>/receitas/",
         FundoMunicipalReceitasView.as_view(),
         name="fundo_municipal_receitas",
+    ),
+    path(
+        "ementario-despesa/item/<int:pk>/",
+        EmentarioDespesaItemDetailView.as_view(),
+        name="ementario_despesa_item_detail",
+    ),
+    path(
+        "ementario-despesa/item/<int:pk>/indice-minimo-investimento",
+        IndiceMinimoInvestimentoDespesaCreateView.as_view(),
+        name="indice_minimo_investimento_despesa_create",
     ),
 ]

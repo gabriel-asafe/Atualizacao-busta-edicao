@@ -1,3 +1,5 @@
+from typing import Any
+
 import pandas as pd
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -43,6 +45,7 @@ from .forms import FornecedorForm
 from .forms import FornecedorUpdateForm
 from .forms import FundoMunicipalForm
 from .forms import FundoMunicipalUpdateForm
+from .forms import IndiceMinimoInvestimentoDespesaForm
 from .forms import LiquidacaoAnexoForm
 from .forms import LiquidacaoForm
 from .forms import PagamentoAnexoForm
@@ -1746,3 +1749,56 @@ class FundoMunicipalReceitasView(
         )
         context["fundo_municipal"] = fundo_municipal
         return context
+
+
+class EmentarioDespesaItemDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = EmentarioDespesaItem
+    template_name = "financeiro/ementario_despesa_item_detail.html"
+    context_object_name = "item"
+    permission_required = (
+        "financeiro.view_ementariodespesa",
+        "financeiro.view_ementariodespesaitem",
+    )
+
+    def get_queryset(self):
+        return EmentarioDespesaItem.objects.filter(
+            ementario__cliente=get_safe_user(self.request).cliente,
+        )
+
+
+class IndiceMinimoInvestimentoDespesaCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    form_class = IndiceMinimoInvestimentoDespesaForm
+    template_name = "financeiro/indiceminimoinvestimentodespesa_form.html"
+    permission_required = (
+        "financeiro.view_ementariodespesaitem",
+        "financeiro.add_indiceminimoinvestimentodespesa",
+    )
+
+    def get_success_url(self) -> str:
+        return reverse(
+            "financeiro:ementario_despesa_item_detail",
+            kwargs={"pk": self.kwargs["pk"]},
+        )
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["item"] = get_object_or_404(
+            EmentarioDespesaItem,
+            pk=self.kwargs["pk"],
+        )
+        return context
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        item = get_object_or_404(EmentarioDespesaItem, pk=self.kwargs["pk"])
+        kwargs["item_despesa"] = item
+        return kwargs

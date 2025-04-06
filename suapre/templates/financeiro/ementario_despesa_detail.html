@@ -69,7 +69,8 @@
           </thead>
           <tbody class="text-gray-800">
             {% for item in ementario.itens.all|dictsort:"codigo" %}
-              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                  onclick="window.location.href='{% url 'financeiro:ementario_despesa_item_detail' item.pk %}'">
                 <td class="px-4 py-2">{{ item.codigo }}</td>
                 <td class="px-4 py-2">{{ item.especificacao }}</td>
                 <td class="px-4 py-2">{{ item.codigo_superior|default:"-" }}</td>

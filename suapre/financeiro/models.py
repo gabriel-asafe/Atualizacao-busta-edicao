@@ -1024,3 +1024,35 @@ class RetencaoFonte(models.Model):
 
     def __str__(self) -> str:
         return f"{self.cliente} - {self.tipo} - {self.percentual}"
+
+
+class IndiceMinimoInvestimentoDespesa(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+    )
+    despesa = models.ForeignKey(
+        EmentarioDespesaItem,
+        on_delete=models.CASCADE,
+    )
+    conta = models.ForeignKey(
+        ContaBancaria,
+        on_delete=models.CASCADE,
+    )
+    percentual = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+    )
+    nome = models.CharField(max_length=100)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Índice Mínimo de Investimento sobre Tipo de Despesa"
+        verbose_name_plural = (
+            "Índices Mínimos de Investimento sobre Tipo de Despesa"
+        )
+        unique_together = (("cliente", "despesa", "conta", "nome"),)
+
+    def __str__(self):
+        return f"{self.conta} - {self.percentual}%"

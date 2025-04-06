@@ -21,6 +21,7 @@ from .models import Exercicio
 from .models import FonteReceita
 from .models import Fornecedor
 from .models import FundoMunicipal
+from .models import IndiceMinimoInvestimentoDespesa
 from .models import Liquidacao
 from .models import Pagamento
 from .models import Receita
@@ -1869,3 +1870,72 @@ class TipoRetencaoFonteUpdateForm(forms.ModelForm):
                 },
             ),
         }
+
+
+class IndiceMinimoInvestimentoDespesaForm(forms.ModelForm):
+    class Meta:
+        model = IndiceMinimoInvestimentoDespesa
+        fields = ["nome", "conta", "percentual"]
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "conta": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "percentual": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "step": "0.01",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente", None)
+        item_despesa = kwargs.pop("item_despesa", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
+        self.instance.despesa = item_despesa
+        self.fields["conta"].queryset = ContaBancaria.objects.filter(
+            cliente=cliente,
+        )
+
+    def clean_percentual(self):
+        percentual_maximo = 100
+        percentual = self.cleaned_data.get("percentual")
+        if not percentual:
+            error = "Percentual deve ser um valor válido"
+            raise forms.ValidationError(error)
+
+        indices_somados = (
+            IndiceMinimoInvestimentoDespesa.objects.filter(
+                cliente=self.instance.cliente,
+                despesa=self.instance.despesa,
+            ).aggregate(total=Sum("percentual"))["total"]
+            or 0
+        )
+        if indices_somados + percentual > percentual_maximo:
+            error = "Esse item de ementário já foi totalmente indexado"
+            raise forms.ValidationError(error)
+
+        return percentual
