@@ -590,23 +590,12 @@ class LiquidacaoForm(forms.ModelForm):
     class Meta:
         model = Liquidacao
         fields = [
-            "valor_liquidado",
             "data_liquidacao",
             "exercicio",
             "tomador",
             "e_investimento",
         ]
-        localized_fields = ("valor_liquidado",)
         widgets = {
-            "valor_liquidado": forms.TextInput(
-                attrs={
-                    "class": (
-                        "mask-valor block w-full px-3 py-2 border "
-                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
-                        "focus:ring-blue-500 sm:text-sm "
-                    ),
-                },
-            ),
             "data_liquidacao": forms.DateInput(
                 attrs={
                     "class": (
@@ -656,7 +645,7 @@ class LiquidacaoForm(forms.ModelForm):
         )
 
     def clean_valor_liquidado(self):
-        valor_liquidado = self.cleaned_data.get("valor_liquidado")
+        valor_liquidado = self.empenho.valor_empenhado
 
         if not valor_liquidado:
             msg = "O valor da liquidação é obrigatório"

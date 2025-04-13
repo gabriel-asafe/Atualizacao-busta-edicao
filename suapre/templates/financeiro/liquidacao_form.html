@@ -8,10 +8,11 @@
       <!-- Dados da Liquidação -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
         <div>
-          <label for="{{ form.valor_liquidado.id_for_label }}"
-                 class="block text-sm font-medium text-gray-700">Valor a ser Liquidado</label>
-          {{ form.valor_liquidado }}
-          {{ form.valor_liquidado.errors }}
+          <label class="block text-sm font-medium text-gray-700">Valor a ser Liquidado</label>
+          <input type="text"
+                 value="{{ empenho.valor_empenhado }}"
+                 class="mask-valor block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm bg-gray-100"
+                 readonly />
         </div>
         <div>
           <label for="{{ form.data_liquidacao.id_for_label }}"
