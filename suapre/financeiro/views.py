@@ -23,7 +23,9 @@ from django.views.generic import TemplateView
 from django.views.generic import UpdateView
 from django.views.generic import View
 
+from suapre.comum.forms import DocumentoFiscalForm
 from suapre.comum.models import Arquivo
+from suapre.comum.models import DocumentoFiscal
 from suapre.comum.views import AutocompleteView
 from suapre.usuario.utils import get_safe_user
 
@@ -64,6 +66,7 @@ from .models import DespesaAnexo
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
 from .models import Empenho
+from .models import EmpenhoDocumentoFiscal
 from .models import Exercicio
 from .models import FonteReceita
 from .models import Fornecedor
@@ -532,24 +535,96 @@ class EmpenhoCreateView(
     success_url = reverse_lazy("financeiro:despesas_list")
     permission_required = ("financeiro.add_empenho",)
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.user.cliente
-        kwargs["despesa"] = get_object_or_404(
+    def dispatch(self, request, *args, **kwargs):
+        self.despesa = get_object_or_404(
             Despesa,
             pk=self.kwargs["pk"],
-            cliente=self.request.user.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = self.despesa.cliente
+        kwargs["despesa"] = self.despesa
         return kwargs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["despesa"] = get_object_or_404(
-            Despesa,
-            pk=self.kwargs["pk"],
-            cliente=self.request.user.cliente,
+        context["despesa"] = self.despesa
+        documento_fiscal_formset = formset_factory(
+            form=DocumentoFiscalForm,
+            extra=1,
+            can_delete=False,
         )
+        if self.request.POST:
+            context["documento_fiscal_formset"] = documento_fiscal_formset(
+                self.request.POST,
+                self.request.FILES,
+                prefix="documento_fiscal",
+                form_kwargs={"cliente": self.despesa.cliente},
+            )
+        else:
+            context["documento_fiscal_formset"] = documento_fiscal_formset(
+                prefix="documento_fiscal",
+                form_kwargs={"cliente": self.despesa.cliente},
+            )
         return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        documento_fiscal_formset = context["documento_fiscal_formset"]
+        if documento_fiscal_formset.is_valid():
+            with transaction.atomic():
+                obj = form.save()
+                for documento_fiscal_form in documento_fiscal_formset:
+                    if (
+                        documento_fiscal_form.cleaned_data
+                        and not documento_fiscal_form.cleaned_data.get(
+                            "DELETE",
+                            False,
+                        )
+                    ):
+                        tipo = documento_fiscal_form.cleaned_data.get("tipo")
+                        chave = documento_fiscal_form.cleaned_data.get("chave")
+                        valor = documento_fiscal_form.cleaned_data.get("valor")
+                        anexo = documento_fiscal_form.cleaned_data.get(
+                            "arquivo",
+                        )
+
+                        arquivo = Arquivo(
+                            cliente=obj.cliente,
+                            arquivo=anexo,
+                        )
+                        arquivo.save()
+
+                        docfiscal = DocumentoFiscal(
+                            cliente=obj.cliente,
+                            tipo=tipo,
+                            chave=chave,
+                            valor=valor,
+                            arquivo=arquivo,
+                        )
+                        docfiscal.save()
+
+                        EmpenhoDocumentoFiscal.objects.create(
+                            empenho=obj,
+                            documento_fiscal=docfiscal,
+                        )
+            messages.success(
+                self.request,
+                "Empenho cadastrado com sucesso",
+            )
+            return redirect(self.get_success_url())
+        return self.form_invalid(form)
+
+    def get_success_url(self):
+        return reverse_lazy(
+            "financeiro:despesa_detail",
+            kwargs={
+                "pk": self.despesa.pk,
+            },
+        )
 
 
 class EmpenhoDetailView(

@@ -27,7 +27,7 @@
         </div>
       </div>
     </div>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="px-4 py-3 rounded-lg shadow-md text-white bg-red-500">
@@ -63,6 +63,40 @@
           {% endif %}
         </div>
       </div>
+      <!-- DocumentoFiscal -->
+      <div class="bg-gray-100 p-6 mb-8 rounded-lg">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Documento Fiscal</h2>
+        {{ documento_fiscal_formset.management_form }}
+        <div id="formset-container" class="mb-2">
+          {% for form in documento_fiscal_formset %}
+            <div class="form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+              {{ form.non_field_errors }}
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.tipo.label }}</label>
+                  {{ form.tipo }}
+                  {{ form.tipo.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.chave.label }}</label>
+                  {{ form.chave }}
+                  {{ form.chave.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.valor.label }}</label>
+                  {{ form.valor }}
+                  {{ form.valor.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.arquivo.label }}</label>
+                  {{ form.arquivo }}
+                  {{ form.arquivo.errors }}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
       <!-- Botão de Submissão -->
       <div class="mt-6 flex justify-end gap-2">
         <a href="{% url 'financeiro:despesa_detail' despesa.pk %}"
@@ -79,11 +113,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", function() {
       const valorInput = document.querySelector("#id_valor_empenhado");
-      const valorTotal = {
-        {
-          despesa.valor_total
-        }
-      };
+      const valorTotal = '{{ despesa.valor_total }}';
 
       // Atualiza o valor do campo "Valor Empenhado" com o valor da despesa
       valorInput.value = formatValor(valorTotal.toString());

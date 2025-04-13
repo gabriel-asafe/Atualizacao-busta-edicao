@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from suapre.cliente.models import Cliente
 from suapre.comum.models import Arquivo
+from suapre.comum.models import DocumentoFiscal
 
 # ====== CHOICES ======
 CONTRATO_STATUS_CHOICES = [
@@ -682,6 +683,37 @@ class Empenho(models.Model):
 
     def __str__(self):
         return f"Empenho {self.pk} - R$ {self.valor_empenhado}"
+
+    @property
+    def documento_fiscal(self):
+        try:
+            return EmpenhoDocumentoFiscal.objects.get(
+                empenho=self,
+            ).documento_fiscal
+        except EmpenhoDocumentoFiscal.DoesNotExist:
+            return None
+
+
+class EmpenhoDocumentoFiscal(models.Model):
+    empenho = models.OneToOneField(
+        Empenho,
+        on_delete=models.CASCADE,
+        related_name="empenho_documento_fiscal",
+    )
+    documento_fiscal = models.OneToOneField(
+        DocumentoFiscal,
+        on_delete=models.CASCADE,
+    )
+
+    class Meta:
+        verbose_name = "Documento Fiscal do Empenho"
+        verbose_name_plural = "Documentos Fiscais do Empenho"
+
+    def __str__(self) -> str:
+        return (
+            f"Empenho {self.empenho.pk} - Documento Fiscal "
+            f"{self.documento_fiscal.pk}"
+        )
 
 
 class Liquidacao(models.Model):
