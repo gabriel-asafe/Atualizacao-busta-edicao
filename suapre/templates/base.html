@@ -55,109 +55,59 @@
               <div id="financeiro-menu" class="pl-4 space-y-2 hidden">
                 {% if perms.financeiro.view_despesa and perms.financeiro.view_empenho and perms.financeiro.view_liquidacao and perms.financeiro.view_pagamento and perms.financeiro.view_receita and perms.financeiro.view_exercicio %}
                   <a href="{% url 'financeiro:dashboard' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">bar_chart</span>
-                    <span class="ml-2">Início</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Início</a>
                 {% endif %}
                 {% if perms.financeiro.view_receita %}
                   <a href="{% url 'financeiro:receitas_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">attach_money</span>
-                    <span class="ml-2">Receitas</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Receitas</a>
                 {% endif %}
                 {% if perms.financeiro.view_despesa %}
                   <a href="{% url 'financeiro:despesas_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">payment</span>
-                    <span class="ml-2">Despesas</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Despesas</a>
                 {% endif %}
                 {% if perms.financeiro.view_empenho %}
                   <a href="{% url 'financeiro:empenhos_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">receipt</span>
-                    <span class="ml-2">Empenhos</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Empenhos</a>
                 {% endif %}
                 {% if perms.financeiro.view_liquidacao %}
                   <a href="{% url 'financeiro:liquidacoes_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">receipt_long</span>
-                    <span class="ml-2">Liquidações</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Liquidações</a>
                 {% endif %}
                 {% if perms.financeiro.view_pagamento %}
                   <a href="{% url 'financeiro:pagamentos_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">paid</span>
-                    <span class="ml-2">Pagamentos</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Pagamentos</a>
                 {% endif %}
                 {% if perms.financeiro.view_contrato %}
                   <a href="{% url 'financeiro:contratos_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">assignment</span>
-                    <span class="ml-2">Atas e Contratos</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Atas e Contratos</a>
                 {% endif %}
                 {% if perms.financeiro.view_fundomunicipal %}
                   <a href="{% url 'financeiro:fundo_municipal_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">savings</span>
-                    <span class="ml-2">Fundos Municipais</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Fundos Municipais</a>
                 {% endif %}
                 {% if perms.financeiro.view_contabancaria %}
                   <a href="{% url 'financeiro:contas_bancarias_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">account_balance</span>
-                    <span class="ml-2">Contas Bancárias</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Contas Bancárias</a>
                 {% endif %}
                 {% if perms.financeiro.view_fornecedor %}
                   <a href="{% url 'financeiro:fornecedores_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">people</span>
-                    <span class="ml-2">Fornecedores</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Fornecedores</a>
                 {% endif %}
                 {% if perms.financeiro.view_ementariodespesa %}
                   <a href="{% url 'financeiro:despesa_ementario_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">category</span>
-                    <span class="ml-2">Ementários de Despesa</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Ementários de Despesa</a>
                 {% endif %}
                 {% if perms.financeiro.view_fontereceita %}
                   <a href="{% url 'financeiro:fontes_receita_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">trending_up</span>
-                    <span class="ml-2">Fontes de Receita</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Fontes de Receita</a>
                 {% endif %}
                 {% if perms.financeiro.view_tiporetencaofonte %}
                   <a href="{% url 'financeiro:tipo_retencao_fonte_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle text-black">
-                      <svg xmlns="http://www.w3.org/2000/svg"
-                           height="24px"
-                           viewBox="0 -960 960 960"
-                           width="24px"
-                           fill="#364153">
-                        <path d="m260-80-40-40v-160H80v-80l60-106v-94H80v-80h360v80h-60v94l60 106v80H300v160l-40 40Zm220-80v-80h320v-480H80q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H480ZM172-360h176l-48-84v-116h-80v116l-48 84Zm88 0Z" />
-                      </svg>
-                    </span>
-                    <span class="ml-2">Tipos de Retenção na Fonte</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Tipos de Retenção na Fonte</a>
                 {% endif %}
                 {% if perms.financeiro.view_exercicio %}
                   <a href="{% url 'financeiro:exercicios_list' %}"
-                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                    <span class="material-icons align-middle">calendar_today</span>
-                    <span class="ml-2">Exercícios</span>
-                  </a>
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Exercícios</a>
                 {% endif %}
               </div>
             </div>
@@ -172,16 +122,10 @@
             <div id="usuario-menu" class="pl-4 space-y-2 hidden">
               {% if perms.usuario.add_agente %}
                 <a href="{% url 'usuario:create_agente' %}"
-                   class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                  <span class="material-icons align-middle">person_add</span>
-                  <span class="ml-2">Criar</span>
-                </a>
+                   class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Criar</a>
               {% endif %}
               <a href="{% url 'usuario:sair' %}"
-                 class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">
-                <span class="material-icons align-middle">logout</span>
-                <span class="ml-2">Sair</span>
-              </a>
+                 class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Sair</a>
             </div>
           </div>
         </nav>
