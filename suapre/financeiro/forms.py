@@ -644,42 +644,6 @@ class LiquidacaoForm(forms.ModelForm):
             cliente=self.despesa.cliente,
         )
 
-    def clean_valor_liquidado(self):
-        valor_liquidado = self.empenho.valor_empenhado
-
-        if not valor_liquidado:
-            msg = "O valor da liquidação é obrigatório"
-            raise forms.ValidationError(msg)
-
-        if valor_liquidado > self.empenho.valor_empenhado:
-            msg = "O valor liquidado não pode exceder o valor empenhado"
-            raise ValidationError(msg)
-
-        liquidacoes_realizadas = (
-            Liquidacao.objects.filter(
-                empenho=self.empenho,
-                cliente=self.despesa.cliente,
-            )
-            .exclude(
-                pk=self.instance.pk if self.instance.pk else None,
-            )
-            .aggregate(total_liquidado=Sum("valor_liquidado"))[
-                "total_liquidado"
-            ]
-            or 0
-        )
-
-        if liquidacoes_realizadas == self.empenho.valor_empenhado:
-            msg = "Este empenho já foi totalmente liquidado"
-            raise ValidationError(msg)
-
-        soma_total = liquidacoes_realizadas + valor_liquidado
-        if soma_total > self.empenho.valor_empenhado:
-            msg = "O valor liquidado não pode exceder o valor empenhado"
-            raise ValidationError(msg)
-
-        return valor_liquidado
-
     def clean_data_liquidacao(self):
         data_liquidacao = self.cleaned_data.get("data_liquidacao")
 
@@ -694,6 +658,7 @@ class LiquidacaoForm(forms.ModelForm):
 
     def save(self, commit=True):  # noqa: FBT002
         liquidacao = super().save(commit=False)
+        liquidacao.valor_liquidado = self.empenho.valor_empenhado
         if commit:
             with transaction.atomic():
                 liquidado = (
