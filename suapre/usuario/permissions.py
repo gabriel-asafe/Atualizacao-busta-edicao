@@ -132,6 +132,10 @@ MASTER = [
     ("financeiro", "add_tiporetencaofonte"),
     ("financeiro", "delete_tiporetencaofonte"),
     ("financeiro", "change_tiporetencaofonte"),
+    ("financeiro", "view_retencaofonte"),
+    ("financeiro", "add_retencaofonte"),
+    ("financeiro", "delete_retencaofonte"),
+    ("financeiro", "change_retencaofonte"),
 ]
 
 CONTABILIDADE = [
@@ -168,6 +172,10 @@ CONTABILIDADE = [
     ("financeiro", "add_tiporetencaofonte"),
     ("financeiro", "delete_tiporetencaofonte"),
     ("financeiro", "change_tiporetencaofonte"),
+    ("financeiro", "view_retencaofonte"),
+    ("financeiro", "add_retencaofonte"),
+    ("financeiro", "delete_retencaofonte"),
+    ("financeiro", "change_retencaofonte"),
 ]
 
 

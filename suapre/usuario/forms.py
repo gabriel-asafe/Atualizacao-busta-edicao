@@ -91,7 +91,7 @@ class AgenteForm(forms.ModelForm):
         return f"{base}{rand_suffix}{timestamp}"
 
     @transaction.atomic
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         agente = super().save(commit=False)
 
         username = self.generate_username(self.cliente.nome)

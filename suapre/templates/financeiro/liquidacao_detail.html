@@ -28,8 +28,12 @@
                 <a href="{% url 'financeiro:empenho_detail' liquidacao.empenho.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenho</a>
               {% endif %}
+              {% if perms.financeiro.add_retencaofonte %}
+                <a href="{% url 'financeiro:retencao_fonte_create' liquidacao.pk %}"
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Reter na Fonte</a>
+              {% endif %}
               {% if perms.financeiro.add_pagamento and not liquidacao.pagamentos.exists %}
-                <a href="{% url 'financeiro:pagamento_create' liquidacao.despesa.pk %}"
+                <a href="{% url 'financeiro:pagamento_create' liquidacao.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pagar</a>
               {% endif %}
             </div>

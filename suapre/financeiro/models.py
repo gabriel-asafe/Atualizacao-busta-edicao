@@ -1040,12 +1040,12 @@ class RetencaoFonte(models.Model):
         Cliente,
         on_delete=models.CASCADE,
     )
-    tipo = models.ForeignKey(
-        TipoRetencaoFonte,
-        on_delete=models.CASCADE,
-    )
     liquidacao = models.ForeignKey(
         Liquidacao,
+        on_delete=models.CASCADE,
+    )
+    tipo = models.ForeignKey(
+        TipoRetencaoFonte,
         on_delete=models.CASCADE,
     )
     percentual = models.DecimalField(

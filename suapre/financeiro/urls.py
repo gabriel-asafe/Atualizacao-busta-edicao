@@ -47,6 +47,7 @@ from .views import PagamentoListView
 from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
+from .views import RetencaoFonteCreateView
 from .views import TipoRetencaoFonteCreateView
 from .views import TipoRetencaoFonteDetailView
 from .views import TipoRetencaoFonteListView
@@ -302,5 +303,10 @@ urlpatterns = [
         "ementario-despesa/item/<int:pk>/indice-minimo-investimento",
         IndiceMinimoInvestimentoDespesaCreateView.as_view(),
         name="indice_minimo_investimento_despesa_create",
+    ),
+    path(
+        "liquidacao/<int:pk>/retencao",
+        RetencaoFonteCreateView.as_view(),
+        name="retencao_fonte_create",
     ),
 ]

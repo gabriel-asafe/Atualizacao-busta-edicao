@@ -25,6 +25,7 @@ from .models import IndiceMinimoInvestimentoDespesa
 from .models import Liquidacao
 from .models import Pagamento
 from .models import Receita
+from .models import RetencaoFonte
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
@@ -126,7 +127,7 @@ class FornecedorForm(forms.ModelForm):
 
 class ContaBancariaForm(forms.ModelForm):
     fonte_receita = forms.ModelChoiceField(
-        queryset=FonteReceita.objects.all(),
+        queryset=FonteReceita.objects.none(),
         empty_label="Selecione uma fonte",
         widget=AutocompleteWidget(
             reverse_lazy("financeiro:fonte_receita_autocomplete"),
@@ -231,8 +232,11 @@ class ContaBancariaForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
+        self.fields["fonte_receita"].queryset = FonteReceita.objects.filter(
+            cliente=cliente,
+        )
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         if not commit:
             return super().save(commit=False)
 
@@ -520,7 +524,7 @@ class ContratoForm(forms.ModelForm):
 
         return cleaned_data
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         with transaction.atomic():
             contrato = super().save(commit=False)
             contrato.cliente = self.cliente
@@ -656,7 +660,7 @@ class LiquidacaoForm(forms.ModelForm):
 
         return data_liquidacao
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         liquidacao = super().save(commit=False)
         liquidacao.valor_liquidado = self.empenho.valor_empenhado
         if commit:
@@ -740,7 +744,7 @@ class PagamentoForm(forms.ModelForm):
             cliente=cliente,
         )
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         with transaction.atomic():
             conta_bancaria = self.cleaned_data["conta_bancaria"]
             valor_pago = self.liquidacao.valor_liquidado
@@ -830,7 +834,7 @@ class ReceitaForm(forms.ModelForm):
         ),
     )
     fonte = forms.ModelChoiceField(
-        queryset=FonteReceita.objects.all(),
+        queryset=FonteReceita.objects.none(),
         empty_label="Selecione uma fonte",
         widget=AutocompleteWidget(
             reverse_lazy("financeiro:fonte_receita_autocomplete"),
@@ -897,8 +901,11 @@ class ReceitaForm(forms.ModelForm):
         self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
             cliente=self.cliente,
         )
+        self.fields["fonte"].queryset = FonteReceita.objects.filter(
+            cliente=self.cliente,
+        )
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         with transaction.atomic():
             conta_bancaria = self.cleaned_data["conta_bancaria"]
             valor = self.cleaned_data["valor"]
@@ -995,7 +1002,7 @@ class EmentarioDespesaForm(forms.ModelForm):
             cliente=self.cliente,
         )
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         obj = super().save(commit=False)
         obj.cliente = self.cliente
         obj.save()
@@ -1157,7 +1164,7 @@ class FundoMunicipalForm(forms.ModelForm):
         self.cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         fundo = super().save(commit=False)
         fundo.cliente = self.cliente
         if commit:
@@ -1435,7 +1442,7 @@ class AditivoContratoForm(forms.ModelForm):
         self.contrato = kwargs.pop("contrato", None)
         super().__init__(*args, **kwargs)
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True):
         aditivo = super().save(commit=False)
         aditivo.contrato = self.contrato
 
@@ -1560,7 +1567,7 @@ class PagamentoAnexoForm(forms.Form):
 
 class ContaBancariaVinculoFonteReceitaForm(forms.Form):
     fonte_receita = forms.ModelChoiceField(
-        queryset=FonteReceita.objects.all(),
+        queryset=FonteReceita.objects.none(),
         empty_label="Selecione uma fonte",
         widget=AutocompleteWidget(
             reverse_lazy("financeiro:fonte_receita_autocomplete"),
@@ -1572,7 +1579,7 @@ class ContaBancariaVinculoFonteReceitaForm(forms.Form):
 
 class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
     fundo_municipal = forms.ModelChoiceField(
-        queryset=FundoMunicipal.objects.all(),
+        queryset=FundoMunicipal.objects.none(),
         empty_label="Selecione um fundo municipal",
         widget=AutocompleteWidget(
             reverse_lazy("financeiro:fundo_municipal_autocomplete"),
@@ -1893,3 +1900,60 @@ class IndiceMinimoInvestimentoDespesaForm(forms.ModelForm):
             raise forms.ValidationError(error)
 
         return percentual
+
+
+class RetencaoFonteCreateForm(forms.ModelForm):
+    tipo = forms.ModelChoiceField(
+        queryset=TipoRetencaoFonte.objects.none(),
+        required=True,
+        label="Tipo de Retenção",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = RetencaoFonte
+        fields = [
+            "tipo",
+            "percentual",
+        ]
+        widgets = {
+            "percentual": forms.NumberInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                    "step": "0.01",
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        liquidacao = kwargs.pop("liquidacao", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = liquidacao.cliente
+        self.instance.liquidacao = liquidacao
+        self.fields["tipo"].queryset = TipoRetencaoFonte.objects.filter(
+            cliente=liquidacao.cliente,
+        )
+
+    def save(self, commit: bool = True):
+        retencao = super().save(commit=False)
+        if commit:
+            valor = retencao.liquidacao.valor_liquidado * (
+                retencao.percentual / 100
+            )
+            retencao.valor = valor
+            retencao.save()
+        return retencao

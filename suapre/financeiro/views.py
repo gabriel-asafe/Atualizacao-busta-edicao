@@ -54,7 +54,7 @@ from .forms import PagamentoAnexoForm
 from .forms import PagamentoForm
 from .forms import ReceitaAnexoForm
 from .forms import ReceitaForm
-from .forms import RetencaoFonteForm
+from .forms import RetencaoFonteCreateForm
 from .forms import TipoRetencaoFonteForm
 from .forms import TipoRetencaoFonteUpdateForm
 from .models import CONTRATO_STATUS_CHOICES
@@ -78,7 +78,6 @@ from .models import Pagamento
 from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
-from .models import RetencaoFonte
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
@@ -929,47 +928,27 @@ class LiquidacaoCreateView(
             extra=1,
             can_delete=True,
         )
-        retencao_formset = formset_factory(
-            RetencaoFonteForm,
-            extra=1,
-            can_delete=True,
-        )
         if self.request.POST:
             context["arquivo_formset"] = anexo_formset(
                 self.request.POST,
                 self.request.FILES,
                 prefix="arquivos",
             )
-            context["retencao_formset"] = retencao_formset(
-                self.request.POST,
-                prefix="retencao",
-                form_kwargs={"cliente": self.despesa.cliente},
-            )
-            for form in context["retencao_formset"].forms:
-                form.formset = context["retencao_formset"]
         else:
             context["arquivo_formset"] = anexo_formset(prefix="arquivos")
-            context["retencao_formset"] = retencao_formset(
-                prefix="retencao",
-                form_kwargs={"cliente": self.despesa.cliente},
-            )
-            for form in context["retencao_formset"].forms:
-                form.formset = context["retencao_formset"]
         return context
 
     def form_valid(self, form):
         context = self.get_context_data()
         arquivo_formset = context["arquivo_formset"]
-        retencao_formset = context["retencao_formset"]
 
-        if not arquivo_formset.is_valid() or not retencao_formset.is_valid():
+        if not arquivo_formset.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
 
         with transaction.atomic():
             liquidacao = form.save(commit=False)
             liquidacao.save()
 
-            # Save the anexos
             for anexo_form in arquivo_formset:
                 if anexo_form.cleaned_data and not anexo_form.cleaned_data.get(
                     "DELETE",
@@ -985,26 +964,6 @@ class LiquidacaoCreateView(
                         liquidacao=liquidacao,
                         arquivo=arquivo,
                         tipo=anexo_form.cleaned_data["tipo"],
-                    )
-
-            # Save the retenções and calculate total deductions
-            total_deductions = 0
-            for retencao_form in retencao_formset:
-                if (
-                    retencao_form.cleaned_data
-                    and not retencao_form.cleaned_data.get("DELETE", False)
-                ):
-                    tipo = retencao_form.cleaned_data["tipo"]
-                    percentual = retencao_form.cleaned_data["percentual"]
-                    valor = liquidacao.valor_liquidado * (percentual / 100)
-                    total_deductions += valor
-
-                    RetencaoFonte.objects.create(
-                        cliente=self.despesa.cliente,
-                        tipo=tipo,
-                        liquidacao=liquidacao,
-                        percentual=percentual,
-                        valor=valor,
                     )
 
         return super().form_valid(form)
@@ -1272,6 +1231,7 @@ class PagamentoCreateView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["liquidacao"] = self.liquidacao
 
         anexo_formset = formset_factory(
             PagamentoAnexoForm,
@@ -1878,3 +1838,39 @@ class IndiceMinimoInvestimentoDespesaCreateView(
         item = get_object_or_404(EmentarioDespesaItem, pk=self.kwargs["pk"])
         kwargs["item_despesa"] = item
         return kwargs
+
+
+class RetencaoFonteCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    form_class = RetencaoFonteCreateForm
+    template_name = "financeiro/retencao_fonte_form.html"
+    permission_required = "financeiro.add_retencaofonte"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.liquidacao = get_object_or_404(
+            Liquidacao,
+            pk=self.kwargs["pk"],
+            cliente=get_safe_user(self.request).cliente,
+        )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["liquidacao"] = self.liquidacao
+        return kwargs
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["liquidacao"] = self.liquidacao
+        return context
+
+    def get_success_url(self):
+        return reverse_lazy(
+            "financeiro:liquidacao_detail",
+            kwargs={
+                "pk": self.liquidacao.pk,
+            },
+        )
