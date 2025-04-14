@@ -22,7 +22,7 @@
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
               {% if not conta.fonte_receita and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita %}
                 <a href="{% url 'financeiro:vincular_fonte_receita_a_conta_bancaria' conta.pk %}"
-                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fonte de Receita</a>conta_banca
+                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fonte de Receita</a>
               {% endif %}
               {% if not conta.fundo_municipal and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita %}
                 <a href="{% url 'financeiro:vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
