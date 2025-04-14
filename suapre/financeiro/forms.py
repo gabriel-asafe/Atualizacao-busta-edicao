@@ -1575,7 +1575,7 @@ class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
         queryset=FundoMunicipal.objects.all(),
         empty_label="Selecione um fundo municipal",
         widget=AutocompleteWidget(
-            reverse_lazy("fundo_municipal_autocomplete"),
+            reverse_lazy("financeiro:fundo_municipal_autocomplete"),
         ),
         required=True,
         label="Fundo Municipal",
