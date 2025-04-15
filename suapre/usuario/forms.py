@@ -94,7 +94,7 @@ class AgenteForm(forms.ModelForm):
     def save(self, commit=True):
         agente = super().save(commit=False)
 
-        username = self.generate_username(self.cliente.nome)
+        username = self.generate_username(self.cliente.municipio)
         senha = self.cleaned_data["cpf"]
         grupo = self.cleaned_data["grupo"]
 
