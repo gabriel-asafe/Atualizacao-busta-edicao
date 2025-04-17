@@ -112,18 +112,34 @@
               </div>
             </div>
           {% endif %}
+          {% if perms.usuario.view_agente %}
+            <div class="mb-2">
+              <button class="flex items-center w-full py-2 px-4 text-gray-700 hover:bg-gray-50 rounded"
+                      onclick="toggleModule('agentes')">
+                <span class="material-icons">people</span>
+                <span class="flex-grow">Agentes</span>
+                <span class="material-icons" id="agentes-arrow">expand_more</span>
+              </button>
+              <div id="agentes-menu" class="pl-4 space-y-2 hidden">
+                {% if perms.usuario.add_agente %}
+                  <a href="{% url 'usuario:agente_create' %}"
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Cadastrar</a>
+                {% endif %}
+                {% if perms.usuario.view_agente %}
+                  <a href="{% url 'usuario:agente_list' %}"
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Listar</a>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
           <div class="mb-2">
             <button class="flex items-center w-full py-2 px-4 text-gray-700 hover:bg-gray-50 rounded"
                     onclick="toggleModule('usuario')">
-              <span class="material-icons">people</span>
-              <span class="flex-grow">Usuário</span>
+              <span class="material-icons">account_circle</span>
+              <span class="flex-grow">{{ user.first_name|default:"Eu" }}</span>
               <span class="material-icons" id="usuario-arrow">expand_more</span>
             </button>
             <div id="usuario-menu" class="pl-4 space-y-2 hidden">
-              {% if perms.usuario.add_agente %}
-                <a href="{% url 'usuario:create_agente' %}"
-                   class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Criar</a>
-              {% endif %}
               <a href="{% url 'usuario:sair' %}"
                  class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Sair</a>
             </div>
@@ -198,15 +214,28 @@
         {% endif %}
         <div class="mb-2">
           <button class="flex items-center w-full py-2 text-white"
-                  onclick="toggleModule('mobile-usuario')">
+                  onclick="toggleModule('mobile-agentes')">
             <span class="material-icons align-middle">people</span>
-            <span class="ml-2 flex-grow">Usuário</span>
+            <span class="ml-2 flex-grow">Agentes</span>
+            <span class="material-icons" id="mobile-agente-arrow">expand_more</span>
+          </button>
+          <div id="mobile-agentes-menu" class="pl-4 space-y-2 hidden">
+            {% if perms.usuario.add_agente %}
+              <a href="{% url 'usuario:agente_create' %}" class="block py-2">Cadastrar</a>
+            {% endif %}
+            {% if perms.usuario.view_agente %}
+              <a href="{% url 'usuario:agente_list' %}" class="block py-2">Listar</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="mb-2">
+          <button class="flex items-center w-full py-2 text-white"
+                  onclick="toggleModule('mobile-usuario')">
+            <span class="material-icons align-middle">account_circle</span>
+            <span class="ml-2 flex-grow">{{ user.first_name|default:"Eu" }}</span>
             <span class="material-icons" id="mobile-usuario-arrow">expand_more</span>
           </button>
           <div id="mobile-usuario-menu" class="pl-4 space-y-2 hidden">
-            {% if perms.usuario.add_agente %}
-              <a href="{% url 'usuario:create_agente' %}" class="block py-2">Criar Agente</a>
-            {% endif %}
             <a href="{% url 'usuario:sair' %}" class="block py-2">Sair</a>
           </div>
         </div>
@@ -261,7 +290,7 @@
         // Função para restaurar o estado dos menus
         function restoreMenuState() {
           // Lista de todos os módulos que podem ser expandidos
-          const modules = ['financeiro', 'usuario', 'mobile-financeiro', 'mobile-usuario'];
+          const modules = ['financeiro', 'usuario', 'agentes', 'mobile-financeiro', 'mobile-usuario', 'mobile-agentes'];
 
           modules.forEach(moduleId => {
             const menu = document.getElementById(`${moduleId}-menu`);

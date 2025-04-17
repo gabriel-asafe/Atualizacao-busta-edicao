@@ -5,6 +5,7 @@ from django.contrib.auth import login
 from django.contrib.auth import logout
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -13,6 +14,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView
 from django.views.generic import DetailView
+from django.views.generic import ListView
 from django.views.generic import RedirectView
 from django.views.generic.base import logger
 
@@ -120,7 +122,7 @@ class AgenteCreateView(CreateView):
         return kwargs
 
     def get_success_url(self) -> str:
-        return reverse_lazy("usuario:detail")
+        return reverse_lazy("usuario:agente_create")
 
     def form_valid(self, form):
         try:
@@ -139,3 +141,19 @@ class AgenteCreateView(CreateView):
                 "Cadastro de agente falhou. Tente novamente",
             )
         return HttpResponseRedirect(self.get_success_url())
+
+
+class AgenteListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = User
+    template_name = "usuario/agente_list.html"
+    context_object_name = "agentes"
+    paginate_by = 10
+    permission_required = ("usuario.view_agente", "usuario.add_agente")
+
+    def get_queryset(self):
+        user = get_safe_user(self.request)
+        return Agente.objects.filter(cliente=user.cliente)

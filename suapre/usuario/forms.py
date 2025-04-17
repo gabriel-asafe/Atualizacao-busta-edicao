@@ -121,10 +121,19 @@ class AgenteForm(forms.ModelForm):
         senha = self.cleaned_data["cpf"]
         grupo = self.cleaned_data["grupo"]
 
+        parts = agente.nome.strip().split()
+        tamanho_nome = 2
+        if len(parts) >= tamanho_nome:
+            first_name, *_, last_name = parts
+        else:
+            first_name = parts[0]
+            last_name = ""
+
         user = User.objects.create_user(
             username=username,
             password=senha,
-            first_name=agente.nome,
+            first_name=first_name,
+            last_name=last_name,
         )
         user.groups.add(grupo)
 

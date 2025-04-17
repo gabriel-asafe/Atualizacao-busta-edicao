@@ -3,6 +3,7 @@ from enum import Enum
 
 class GroupEnum(Enum):
     GESTOR = ("gestor", "Gestor")
+    FINANCEIRO = ("financeiro", "Financeiro")
     SECRETARIO = ("secretario", "Secretário")
     COMPRAS = ("compras", "Compras")
     CONTABILIDADE = ("contabilidade", "Contabilidade")

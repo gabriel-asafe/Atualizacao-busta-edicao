@@ -181,6 +181,7 @@ CONTABILIDADE = [
 
 GROUP_PERMISSIONS = {
     GroupEnum.GESTOR.value: MASTER,
+    GroupEnum.FINANCEIRO.value: MASTER,
     GroupEnum.SECRETARIO.value: MASTER,
     GroupEnum.COMPRAS.value: COMPRAS,
     GroupEnum.CONTABILIDADE.value: CONTABILIDADE,
