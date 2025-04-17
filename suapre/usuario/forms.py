@@ -1,10 +1,6 @@
-import random
-import string
-
 from django import forms
 from django.contrib.auth.models import Group
 from django.db import transaction
-from django.utils import timezone
 
 from suapre.financeiro.models import FundoMunicipal
 
@@ -13,8 +9,22 @@ from .models import User
 
 
 class AgenteForm(forms.ModelForm):
+    username = forms.Field(
+        required=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+        label="Usuário",
+    )
     fundo = forms.ModelChoiceField(
-        queryset=FundoMunicipal.objects.all(),
+        queryset=FundoMunicipal.objects.none(),
         required=False,
         widget=forms.Select(
             attrs={
@@ -46,10 +56,20 @@ class AgenteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.cliente = kwargs.pop("cliente")
         super().__init__(*args, **kwargs)
+        self.fields["fundo"].queryset = FundoMunicipal.objects.filter(
+            cliente=self.cliente,
+        )
 
     class Meta:
         model = Agente
-        fields = ["nome", "cpf", "data_nascimento", "fundo"]
+        fields = [
+            "username",
+            "nome",
+            "cpf",
+            "data_nascimento",
+            "fundo",
+            "grupo",
+        ]
         widgets = {
             "nome": forms.TextInput(
                 attrs={
@@ -84,17 +104,20 @@ class AgenteForm(forms.ModelForm):
             ),
         }
 
-    def generate_username(self, cliente_nome: str) -> str:
-        base = cliente_nome[:3].lower()
-        rand_suffix = "".join(random.choices(string.digits, k=3))  # noqa: S311
-        timestamp = timezone.now().strftime("%H%M%S")
-        return f"{base}{rand_suffix}{timestamp}"
+    def clean_username(self):
+        username = self.cleaned_data.get("username")
+        if User.objects.filter(
+            username=username,
+        ).exists():
+            error = "Usuário já está em uso"
+            raise forms.ValidationError(error)
+        return username
 
     @transaction.atomic
     def save(self, commit=True):
         agente = super().save(commit=False)
 
-        username = self.generate_username(self.cliente.municipio)
+        username = self.cleaned_data["username"]
         senha = self.cleaned_data["cpf"]
         grupo = self.cleaned_data["grupo"]
 
