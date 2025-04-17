@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Alterar Nome de Usuário
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-lg mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Alterar Nome de Usuário</h1>
+    {% if error %}
+      <div class="px-4 py-3 rounded-lg shadow-md text-white bg-red-500 mb-4">
+        <p>{{ error }}</p>
+      </div>
+    {% endif %}
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+      <div class="space-y-4">
+        <div>
+          <label for="new_username" class="block text-sm font-medium text-gray-700">Novo Nome de Usuário</label>
+          <input type="text"
+                 id="new_username"
+                 name="new_username"
+                 required
+                 class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+        </div>
+        <div>
+          <label for="confirm_username"
+                 class="block text-sm font-medium text-gray-700">Confirmar Nome de Usuário</label>
+          <input type="text"
+                 id="confirm_username"
+                 name="confirm_username"
+                 required
+                 class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+        </div>
+      </div>
+      <!-- Ações -->
+      <div class="flex flex-col md:flex-row justify-end mt-6 gap-2">
+        <a href="{% url 'usuario:detail' %}"
+           class="w-full md:w-auto text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Cancelar
+        </a>
+        <button type="submit"
+                class="w-full md:w-auto bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock content %}

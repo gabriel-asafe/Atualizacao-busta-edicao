@@ -157,3 +157,38 @@ class AgenteListView(
     def get_queryset(self):
         user = get_safe_user(self.request)
         return Agente.objects.filter(cliente=user.cliente)
+
+
+class ChangeUsernameView(LoginRequiredMixin, View):
+    template_name = "usuario/change_username.html"
+
+    def get(self, request, *args, **kwargs):
+        return render(request, self.template_name)
+
+    def post(self, request, *args, **kwargs):
+        new_username = request.POST.get("new_username")
+        confirm_username = request.POST.get("confirm_username")
+
+        if new_username != confirm_username:
+            return render(
+                request,
+                self.template_name,
+                {
+                    "error": "Os nomes de usuário não coincidem",
+                },
+            )
+
+        if User.objects.filter(username=new_username).exists():
+            return render(
+                request,
+                self.template_name,
+                {
+                    "error": "Este nome de usuário já está em uso",
+                },
+            )
+
+        user = get_safe_user(request)
+        user.username = new_username
+        user.save()
+        messages.success(request, "Nome de usuário alterado com sucesso")
+        return redirect("usuario:detail")
