@@ -147,7 +147,7 @@ class FonteReceita(models.Model):
     )
     nome = models.CharField(max_length=255)
     sigla = models.CharField(max_length=10)
-    codigo = models.IntegerField()
+    codigo = models.IntegerField(blank=True, null=True)
     descricao = models.TextField(blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
