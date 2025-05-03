@@ -176,6 +176,10 @@ CONTABILIDADE = [
     ("financeiro", "add_retencaofonte"),
     ("financeiro", "delete_retencaofonte"),
     ("financeiro", "change_retencaofonte"),
+    ("financeiro", "add_empenho"),
+    ("financeiro", "change_empenho"),
+    ("financeiro", "delete_empenho"),
+    ("financeiro", "view_empenho"),
 ]
 
 
