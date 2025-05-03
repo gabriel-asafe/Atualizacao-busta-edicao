@@ -228,11 +228,6 @@ class ContaBancaria(models.Model):
                 condition=Q(status="ativo"),
             ),
             models.UniqueConstraint(
-                fields=["cliente", "fundo_municipal"],
-                name="unique_cliente_fundomunicipal_ativo",
-                condition=Q(status="ativo") & ~Q(fundo_municipal=None),
-            ),
-            models.UniqueConstraint(
                 fields=["cliente", "fonte_receita"],
                 name="unique_cliente_fontereceita_ativo",
                 condition=Q(status="ativo") & ~Q(fonte_receita=None),
