@@ -23,7 +23,7 @@
         </div>
       </div>
     </div>
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" id="form">
       {% csrf_token %}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 mb-6">
         <div>
@@ -91,10 +91,16 @@
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
-          Salvar
-        </button>
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200"
+                id="submitButton">Salvar</button>
       </div>
     </form>
   </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
+    });
+  </script>
 {% endblock content %}

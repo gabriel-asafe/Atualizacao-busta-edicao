@@ -27,7 +27,7 @@
         </div>
       </div>
     </div>
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" id="form">
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="px-4 py-3 rounded-lg shadow-md text-white bg-red-500">
@@ -104,9 +104,8 @@
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
-          Salvar
-        </button>
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200"
+                id="submitButton">Salvar</button>
       </div>
     </form>
   </div>
@@ -121,6 +120,12 @@
         bubbles: true
       });
       valorInput.dispatchEvent(event);
+    });
+
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
     });
   </script>
 {% endblock content %}

@@ -3,7 +3,7 @@
 {% block content %}
   <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Cadastrar Liquidação</h1>
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" id="form">
       {% csrf_token %}
       <!-- Dados da Liquidação -->
       {% if form.non_field_errors %}
@@ -93,9 +93,8 @@
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer">
-          Salvar
-        </button>
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer"
+                id="submitButton">Salvar</button>
       </div>
     </form>
   </div>
@@ -216,6 +215,12 @@
     document.addEventListener('DOMContentLoaded', function() {
       updateRemoveButtons();
       attachRemoveEvents();
+    });
+
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
     });
   </script>
 {% endblock content %}

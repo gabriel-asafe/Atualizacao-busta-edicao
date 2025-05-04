@@ -3,7 +3,7 @@
 {% block content %}
   <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Nova Conta Bancária</h1>
-    <form method="post">
+    <form method="post" id="form">
       {% csrf_token %}
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
         <div>
@@ -57,10 +57,16 @@
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer">
-          Salvar
-        </button>
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer"
+                id="submitButton">Salvar</button>
       </div>
     </form>
   </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
+    });
+  </script>
 {% endblock content %}

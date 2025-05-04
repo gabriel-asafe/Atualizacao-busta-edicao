@@ -7,7 +7,7 @@
   <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Nova Fonte de Receita</h1>
     <!-- Formulário -->
-    <form method="post" class="space-y-6">
+    <form method="post" class="space-y-6" id="form">
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">
@@ -34,10 +34,16 @@
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
-          Salvar
-        </button>
+                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg cursor-pointer"
+                id="submitButton">Salvar</button>
       </div>
     </form>
   </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
+    });
+  </script>
 {% endblock content %}
