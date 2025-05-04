@@ -1954,3 +1954,78 @@ class RetencaoFonteCreateView(
                 "pk": self.liquidacao.pk,
             },
         )
+
+
+class TransacaoFinanceiraListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = TransacaoFinanceira
+    template_name = "financeiro/transacao_financeira_list.html"
+    context_object_name = "transacoes"
+    permission_required = ("financeiro.view_transacaofinanceira",)
+    paginate_by = 10
+
+    def get_queryset(self):
+        conta_bancaria = get_object_or_404(
+            ContaBancaria,
+            pk=self.kwargs["conta_pk"],
+            cliente=get_safe_user(self.request).cliente,
+        )
+        return TransacaoFinanceira.objects.filter(
+            conta_bancaria=conta_bancaria,
+            cliente=get_safe_user(self.request).cliente,
+        ).order_by("-data_transacao")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["conta_bancaria"] = get_object_or_404(
+            ContaBancaria,
+            pk=self.kwargs["conta_pk"],
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+        # Calculate total values
+        transacoes = self.get_queryset()
+        context["total_entradas"] = (
+            transacoes.filter(tipo="entrada").aggregate(
+                total=Sum("valor"),
+            )["total"]
+            or 0
+        )
+        context["total_saidas"] = (
+            transacoes.filter(tipo="saida").aggregate(
+                total=Sum("valor"),
+            )["total"]
+            or 0
+        )
+
+        # Group transactions by revenue source
+        transacoes_por_fonte = {}
+        for transacao in transacoes.filter(tipo="entrada"):
+            for receita in transacao.receitas.all():
+                fonte = receita.fonte.nome
+                if fonte not in transacoes_por_fonte:
+                    transacoes_por_fonte[fonte] = 0
+                transacoes_por_fonte[fonte] += receita.valor
+
+        context["transacoes_por_fonte"] = transacoes_por_fonte
+
+        return context
+
+
+class TransacaoFinanceiraDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = TransacaoFinanceira
+    template_name = "financeiro/transacao_financeira_detail.html"
+    context_object_name = "transacao"
+    permission_required = ("financeiro.view_transacaofinanceira",)
+
+    def get_queryset(self):
+        return TransacaoFinanceira.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Detalhes da Transação Financeira
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-5xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 w-full md:w-auto text-center md:text-left">
+        Detalhes da Transação Financeira
+      </h1>
+      <div class="mt-4 flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+        <a href="{% url 'financeiro:transacao_financeira_list' transacao.conta_bancaria.pk %}"
+           class="text-center bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 w-full sm:w-full md:w-auto">
+          Voltar para Lista
+        </a>
+      </div>
+    </div>
+    <div class="bg-gray-100 rounded-lg p-6 mb-8">
+      <h2 class="text-lg font-medium text-gray-700 mb-6">Informações da Transação</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div class="text-gray-700">
+          <span class="font-semibold">Conta Bancária:</span> {{ transacao.conta_bancaria.banco }} - {{ transacao.conta_bancaria.numero_conta }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Exercício:</span> {{ transacao.exercicio.ano }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Tipo:</span>
+          <span class="{% if transacao.tipo == 'entrada' %}text-green-600{% else %}text-red-600{% endif %}">
+            {{ transacao.get_tipo_display }}
+          </span>
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Valor:</span> R$ {{ transacao.valor|floatformat:2 }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Data:</span> {{ transacao.data_transacao|date:"d/m/Y" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Status:</span> {{ transacao.get_status_display }}
+        </div>
+        <div class="text-gray-700 col-span-2">
+          <span class="font-semibold">Descrição:</span> {{ transacao.descricao }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Criada em:</span> {{ transacao.criado_em|date:"d/m/Y H:i" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Atualizada em:</span> {{ transacao.atualizado_em|date:"d/m/Y H:i" }}
+        </div>
+      </div>
+    </div>
+    {% if transacao.receitas.exists %}
+      <div class="bg-gray-100 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Receitas Vinculadas</h2>
+        <div class="space-y-4 mt-4">
+          {% for receita in transacao.receitas.all %}
+            <div class="bg-white shadow-sm rounded-lg p-4">
+              <p class="text-gray-700">
+                <span class="font-semibold">Fonte:</span> {{ receita.fonte.nome }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Valor:</span> R$ {{ receita.valor|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Data de Recebimento:</span> {{ receita.data_recebimento|date:"d/m/Y" }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Status:</span> {{ receita.get_status_display }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if transacao.pagamentos.exists %}
+      <div class="bg-gray-100 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Pagamentos Vinculados</h2>
+        <div class="space-y-4 mt-4">
+          {% for pagamento in transacao.pagamentos.all %}
+            <div class="bg-white shadow-sm rounded-lg p-4">
+              <p class="text-gray-700">
+                <span class="font-semibold">Despesa:</span> {{ pagamento.despesa.descricao }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Valor Pago:</span> R$ {{ pagamento.valor_pago|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Valor Retido:</span> R$ {{ pagamento.valor_retido|floatformat:2 }}
+              </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Data de Pagamento:</span> {{ pagamento.data_pagamento|date:"d/m/Y" }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock content %}

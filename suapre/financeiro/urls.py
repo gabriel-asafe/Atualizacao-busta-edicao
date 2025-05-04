@@ -54,6 +54,8 @@ from .views import TipoRetencaoFonteDetailView
 from .views import TipoRetencaoFonteListView
 from .views import TipoRetencaoFontePercentualApiView
 from .views import TipoRetencaoFonteUpdateView
+from .views import TransacaoFinanceiraDetailView
+from .views import TransacaoFinanceiraListView
 from .views import vincular_fundo_municipal_a_conta_bancaria
 
 app_name = "financeiro"
@@ -141,6 +143,16 @@ urlpatterns = [
         "conta-bancaria/<int:pk>/",
         ContaBancariaDetailView.as_view(),
         name="conta_bancaria_detail",
+    ),
+    path(
+        "conta-bancaria/<int:conta_pk>/transacoes/",
+        TransacaoFinanceiraListView.as_view(),
+        name="transacao_financeira_list",
+    ),
+    path(
+        "transacao/<int:pk>/",
+        TransacaoFinanceiraDetailView.as_view(),
+        name="transacao_financeira_detail",
     ),
     path("receitas/novo/", ReceitaCreateView.as_view(), name="receita_create"),
     path("receitas/", ReceitaListView.as_view(), name="receitas_list"),
