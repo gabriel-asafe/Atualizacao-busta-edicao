@@ -220,6 +220,9 @@ class ContaBancariaForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
+        self.fields[
+            "fundo_municipal"
+        ].queryset = FundoMunicipal.objects.filter(cliente=cliente)
 
 
 class FonteReceitaForm(forms.ModelForm):
