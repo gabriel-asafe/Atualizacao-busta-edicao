@@ -197,17 +197,6 @@ class ContaBancaria(models.Model):
         blank=True,
         null=True,
     )
-    fonte_receita = models.ForeignKey(
-        FonteReceita,
-        on_delete=models.CASCADE,
-        blank=True,
-        null=True,
-    )
-    fontes_receita = models.ManyToManyField(
-        FonteReceita,
-        related_name="contas_bancarias",
-        blank=True,
-    )
     e_receita_vinculada = models.BooleanField(
         default=False,
         verbose_name="É Receita Vinculada",
@@ -217,6 +206,11 @@ class ContaBancaria(models.Model):
         max_length=10,
         choices=FUNDO_MUNICIPAL_STATUS_CHOICES,
         default="ativo",
+    )
+    fontes_receita = models.ManyToManyField(
+        FonteReceita,
+        related_name="contas_bancarias",
+        blank=True,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
