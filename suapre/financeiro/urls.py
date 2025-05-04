@@ -3,6 +3,7 @@ from django.urls import path
 from .views import AditivoContratoCreateView
 from .views import ContaBancariaCreateView
 from .views import ContaBancariaDetailView
+from .views import ContaBancariaFonteReceitaView
 from .views import ContaBancariaListView
 from .views import ContratoCreateView
 from .views import ContratoDetailApiView
@@ -53,7 +54,6 @@ from .views import TipoRetencaoFonteDetailView
 from .views import TipoRetencaoFonteListView
 from .views import TipoRetencaoFontePercentualApiView
 from .views import TipoRetencaoFonteUpdateView
-from .views import vincular_fonte_receita_a_conta_bancaria
 from .views import vincular_fundo_municipal_a_conta_bancaria
 
 app_name = "financeiro"
@@ -200,9 +200,9 @@ urlpatterns = [
         name="fonte_receita_autocomplete",
     ),
     path(
-        "contas-bancarias/<int:pk>/vincular-fonte-receita",
-        vincular_fonte_receita_a_conta_bancaria,
-        name="vincular_fonte_receita_a_conta_bancaria",
+        "contas-bancarias/<int:pk>/fontes-receita",
+        ContaBancariaFonteReceitaView.as_view(),
+        name="conta_bancaria_fonte_receita",
     ),
     path(
         "contas-bancarias/<int:pk>/vincular-fundo-municipal",

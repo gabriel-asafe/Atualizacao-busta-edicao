@@ -10,7 +10,6 @@ from django.db import transaction
 from suapre.cliente.models import Cliente
 from suapre.financeiro.models import ContaBancaria
 from suapre.financeiro.models import Exercicio
-from suapre.financeiro.models import FonteReceita
 from suapre.financeiro.models import Receita
 from suapre.financeiro.models import TransacaoFinanceira
 
@@ -251,30 +250,43 @@ def get_or_raise(model, pk):
 
 
 @shared_task
-def conciliar_receitas(cliente_id, fonte_id, conta_id):
+def conciliar_receitas(cliente_id, conta_id):
     cliente = get_or_raise(Cliente, cliente_id)
-    fonte = get_or_raise(FonteReceita, fonte_id)
     conta = get_or_raise(ContaBancaria, conta_id)
 
-    nao_conciliadas = Receita.objects.filter(
-        cliente=cliente,
-        fonte=fonte,
-        status="nao_conciliada",
-    )
+    fontes = conta.fontes_receita.all()
+    if not fontes:
+        msg = (
+            f"[conciliar_receitas] ContaBancaria (id={conta.pk}) do cliente "
+            f"(id={cliente.pk}) "
+            "não possui fontes de receita vinculadas.",
+        )
+        logger.warning(
+            msg,
+        )
+        return
+
     with transaction.atomic():
-        for receita in nao_conciliadas:
-            t = TransacaoFinanceira.objects.create(
+        for fonte in fontes:
+            nao_conciliadas = Receita.objects.filter(
                 cliente=cliente,
-                exercicio=receita.exercicio,
-                conta_bancaria=conta,
-                tipo="entrada",
-                descricao=f"Entrada de receita da fonte {fonte.nome}",
-                valor=receita.valor,
-                data_transacao=receita.data_recebimento,
-                status="realizado",
+                fonte=fonte,
+                status="nao_conciliada",
             )
-            conta.saldo_atual += receita.valor
-            conta.save()
-            receita.transacao = t
-            receita.status = "arrecadada"
-            receita.save()
+            for receita in nao_conciliadas:
+                t = TransacaoFinanceira.objects.create(
+                    cliente=cliente,
+                    exercicio=receita.exercicio,
+                    conta_bancaria=conta,
+                    tipo="entrada",
+                    descricao=f"Entrada de receita da fonte {fonte.nome}",
+                    valor=receita.valor,
+                    data_transacao=receita.data_recebimento,
+                    status="realizado",
+                )
+                conta.saldo_atual += receita.valor
+                receita.transacao = t
+                receita.status = "arrecadada"
+
+                receita.save()
+        conta.save()

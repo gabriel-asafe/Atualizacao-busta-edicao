@@ -28,7 +28,6 @@ from .models import Receita
 from .models import RetencaoFonte
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
-from .tasks import conciliar_receitas
 
 
 class ExercicioForm(forms.ModelForm):
@@ -126,20 +125,10 @@ class FornecedorForm(forms.ModelForm):
 
 
 class ContaBancariaForm(forms.ModelForm):
-    fonte_receita = forms.ModelChoiceField(
-        queryset=FonteReceita.objects.none(),
-        empty_label="Selecione uma fonte",
-        widget=AutocompleteWidget(
-            reverse_lazy("financeiro:fonte_receita_autocomplete"),
-        ),
-        required=False,
-    )
-
     class Meta:
         model = ContaBancaria
         fields = [
             "fundo_municipal",
-            "fonte_receita",
             "banco",
             "agencia",
             "numero_conta",
@@ -150,7 +139,6 @@ class ContaBancariaForm(forms.ModelForm):
         localized_fields = ("saldo_atual",)
         labels = {
             "fundo_municipal": "Fundo Municipal",
-            "fonte_receita": "Fonte de Receita",
             "agencia": "Agência",
             "numero_conta": "Número da Conta",
             "descricao": "Descrição",
@@ -232,22 +220,6 @@ class ContaBancariaForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
-        self.fields["fonte_receita"].queryset = FonteReceita.objects.filter(
-            cliente=cliente,
-        )
-
-    def save(self, commit=True):
-        if not commit:
-            return super().save(commit=False)
-
-        obj = super().save(commit=True)
-        if obj.fonte_receita:
-            conciliar_receitas.delay(
-                obj.cliente.pk,
-                obj.fonte_receita.pk,
-                obj.pk,
-            )
-        return obj
 
 
 class FonteReceitaForm(forms.ModelForm):
@@ -1565,16 +1537,31 @@ class PagamentoAnexoForm(forms.Form):
     )
 
 
-class ContaBancariaVinculoFonteReceitaForm(forms.Form):
+class ContaBancariaFonteReceitaForm(forms.Form):
     fonte_receita = forms.ModelChoiceField(
         queryset=FonteReceita.objects.none(),
         empty_label="Selecione uma fonte",
-        widget=AutocompleteWidget(
-            reverse_lazy("financeiro:fonte_receita_autocomplete"),
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
         ),
         required=True,
         label="Fonte de Receita",
     )
+
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        if cliente:
+            self.fields[
+                "fonte_receita"
+            ].queryset = FonteReceita.objects.filter(cliente=cliente)
 
 
 class ContaBancariaVinculoFundoMunicipalForm(forms.Form):

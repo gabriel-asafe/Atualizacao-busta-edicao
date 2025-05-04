@@ -200,9 +200,13 @@ class ContaBancaria(models.Model):
     fonte_receita = models.ForeignKey(
         FonteReceita,
         on_delete=models.CASCADE,
-        related_name="contas_bancarias",
         blank=True,
         null=True,
+    )
+    fontes_receita = models.ManyToManyField(
+        FonteReceita,
+        related_name="contas_bancarias",
+        blank=True,
     )
     e_receita_vinculada = models.BooleanField(
         default=False,
@@ -227,17 +231,10 @@ class ContaBancaria(models.Model):
                 name="unique_cliente_banco_agencia_numeroconta_ativo",
                 condition=Q(status="ativo"),
             ),
-            models.UniqueConstraint(
-                fields=["cliente", "fonte_receita"],
-                name="unique_cliente_fontereceita_ativo",
-                condition=Q(status="ativo") & ~Q(fonte_receita=None),
-            ),
         ]
 
     def __str__(self):
         txt = f"{self.banco} - {self.numero_conta}"
-        if self.descricao:
-            txt += f" - {self.descricao}"
         if self.fundo_municipal:
             txt += f" - {self.fundo_municipal}"
         return txt

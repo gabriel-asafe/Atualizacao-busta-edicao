@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Fontes de Receita para {{ conta }}
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Fontes de Receita para {{ conta }}</h1>
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {{ formset.management_form }}
+      <div class="relative">
+        <div class="overflow-visible">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col"
+                    class="w-1 whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Marcar para Exclusão
+                </th>
+                <th scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Fonte de Receita
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200" id="formset-container">
+              {% for form in formset %}
+                <tr class="form-row">
+                  <td class="w-1 whitespace-nowrap px-4 py-4 cursor-pointer hover:bg-gray-50"
+                      onclick="this.querySelector('input[type=checkbox]').click()">
+                    <div class="flex items-center space-x-2">
+                      <label class="flex items-center space-x-2 w-full">{{ form.DELETE }}</label>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="relative">
+                      {{ form.fonte_receita }}
+                      {% if form.fonte_receita.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.fonte_receita.errors }}</div>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="flex justify-between items-center">
+        <button type="button"
+                class="add-row px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition duration-200 flex items-center cursor-pointer">
+          <i class="fas fa-plus mr-2"></i>
+          Adicionar Nova Fonte de Receita
+        </button>
+        <div class="flex space-x-4">
+          <a href="{% url 'financeiro:conta_bancaria_detail' pk=conta.pk %}"
+             class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-200 cursor-pointer">
+            Cancelar
+          </a>
+          <button type="submit"
+                  class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition duration-200 cursor-pointer">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const container = document.getElementById('formset-container');
+      const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+      let formCount = parseInt(totalForms.value);
+
+      function updateFormIndexes() {
+        const rows = container.querySelectorAll('.form-row');
+        rows.forEach((row, index) => {
+          const inputs = row.querySelectorAll('input, select');
+          inputs.forEach(input => {
+            if (input.name) {
+              input.name = input.name.replace(/-\d+-/, `-${index}-`);
+              input.id = input.id.replace(/-\d+-/, `-${index}-`);
+            }
+          });
+        });
+        totalForms.value = rows.length;
+      }
+
+      document.querySelector('.add-row').addEventListener('click', function(e) {
+        e.preventDefault();
+        const newRow = container.querySelector('.form-row').cloneNode(true);
+        const inputs = newRow.querySelectorAll('input, select');
+        inputs.forEach(input => {
+          if (input.name) {
+            input.name = input.name.replace(/-\d+-/, `-${formCount}-`);
+            input.id = input.id.replace(/-\d+-/, `-${formCount}-`);
+            input.value = '';
+            if (input.type === 'checkbox') {
+              input.checked = false;
+            }
+          }
+        });
+        container.appendChild(newRow);
+        formCount++;
+        updateFormIndexes();
+      });
+    });
+  </script>
+{% endblock content %}

@@ -30,8 +30,8 @@ from suapre.comum.views import AutocompleteView
 from suapre.usuario.utils import get_safe_user
 
 from .forms import AditivoContratoForm
+from .forms import ContaBancariaFonteReceitaForm
 from .forms import ContaBancariaForm
-from .forms import ContaBancariaVinculoFonteReceitaForm
 from .forms import ContaBancariaVinculoFundoMunicipalForm
 from .forms import ContratoForm
 from .forms import ContratoUpdateForm
@@ -1326,43 +1326,123 @@ class FonteReceitaAutocompleteView(
     permission_required = ("financeiro.view_fontereceita",)
 
 
-@login_required
-@permission_required(
-    ("financeiro.change_contabancaria", "financeiro.change_fontereceita"),
-)
-def vincular_fonte_receita_a_conta_bancaria(request, pk):
-    conta = get_object_or_404(ContaBancaria, cliente=request.cliente, pk=pk)
+class ContaBancariaFonteReceitaView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    TemplateView,
+):
+    template_name = "financeiro/conta_bancaria_fonte_receita.html"
+    permission_required = (
+        "financeiro.change_contabancaria",
+        "financeiro.change_fontereceita",
+    )
 
-    if conta.fonte_receita:
-        return redirect("financeiro:conta_bancaria_detail", pk=pk)
+    def get_object(self):
+        return get_object_or_404(
+            ContaBancaria,
+            cliente=self.request.cliente,
+            pk=self.kwargs["pk"],
+        )
 
-    if request.method == "POST":
-        form = ContaBancariaVinculoFonteReceitaForm(request.POST)
-        if form.is_valid():
-            conta.fonte_receita = form.cleaned_data.get("fonte_receita")
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        conta = self.get_object()
+        context["conta"] = conta
+
+        # Create formset with initial data
+        contabancariafontereceitaformset = formset_factory(
+            ContaBancariaFonteReceitaForm,
+            extra=1,
+            can_delete=True,
+        )
+
+        if self.request.method == "POST":
+            formset = contabancariafontereceitaformset(
+                self.request.POST,
+                form_kwargs={"cliente": self.request.cliente},
+            )
+            context["formset"] = formset
+        else:
+            initial_data = [
+                {"fonte_receita": fonte.pk}
+                for fonte in conta.fontes_receita.all()
+            ]
+            formset = contabancariafontereceitaformset(
+                initial=initial_data,
+                form_kwargs={"cliente": self.request.cliente},
+            )
+            context["formset"] = formset
+
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data()
+        formset = context["formset"]
+
+        if formset.is_valid():
+            # Check for duplicate fontes and existing vinculations
+            fontes = []
+            conta = self.get_object()
+            for form in formset:
+                if form.cleaned_data and not form.cleaned_data.get(
+                    "DELETE",
+                    False,
+                ):
+                    fonte = form.cleaned_data["fonte_receita"]
+
+                    # Check for duplicates in the formset
+                    if fonte in fontes:
+                        form.add_error(
+                            "fonte_receita",
+                            (
+                                "Esta fonte de receita já "
+                                "foi selecionada em outro campo"
+                            ),
+                        )
+                        return self.render_to_response(context)
+
+                    # Check if fonte is already linked to another conta
+                    if (
+                        fonte.contas_bancarias.exists()
+                        and not fonte.contas_bancarias.filter(
+                            pk=conta.pk,
+                        ).exists()
+                    ):
+                        form.add_error(
+                            "fonte_receita",
+                            (
+                                "Esta fonte de receita já está "
+                                "vinculada a outra conta bancária"
+                            ),
+                        )
+                        return self.render_to_response(context)
+
+                    fontes.append(fonte)
+
+            # Clear existing fontes
+            conta.fontes_receita.clear()
+
+            # Add new fontes
+            for fonte in fontes:
+                conta.fontes_receita.add(fonte)
+
             conta.save()
+
             conciliar_receitas.delay(
-                request.cliente.pk,
-                conta.fonte_receita.pk,
+                self.request.cliente.pk,
                 conta.pk,
             )
             messages.success(
-                request,
-                "Fonte de receita vinculada com sucesso",
+                self.request,
+                "Fontes de receita vinculadas com sucesso",
             )
-            return redirect("financeiro:conta_bancaria_detail", pk=pk)
-        messages.error(
-            request,
-            "Erro ao vincular fonte de receita. Verifique os dados",
-        )
-    else:
-        form = ContaBancariaVinculoFonteReceitaForm()
+            return redirect("financeiro:conta_bancaria_detail", pk=conta.pk)
 
-    return render(
-        request,
-        "financeiro/conta_bancaria_vincular_fonte_receita.html",
-        {"conta": conta, "form": form},
-    )
+        messages.error(
+            self.request,
+            "Erro ao vincular fontes de receita. Verifique os dados",
+        )
+        return self.render_to_response(context)
 
 
 @login_required
