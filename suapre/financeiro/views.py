@@ -189,7 +189,9 @@ class EmentarioDespesaListView(
     permission_required = ("financeiro.view_ementariodespesa",)
 
     def get_queryset(self):
-        return EmentarioDespesa.objects.filter(cliente=self.request.cliente)
+        return EmentarioDespesa.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class EmentarioDespesaUploadView(
@@ -247,7 +249,9 @@ class EmentarioDespesaDetailView(
     permission_required = ("financeiro.view_ementariodespesa",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class FonteReceitaListView(
@@ -263,7 +267,9 @@ class FonteReceitaListView(
 
     def get_queryset(self):
         term = self.request.GET.get("search", "").strip()
-        queryset = FonteReceita.objects.filter(cliente=self.request.cliente)
+        queryset = FonteReceita.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
         if term:
             query = Q(nome__icontains=term) | Q(sigla__icontains=term)
@@ -285,7 +291,7 @@ class FonteReceitaCreateView(
     permission_required = ("financeiro.add_fontereceita",)
 
     def form_valid(self, form):
-        form.instance.cliente = self.request.cliente
+        form.instance.cliente = get_safe_user(self.request).cliente
         return super().form_valid(form)
 
 
@@ -341,7 +347,7 @@ class ContratoCreateView(
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
 
@@ -356,7 +362,9 @@ class ContratoDetailView(
     permission_required = ("financeiro.view_contrato",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -403,7 +411,9 @@ class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("financeiro.view_despesa",)
 
     def get_queryset(self):
-        return Despesa.objects.filter(cliente=self.request.cliente)
+        return Despesa.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class LiquidacaoListView(
@@ -637,7 +647,9 @@ class EmpenhoDetailView(
     permission_required = ("financeiro.view_empenho",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -658,7 +670,7 @@ class EmpenhoListView(
 
     def get_queryset(self):
         queryset = self.model.objects.filter(
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
 
         # Se despesa_id foi fornecido, filtra por essa despesa
@@ -691,7 +703,9 @@ class DespesaDetailView(
     permission_required = ("financeiro.view_despesa",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class FornecedorDetailView(
@@ -705,7 +719,9 @@ class FornecedorDetailView(
     permission_required = ("financeiro.view_fornecedor",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -727,7 +743,9 @@ class ContaBancariaDetailView(
     permission_required = ("financeiro.view_contabancaria",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -745,7 +763,7 @@ class ReceitaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("financeiro.view_receita",)
 
     def get_queryset(self):
-        cliente = self.request.cliente
+        cliente = get_safe_user(self.request).cliente
         return Receita.objects.filter(cliente=cliente).order_by("-criado_em")
 
     def get_context_data(self, **kwargs):
@@ -765,7 +783,9 @@ class ReceitaDetailView(
     permission_required = ("financeiro.view_receita",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class EmentarioDespesaUpdateView(
@@ -778,12 +798,12 @@ class EmentarioDespesaUpdateView(
 
     def get(self, request, codigo, exercicio_pk):
         exercicio = Exercicio.objects.get(
-            cliente=request.cliente,
+            cliente=get_safe_user(request).cliente,
             pk=exercicio_pk,
         )
         despesa = get_object_or_404(
             EmentarioDespesa,
-            cliente=request.cliente,
+            cliente=get_safe_user(request).cliente,
             exercicio=exercicio,
             codigo=codigo,
         )
@@ -791,12 +811,12 @@ class EmentarioDespesaUpdateView(
 
     def post(self, request, codigo, exercicio_pk):
         exercicio = Exercicio.objects.get(
-            cliente=request.cliente,
+            cliente=get_safe_user(request).cliente,
             pk=exercicio_pk,
         )
         despesa = get_object_or_404(
             EmentarioDespesa,
-            cliente=request.cliente,
+            cliente=get_safe_user(request).cliente,
             exercicio=exercicio,
             codigo=codigo,
         )
@@ -814,26 +834,26 @@ class EmentarioDespesaDeleteView(
 
     def post(self, request, codigo, exercicio_pk):
         exercicio = Exercicio.objects.get(
-            cliente=request.cliente,
+            cliente=get_safe_user(request).cliente,
             pk=exercicio_pk,
         )
 
         def excluir_com_filhos(request, exercicio, codigo):
             despesa = get_object_or_404(
                 EmentarioDespesa,
-                cliente=request.cliente,
+                cliente=get_safe_user(request).cliente,
                 exercicio=exercicio,
                 codigo=codigo,
             )
             despesas = EmentarioDespesa.objects.filter(
-                cliente=request.cliente,
+                cliente=get_safe_user(request).cliente,
                 exercicio=exercicio,
                 codigo_superior=despesa.codigo,
             )
             for d in despesas:
                 excluir_com_filhos(request, exercicio, d.codigo)
             EmentarioDespesa.objects.filter(
-                cliente=request.cliente,
+                cliente=get_safe_user(request).cliente,
                 exercicio=exercicio,
                 codigo=codigo,
             ).delete()
@@ -855,7 +875,7 @@ class EmentarioDespesaCreateView(
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
 
@@ -905,12 +925,12 @@ class LiquidacaoCreateView(
         self.despesa = get_object_or_404(
             Despesa,
             pk=self.kwargs.get("despesa_id"),
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
         self.empenho = get_object_or_404(
             Empenho,
             pk=self.kwargs.get("empenho_id"),
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
         return super().dispatch(request, *args, **kwargs)
 
@@ -986,7 +1006,9 @@ class LiquidacaoDetailView(
     permission_required = ("financeiro.view_liquidacao",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class FundoMunicipalListView(
@@ -1000,7 +1022,9 @@ class FundoMunicipalListView(
     permission_required = ("financeiro.view_fundomunicipal",)
 
     def get_queryset(self):
-        return FundoMunicipal.objects.filter(cliente=self.request.cliente)
+        return FundoMunicipal.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class FundoMunicipalCreateView(
@@ -1015,7 +1039,7 @@ class FundoMunicipalCreateView(
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
 
@@ -1030,7 +1054,9 @@ class FundoMunicipalDetailView(
     permission_required = ("financeiro.view_fundomunicipal",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1078,7 +1104,7 @@ class EmpenhoLiquidacaoListView(LoginRequiredMixin, View):
         }
 
     def get(self, request, *args, **kwargs):
-        cliente = request.cliente
+        cliente = get_safe_user(request).cliente
 
         data = self.get_queryset(cliente)
         context = {
@@ -1143,7 +1169,7 @@ class ReceitaCreateView(
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -1219,13 +1245,13 @@ class PagamentoCreateView(
         self.liquidacao = get_object_or_404(
             Liquidacao,
             pk=kwargs["pk"],
-            cliente=request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["cliente"] = self.request.cliente
+        kwargs["cliente"] = get_safe_user(self.request).cliente
         kwargs["liquidacao"] = self.liquidacao
         return kwargs
 
@@ -1313,7 +1339,9 @@ class FonteReceitaDetailView(
     permission_required = ("financeiro.view_fontereceita",)
 
     def get_queryset(self):
-        return self.model.objects.filter(cliente=self.request.cliente)
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class FonteReceitaAutocompleteView(
@@ -1340,7 +1368,7 @@ class ContaBancariaFonteReceitaView(
     def get_object(self):
         return get_object_or_404(
             ContaBancaria,
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
             pk=self.kwargs["pk"],
         )
 
@@ -1508,7 +1536,7 @@ class DashboardFinanceiroView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        cliente = self.request.cliente
+        cliente = get_safe_user(self.request).cliente
 
         # Get all exercicios for the dropdown
         context["exercicios"] = Exercicio.objects.filter(
@@ -1803,7 +1831,7 @@ class TipoRetencaoFontePercentualApiView(LoginRequiredMixin, View):
     def get(self, request, pk, *args, **kwargs):
         try:
             tipo = TipoRetencaoFonte.objects.get(
-                cliente=request.cliente,
+                cliente=get_safe_user(request).cliente,
                 pk=pk,
             )
             return JsonResponse(
@@ -1837,7 +1865,7 @@ class FundoMunicipalReceitasView(
         fundo_municipal = get_object_or_404(
             FundoMunicipal,
             pk=self.kwargs["pk"],
-            cliente=self.request.cliente,
+            cliente=get_safe_user(self.request).cliente,
         )
 
         # Get all contas bancarias related to this fundo municipal
