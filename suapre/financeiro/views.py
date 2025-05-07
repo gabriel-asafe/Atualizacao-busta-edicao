@@ -1,6 +1,9 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 import pandas as pd
+import pytz
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import permission_required
@@ -1265,6 +1268,16 @@ class PagamentoCreateView(
             can_delete=True,
         )
 
+        context["valor_total"] = self.liquidacao.valor_liquidado
+        retido = (
+            self.liquidacao.retencaofonte_set.all().aggregate(
+                total=Sum("valor"),
+            )["total"]
+            or 0
+        )
+        context["valor_retido"] = retido
+        context["valor_a_pagar"] = self.liquidacao.valor_liquidado - retido
+
         if self.request.POST:
             context["arquivo_formset"] = anexo_formset(
                 self.request.POST,
@@ -1273,50 +1286,209 @@ class PagamentoCreateView(
             )
         else:
             context["arquivo_formset"] = anexo_formset(prefix="arquivos")
-            context["valor_total"] = self.liquidacao.valor_liquidado
+
+        return context
+
+    def form_valid(self, form):  # noqa: PLR0915, PLR0912, PLR0911, C901
+        context = self.get_context_data()
+        arquivo_formset = context["arquivo_formset"]
+        fontes_receita_data = self.request.POST.getlist("fontes_receita")
+        valores_fontes = {}
+
+        if not arquivo_formset.is_valid():
+            return self.form_invalid(form)
+
+        for fonte_id in fontes_receita_data:
+            valor = self.request.POST.get(f"valor_fonte_{fonte_id}")
+            if valor:
+                tratado = Decimal(valor.replace(".", "").replace(",", "."))
+                valores_fontes[fonte_id] = tratado
+
+        if not valores_fontes:
+            messages.error(
+                self.request,
+                "Fontes para pagamento devem ser informadas",
+            )
+            return self.form_invalid(form)
+
+        conta_bancaria = form.cleaned_data["conta_bancaria"]
+        valor_pago = self.liquidacao.valor_liquidado
+
+        # Verifica se conta bancária tem saldo suficiente na conta
+        if valor_pago > conta_bancaria.saldo_atual:
+            messages.error(
+                self.request,
+                "Saldo insuficiente na conta bancária",
+            )
+            return self.form_invalid(form)
+
+        for fonte_id, valor in valores_fontes.items():
+            if valor <= 0:
+                messages.error(
+                    self.request,
+                    (
+                        "O valor informado para a fonte "
+                        f"{fonte_id} deve ser maior que zero"
+                    ),
+                )
+                return self.form_invalid(form)
+
+        ## Verificação de saldo em fontes de receita
+        total_pagamento = sum(valores_fontes.values())
+        if total_pagamento != valor_pago:
+            messages.error(
+                self.request,
+                "Os valores informados devem ser iguais ao valor a ser pago",
+            )
+            return self.form_invalid(form)
+
+        fontes = FonteReceita.objects.filter(
+            id__in=valores_fontes.keys(),
+        )
+
+        if not fontes:
+            messages.error(
+                self.request,
+                "Fontes informadas indisponíveis",
+            )
+            return self.form_invalid(form)
+
+        # Verifica se cada fonte tem saldo suficiente
+        for pk, valor in valores_fontes.items():
+            fonte = FonteReceita.objects.get(pk=pk)
+            if valor > fonte.saldo:
+                messages.error(
+                    self.request,
+                    f"Saldo insuficiente para a fonte {fonte.nome}",
+                )
+                return self.form_invalid(form)
+
+        # Checar se data de pagamento é futura
+        tz = pytz.timezone("America/Sao_Paulo")
+        now = datetime.now(tz).date()
+        data_pagamento = form.cleaned_data.get("data_pagamento")
+        if data_pagamento and data_pagamento > now:
+            messages.error(
+                self.request,
+                "A data de pagamento não pode ser futura",
+            )
+            return self.form_invalid(form)
+
+        with transaction.atomic():
+            # Preparar dados
+            pagamento = form.save(commit=False)
+            pagamento.valor_pago = valor_pago
+
             retido = (
                 self.liquidacao.retencaofonte_set.all().aggregate(
                     total=Sum("valor"),
                 )["total"]
                 or 0
             )
-            context["valor_retido"] = retido
-            context["valor_a_pagar"] = self.liquidacao.valor_liquidado - retido
+            pagamento.valor_retido = retido
 
-        return context
+            # Aplicar transações
+            conta_bancaria = ContaBancaria.objects.select_for_update().get(
+                pk=conta_bancaria.pk,
+            )
+            if valor_pago > conta_bancaria.saldo_atual:
+                messages.error(
+                    self.request,
+                    "Saldo insuficiente na conta bancária.",
+                )
+                return self.form_invalid(form)
+            conta_bancaria.saldo_atual -= valor_pago
+            conta_bancaria.save()
 
-    def form_valid(self, form):
-        context = self.get_context_data()
-        arquivo_formset = context["arquivo_formset"]
-        if arquivo_formset.is_valid():
-            with transaction.atomic():
-                pagamento = form.save()
-                for arquivo_form in arquivo_formset:
-                    if (
-                        arquivo_form.cleaned_data
-                        and not arquivo_form.cleaned_data.get(
-                            "DELETE",
-                            False,
-                        )
-                    ):
-                        arquivo_file = arquivo_form.cleaned_data.get("arquivo")
-                        descricao = arquivo_form.cleaned_data.get("descricao")
-                        tipo = arquivo_form.cleaned_data.get("tipo")
+            pagamento.save()
 
-                        arquivo_obj = Arquivo(
-                            cliente=pagamento.cliente,
-                            arquivo=arquivo_file,
-                            descricao=descricao,
-                        )
-                        arquivo_obj.save()
+            # Anexos
+            for arquivo_form in arquivo_formset:
+                if (
+                    arquivo_form.cleaned_data
+                    and not arquivo_form.cleaned_data.get("DELETE", False)
+                ):
+                    arquivo_file = arquivo_form.cleaned_data.get("arquivo")
+                    descricao = arquivo_form.cleaned_data.get("descricao")
+                    tipo = arquivo_form.cleaned_data.get("tipo")
 
-                        anexo = PagamentoAnexo(
-                            cliente=pagamento.cliente,
-                            pagamento=pagamento,
-                            arquivo=arquivo_obj,
-                            tipo=tipo,
-                        )
-                        anexo.save()
+                    arquivo_obj = Arquivo(
+                        cliente=pagamento.cliente,
+                        arquivo=arquivo_file,
+                        descricao=descricao,
+                    )
+                    arquivo_obj.save()
+
+                    PagamentoAnexo.objects.create(
+                        cliente=pagamento.cliente,
+                        pagamento=pagamento,
+                        arquivo=arquivo_obj,
+                        tipo=tipo,
+                    )
+
+            # Fontes de receita: atualizar saldos e criar transações
+            for fonte_id, valor in valores_fontes.items():
+                fonte = FonteReceita.objects.select_for_update().get(
+                    pk=fonte_id,
+                )
+                fonte.saldo -= valor
+                fonte.save()
+
+                transacao = TransacaoFinanceira.objects.create(
+                    cliente=pagamento.cliente,
+                    tipo="saida",
+                    descricao=f"Pagamento usando a fonte {fonte.nome}",
+                    exercicio=form.cleaned_data["exercicio"],
+                    conta_bancaria=conta_bancaria,
+                    valor=valor,
+                    data_transacao=data_pagamento,
+                    fonte=fonte,
+                )
+                pagamento.transacoes.add(transacao)
+
+            # Retenções
+            for retencao in self.liquidacao.retencaofonte_set.all():
+                conta_destino = retencao.tipo.conta_bancaria_destino
+                fonte_destino = retencao.tipo.fonte_receita_destino
+
+                TransacaoFinanceira.objects.create(
+                    cliente=self.liquidacao.cliente,
+                    exercicio=form.cleaned_data["exercicio"],
+                    tipo="entrada",
+                    descricao=f"Retenção de fonte {retencao.tipo.nome}",
+                    conta_bancaria=conta_destino,
+                    valor=retencao.valor,
+                    data_transacao=data_pagamento,
+                    fonte=fonte_destino,
+                )
+
+                fonte_destino.saldo += retencao.valor
+                fonte_destino.save()
+                conta_destino.saldo_atual += retencao.valor
+                conta_destino.save()
+
+            # Atualização do status da despesa
+            total_pagamentos = (
+                Pagamento.objects.filter(
+                    despesa=self.liquidacao.despesa,
+                    cliente=self.liquidacao.cliente,
+                ).aggregate(total=Sum("valor_pago"))["total"]
+                or 0
+            )
+
+            if total_pagamentos == self.liquidacao.despesa.valor_total:
+                self.liquidacao.despesa.status = Despesa.Status.PAGA
+                self.liquidacao.despesa.save()
+
+            if self.liquidacao.despesa.contrato:
+                contrato = self.liquidacao.despesa.contrato
+                contrato.saldo += valor_pago
+                contrato.save()
+
+                if contrato.saldo >= contrato.valor_total:
+                    contrato.status = Contrato.Status.PAGO
+                    contrato.save()
+
             messages.success(
                 self.request,
                 "Pagamento foi cadastrado com sucesso",
@@ -1325,7 +1497,6 @@ class PagamentoCreateView(
                 "financeiro:liquidacao_detail",
                 pk=self.liquidacao.pk,
             )
-        return self.form_invalid(form)
 
 
 class FonteReceitaDetailView(
@@ -2057,3 +2228,15 @@ class TransacaoFinanceiraDetailView(
         return TransacaoFinanceira.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+
+def fontes_por_conta_bancaria(request):
+    conta_id = request.GET.get("conta_id")
+    fontes = []
+    if conta_id:
+        try:
+            conta = ContaBancaria.objects.get(pk=conta_id)
+            fontes = conta.fontes_receita.all().values("id", "nome", "saldo")
+        except ContaBancaria.DoesNotExist:
+            pass
+    return JsonResponse(list(fontes), safe=False)

@@ -95,6 +95,10 @@
                 <span class="font-semibold">Conta Bancária Destino:</span>
                 {{ retencao.tipo.conta_bancaria_destino }}
               </p>
+              <p class="text-gray-700">
+                <span class="font-semibold">Fonte de Receita vinculada a retenção:</span>
+                {{ retencao.tipo.fonte_receita_destino }}
+              </p>
             </div>
           {% endfor %}
         </div>
@@ -118,7 +122,11 @@
                   <span class="font-semibold">Valor Retido:</span> R$ {{ pagamento.valor_retido|floatformat:2 }}
                 </p>
                 <p class="text-gray-700">
-                  <span class="font-semibold">Conta Bancária Fonte:</span> {{ pagamento.transacao.conta_bancaria }}
+                  <span class="font-semibold">Origem:</span>
+                  {% for transacao in pagamento.transacoes.all %}
+                    <br />
+                    Banco {{ transacao.conta_bancaria }}, Fonte {{ transacao.fonte }}, Valor {{ transacao.valor }}
+                  {% endfor %}
                 </p>
               </div>
             {% endfor %}

@@ -126,7 +126,10 @@ def registrar_receita(**kwargs):
                 valor=total,
                 data_transacao=data,
                 status="realizado",
+                fonte=fonte,
             )
+            fonte.saldo += total
+            fonte.save()
             conta.saldo_atual += total
             conta.save()
 
@@ -283,7 +286,10 @@ def conciliar_receitas(cliente_id, conta_id):
                     valor=receita.valor,
                     data_transacao=receita.data_recebimento,
                     status="realizado",
+                    fonte=fonte,
                 )
+                fonte.saldo += receita.valor
+                fonte.save()
                 conta.saldo_atual += receita.valor
                 receita.transacao = t
                 receita.status = "arrecadada"

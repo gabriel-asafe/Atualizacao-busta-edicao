@@ -719,78 +719,6 @@ class PagamentoForm(forms.ModelForm):
             cliente=cliente,
         )
 
-    def save(self, commit=True):
-        with transaction.atomic():
-            conta_bancaria = self.cleaned_data["conta_bancaria"]
-            valor_pago = self.liquidacao.valor_liquidado
-
-            transacao = TransacaoFinanceira(
-                cliente=self.despesa.cliente,
-                tipo="saida",
-                descricao=f"Pagamento da despesa {self.despesa.id}",
-                exercicio=self.cleaned_data["exercicio"],
-                conta_bancaria=conta_bancaria,
-                valor=valor_pago,
-                data_transacao=self.cleaned_data["data_pagamento"],
-                status="realizado",
-            )
-
-            pagamento = super().save(commit=False)
-            pagamento.valor_pago = valor_pago
-            retido = (
-                self.liquidacao.retencaofonte_set.all().aggregate(
-                    total=Sum("valor"),
-                )["total"]
-                or 0
-            )
-            pagamento.valor_retido = retido
-            pagamento.transacao = transacao
-
-            if commit:
-                transacao.save()
-
-                conta_bancaria.saldo_atual -= valor_pago
-                conta_bancaria.save()
-
-                pagamento.save()
-
-                for retencao in self.liquidacao.retencaofonte_set.all():
-                    conta_destino = retencao.tipo.conta_bancaria_destino
-                    TransacaoFinanceira.objects.create(
-                        cliente=self.despesa.cliente,
-                        exercicio=self.cleaned_data["exercicio"],
-                        tipo="entrada",
-                        descricao=f"Retenção de fonte {retencao.tipo.nome}",
-                        conta_bancaria=conta_destino,
-                        valor=retencao.valor,
-                        data_transacao=self.cleaned_data["data_pagamento"],
-                    )
-                    conta_destino.saldo_atual += retencao.valor
-                    conta_destino.save()
-
-                total_pagamentos = (
-                    Pagamento.objects.filter(
-                        despesa=self.despesa,
-                        cliente=self.despesa.cliente,
-                    ).aggregate(total=Sum("valor_pago"))["total"]
-                    or 0
-                )
-
-                if total_pagamentos == self.despesa.valor_total:
-                    self.despesa.status = Despesa.Status.PAGA
-                    self.despesa.save()
-
-                if self.despesa.contrato:
-                    contrato = self.despesa.contrato
-                    contrato.saldo += valor_pago
-                    contrato.save()
-
-                    if contrato.saldo >= contrato.valor_total:
-                        contrato.status = Contrato.Status.PAGO
-                        contrato.save()
-
-        return pagamento
-
 
 class ReceitaForm(forms.ModelForm):
     conta_bancaria = forms.ModelChoiceField(
@@ -1703,8 +1631,14 @@ class TipoRetencaoFonteForm(forms.ModelForm):
             "percentual",
             "esfera",
             "conta_bancaria_destino",
+            "fonte_receita_destino",
             "status",
         ]
+        labels = {
+            "fonte_receita_destino": (
+                "Fonte de Receita que será vinculada a retenção"
+            ),
+        }
         widgets = {
             "nome": forms.TextInput(
                 attrs={
@@ -1758,6 +1692,16 @@ class TipoRetencaoFonteForm(forms.ModelForm):
                     ),
                 },
             ),
+            "fonte_receita_destino": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
             "status": forms.Select(
                 attrs={
                     "class": (
@@ -1780,6 +1724,11 @@ class TipoRetencaoFonteForm(forms.ModelForm):
             ].queryset = ContaBancaria.objects.filter(
                 cliente=cliente,
             )
+        self.fields[
+            "fonte_receita_destino"
+        ].queryset = FonteReceita.objects.filter(
+            cliente=cliente,
+        )
 
 
 class TipoRetencaoFonteUpdateForm(forms.ModelForm):

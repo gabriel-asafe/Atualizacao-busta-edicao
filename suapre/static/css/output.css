@@ -644,6 +644,9 @@
   .ml-2 {
     margin-left: calc(var(--spacing) * 2);
   }
+  .ml-6 {
+    margin-left: calc(var(--spacing) * 6);
+  }
   .block {
     display: block;
   }
@@ -1417,11 +1420,6 @@
   .disabled\:bg-blue-300 {
     &:disabled {
       background-color: var(--color-blue-300);
-    }
-  }
-  .sm\:col-span-3 {
-    @media (width >= 40rem) {
-      grid-column: span 3 / span 3;
     }
   }
   .sm\:w-full {

@@ -56,6 +56,7 @@ from .views import TipoRetencaoFontePercentualApiView
 from .views import TipoRetencaoFonteUpdateView
 from .views import TransacaoFinanceiraDetailView
 from .views import TransacaoFinanceiraListView
+from .views import fontes_por_conta_bancaria
 from .views import vincular_fundo_municipal_a_conta_bancaria
 
 app_name = "financeiro"
@@ -320,5 +321,10 @@ urlpatterns = [
         "liquidacao/<int:pk>/retencao",
         RetencaoFonteCreateView.as_view(),
         name="retencao_fonte_create",
+    ),
+    path(
+        "api/fontes_por_conta/",
+        fontes_por_conta_bancaria,
+        name="fontes_por_conta",
     ),
 ]

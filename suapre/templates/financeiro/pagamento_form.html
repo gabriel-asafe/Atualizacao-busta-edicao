@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load static %}
+
 {% block title %}
   Pagamento da Despesa
 {% endblock title %}
@@ -42,6 +44,21 @@
           {{ form.conta_bancaria.errors }}
         </div>
       </div>
+      <!-- Fontes de Receita -->
+      <div class="bg-gray-50 p-4 rounded-lg mb-6">
+        <h2 class="text-lg font-medium text-gray-700 mb-4">Fontes de Receita</h2>
+        <div class="mb-4">
+          <p class="text-sm text-gray-600 mb-2">Selecione as fontes de receita para o pagamento:</p>
+          <div id="fontes-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Fontes serão inseridas aqui -->
+          </div>
+        </div>
+        <div class="mt-4">
+          <p class="text-sm font-medium text-gray-700 mask-valor">
+            Saldo total disponível: <span id="saldo-total">R$ 0,00</span>
+          </p>
+        </div>
+      </div>
       <!-- Anexos -->
       <div class="bg-gray-100 p-6 mb-8 rounded-lg">
         <h2 class="text-lg font-medium text-gray-700 mb-6">Anexos</h2>
@@ -67,7 +84,6 @@
                   {{ form.tipo.errors }}
                 </div>
               </div>
-              <!-- Botão para remover o formulário -->
               <div class="flex justify-end">
                 <button type="button"
                         class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
@@ -101,6 +117,65 @@
       const submitButton = document.getElementById('submitButton');
       submitButton.disabled = true;
       submitButton.textContent = 'Salvando...';
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const contaSelect = document.getElementById('id_conta_bancaria');
+      const container = document.getElementById('fontes-container');
+      const saldoTotalSpan = document.getElementById('saldo-total');
+
+      contaSelect.addEventListener('change', function() {
+        const contaId = this.value;
+        container.innerHTML = '';
+        saldoTotalSpan.textContent = 'R$ 0,00';
+
+        if (!contaId) return;
+
+        fetch(`/financeiro/api/fontes_por_conta/?conta_id=${contaId}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.length === 0) {
+              container.innerHTML = '<p class="text-sm text-gray-500">Nenhuma fonte de receita disponível para esta conta.</p>';
+              return;
+            }
+
+            let saldoTotal = 0;
+
+            data.forEach(fonte => {
+              saldoTotal += parseFloat(fonte.saldo || 0);
+
+              const div = document.createElement('div');
+              div.className = "bg-white p-4 rounded-lg shadow-sm";
+
+              div.innerHTML = `
+              <div class="flex items-center">
+                <input type="checkbox" name="fontes_receita" value="${fonte.id}" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                <label class="ml-2 text-sm font-medium text-gray-700">${fonte.nome}</label>
+              </div>
+              <div class="ml-6 mt-2">
+                <p class="text-sm text-gray-600 mask-valor">Saldo disponível: R$ ${parseFloat(fonte.saldo).toFixed(2)}</p>
+                <input type="text" name="valor_fonte_${fonte.id}" class="mt-2 block w-full px-3 py-2 border border-gray-300 rounded-lg mask-valor" placeholder="Valor a ser retirado" min="0" step="0.01" />
+              </div>
+            `;
+
+              container.appendChild(div);
+            });
+
+            saldoTotalSpan.textContent = `R$ ${saldoTotal.toFixed(2).replace('.', ',')}`;
+            // Reaplica as máscaras após atualizar o DOM
+            applyMasks();
+          })
+          .catch(err => {
+            console.error('Erro ao buscar fontes:', err);
+            container.innerHTML = '<p class="text-sm text-red-500">Erro ao carregar fontes de receita.</p>';
+          });
+      });
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      const contaSelect = document.getElementById('id_conta_bancaria');
+      // Limpar o valor do campo 'conta_bancaria'
+      contaSelect.value = '';
+      // Restante do código para manipular os dados da página
     });
   </script>
 {% endblock content %}

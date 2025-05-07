@@ -363,8 +363,7 @@
           });
         }
 
-        // Aplicação das máscaras via eventos nos campos
-        document.addEventListener("DOMContentLoaded", function() {
+        function applyMasks() {
           document.querySelectorAll('.mask-celular').forEach(function(el) {
             el.addEventListener('input', function() {
               this.value = formatCelular(this.value);
@@ -380,7 +379,9 @@
               this.value = formatValor(this.value);
             });
           });
-        });
+        }
+        // Chama a função de aplicar as máscaras ao carregar a página
+        document.addEventListener("DOMContentLoaded", applyMasks);
       </script>
     {% endblock inline_javascript %}
   </body>

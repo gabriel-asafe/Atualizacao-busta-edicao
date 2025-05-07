@@ -149,6 +149,11 @@ class FonteReceita(models.Model):
     sigla = models.CharField(max_length=10)
     codigo = models.IntegerField(blank=True, null=True)
     descricao = models.TextField(blank=True)
+    saldo = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        default=0.00,
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -473,6 +478,12 @@ class TransacaoFinanceira(models.Model):
         on_delete=models.CASCADE,
         related_name="transacoes",
     )
+    fonte = models.ForeignKey(
+        FonteReceita,
+        on_delete=models.CASCADE,
+        related_name="transacoes",
+        null=True,
+    )
     tipo = models.CharField(max_length=10, choices=TRANSACAO_TIPO_CHOICES)
     descricao = models.TextField()
     valor = models.DecimalField(max_digits=15, decimal_places=2)
@@ -786,10 +797,10 @@ class Pagamento(models.Model):
         on_delete=models.CASCADE,
         related_name="pagamentos",
     )
-    transacao = models.ForeignKey(
+    transacoes = models.ManyToManyField(
         TransacaoFinanceira,
-        on_delete=models.CASCADE,
         related_name="pagamentos",
+        blank=True,
     )
     valor_pago = models.DecimalField(max_digits=15, decimal_places=2)
     valor_retido = models.DecimalField(max_digits=15, decimal_places=2)
@@ -1012,6 +1023,12 @@ class TipoRetencaoFonte(models.Model):
         related_name="tipos_retencao_fonte_destino",
         verbose_name="Conta Bancária de Destino",
         help_text="Conta bancária para onde será direcionado o valor retido",
+    )
+    fonte_receita_destino = models.ForeignKey(
+        FonteReceita,
+        on_delete=models.CASCADE,
+        related_name="tipos_retencao_fonte",
+        null=True,
     )
     status = models.CharField(
         max_length=10,

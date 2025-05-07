@@ -43,5 +43,30 @@
       submitButton.disabled = true;
       submitButton.textContent = 'Salvando...';
     });
+    document.addEventListener('DOMContentLoaded', function() {
+      const contaSelect = document.getElementById('id_conta_bancaria_destino');
+      const fonteSelect = document.getElementById('id_fonte_receita_destino');
+
+      contaSelect.addEventListener('change', function() {
+        const contaId = this.value;
+
+        if (!contaId) {
+          fonteSelect.innerHTML = '<option value="">Selecione uma fonte</option>';
+          return;
+        }
+
+        fetch(`/financeiro/api/fontes_por_conta/?conta_id=${contaId}`)
+          .then(response => response.json())
+          .then(data => {
+            fonteSelect.innerHTML = '<option value="">Selecione uma fonte</option>';
+            data.forEach(item => {
+              const option = document.createElement('option');
+              option.value = item.id;
+              option.textContent = item.nome;
+              fonteSelect.appendChild(option);
+            });
+          });
+      });
+    });
   </script>
 {% endblock content %}
