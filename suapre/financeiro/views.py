@@ -2179,35 +2179,50 @@ class TransacaoFinanceiraListView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["conta_bancaria"] = get_object_or_404(
+
+        conta_bancaria = get_object_or_404(
             ContaBancaria,
             pk=self.kwargs["conta_pk"],
             cliente=get_safe_user(self.request).cliente,
         )
+        context["conta_bancaria"] = conta_bancaria
 
-        # Calculate total values
         transacoes = self.get_queryset()
-        context["total_entradas"] = (
-            transacoes.filter(tipo="entrada").aggregate(
-                total=Sum("valor"),
-            )["total"]
-            or 0
-        )
-        context["total_saidas"] = (
-            transacoes.filter(tipo="saida").aggregate(
-                total=Sum("valor"),
-            )["total"]
-            or 0
-        )
 
-        # Group transactions by revenue source
+        # Totais gerais
+        total_entradas = (
+            transacoes.filter(tipo="entrada").aggregate(total=Sum("valor"))[
+                "total"
+            ]
+            or 0
+        )
+        total_saidas = (
+            transacoes.filter(tipo="saida").aggregate(total=Sum("valor"))[
+                "total"
+            ]
+            or 0
+        )
+        saldo_atual = total_entradas - total_saidas
+
+        context["total_entradas"] = total_entradas
+        context["total_saidas"] = total_saidas
+        context["saldo_atual"] = saldo_atual
+
+        # Totais por fonte
         transacoes_por_fonte = {}
-        for transacao in transacoes.filter(tipo="entrada"):
-            for receita in transacao.receitas.all():
-                fonte = receita.fonte.nome
-                if fonte not in transacoes_por_fonte:
-                    transacoes_por_fonte[fonte] = 0
-                transacoes_por_fonte[fonte] += receita.valor
+
+        for transacao in transacoes:
+            fonte = transacao.fonte.nome if transacao.fonte else "Sem fonte"
+            if fonte not in transacoes_por_fonte:
+                transacoes_por_fonte[fonte] = {"entrada": 0, "saida": 0}
+
+            if transacao.tipo == "entrada":
+                transacoes_por_fonte[fonte]["entrada"] += transacao.valor
+            elif transacao.tipo == "saida":
+                transacoes_por_fonte[fonte]["saida"] += transacao.valor
+
+        for dados in transacoes_por_fonte.values():
+            dados["saldo"] = dados["entrada"] - dados["saida"]
 
         context["transacoes_por_fonte"] = transacoes_por_fonte
 
