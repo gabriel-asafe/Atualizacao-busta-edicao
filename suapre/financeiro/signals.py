@@ -37,17 +37,6 @@ def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
             return
 
         with transaction.atomic():
-            FonteReceita.objects.create(
-                cliente=instance,
-                nome="Saldo Inicial",
-                sigla="SALINI",
-                codigo=0,
-                descricao=(
-                    "Fonte representando receitas acumuladas "
-                    "antes do uso do sistema."
-                ),
-            )
-
             for fundo in parsed["listaFundo"]:
                 FonteReceita.objects.create(
                     cliente=instance,
