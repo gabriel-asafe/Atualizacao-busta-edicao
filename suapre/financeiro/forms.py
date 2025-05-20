@@ -569,12 +569,23 @@ class LiquidacaoForm(forms.ModelForm):
     class Meta:
         model = Liquidacao
         fields = [
+            "valor_liquidado",
             "data_liquidacao",
             "exercicio",
             "tomador",
             "e_investimento",
         ]
+        localized_fields = ("valor_liquidado",)
         widgets = {
+            "valor_liquidado": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
             "data_liquidacao": forms.DateInput(
                 attrs={
                     "class": (
@@ -635,9 +646,42 @@ class LiquidacaoForm(forms.ModelForm):
 
         return data_liquidacao
 
+    def clean_valor_liquidado(self):
+        valor_liquidado = self.cleaned_data.get("valor_liquidado")
+        if not valor_liquidado:
+            msg = "O valor a ser liquidado é obrigatório"
+            raise forms.ValidationError(
+                msg,
+            )
+
+        if valor_liquidado <= 0:
+            msg = "O valor a ser liquidado deve ser maior que zero"
+            raise forms.ValidationError(
+                msg,
+            )
+
+        # Calcula o valor já liquidado
+        valor_ja_liquidado = (
+            Liquidacao.objects.filter(
+                empenho=self.empenho,
+                cliente=self.despesa.cliente,
+            ).aggregate(total=Sum("valor_liquidado"))["total"]
+            or 0
+        )
+
+        valor_restante = self.empenho.valor_empenhado - valor_ja_liquidado
+
+        if valor_liquidado > valor_restante:
+            msg = (
+                "O valor a ser liquidado não pode ser maior que o valor "
+                "restante (R$ {valor_restante})"
+            )
+            raise forms.ValidationError(msg)
+
+        return valor_liquidado
+
     def save(self, commit=True):
         liquidacao = super().save(commit=False)
-        liquidacao.valor_liquidado = self.empenho.valor_empenhado
         if commit:
             with transaction.atomic():
                 liquidado = (

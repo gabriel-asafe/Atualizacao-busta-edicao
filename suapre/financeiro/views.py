@@ -963,6 +963,20 @@ class LiquidacaoCreateView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["empenho"] = self.empenho
+
+        # Calcula o valor já liquidado
+        valor_ja_liquidado = (
+            Liquidacao.objects.filter(
+                empenho=self.empenho,
+                cliente=self.despesa.cliente,
+            ).aggregate(total=Sum("valor_liquidado"))["total"]
+            or 0
+        )
+        context["valor_ja_liquidado"] = valor_ja_liquidado
+        context["valor_restante"] = (
+            self.empenho.valor_empenhado - valor_ja_liquidado
+        )
+
         anexo_formset = formset_factory(
             LiquidacaoAnexoForm,
             extra=1,
