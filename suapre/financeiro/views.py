@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.db import IntegrityError
 from django.db import transaction
 from django.db.models import Q
 from django.db.models import Sum
@@ -352,6 +353,22 @@ class ContratoCreateView(
         kwargs = super().get_form_kwargs()
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Contrato salvo com sucesso",
+            )
+        except IntegrityError as e:
+            messages.error(
+                self.request,
+                f"Erro ao salvar contrato: {e!s}",
+            )
+            return self.form_invalid(form)
+        else:
+            return response
 
 
 class ContratoDetailView(
