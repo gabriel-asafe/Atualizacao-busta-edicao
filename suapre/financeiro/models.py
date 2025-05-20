@@ -334,10 +334,6 @@ class Contrato(models.Model):
                     "unique_cliente_exercicio_tipolicitacao_numerolicitatorio"
                 ),
             ),
-            models.UniqueConstraint(
-                fields=["cliente", "exercicio", "numero_administrativo"],
-                name="unique_cliente_exercicio_numeroadministrativo",
-            ),
         ]
         verbose_name = "Contrato"
         verbose_name_plural = "Contratos"
