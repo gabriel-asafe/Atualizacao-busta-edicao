@@ -363,7 +363,7 @@ class ContratoForm(forms.ModelForm):
                     ),
                 },
             ),
-            "numero_licitatorio": forms.NumberInput(
+            "numero_licitatorio": forms.TextInput(
                 attrs={
                     "class": (
                         "block w-full px-3 py-2 "
@@ -371,10 +371,9 @@ class ContratoForm(forms.ModelForm):
                         "focus:ring-2 focus:ring-blue-500 "
                         "sm:text-sm"
                     ),
-                    "step": "1",
                 },
             ),
-            "numero_administrativo": forms.NumberInput(
+            "numero_administrativo": forms.TextInput(
                 attrs={
                     "class": (
                         "block w-full px-3 py-2 "
@@ -382,7 +381,6 @@ class ContratoForm(forms.ModelForm):
                         "focus:ring-2 focus:ring-blue-500 "
                         "sm:text-sm"
                     ),
-                    "step": "1",
                 },
             ),
             "descricao": forms.Textarea(
@@ -457,20 +455,6 @@ class ContratoForm(forms.ModelForm):
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=self.cliente,
         )
-
-    def clean_numero_licitatorio(self):
-        numero_licitatorio = self.cleaned_data.get("numero_licitatorio")
-        if numero_licitatorio is not None and numero_licitatorio < 0:
-            error = "O Número do Processo Licitatório não pode ser negativo"
-            raise ValidationError(error)
-        return numero_licitatorio
-
-    def clean_numero_administrativo(self):
-        numero_administrativo = self.cleaned_data.get("numero_administrativo")
-        if numero_administrativo is not None and numero_administrativo < 0:
-            error = "O Número do Processo Administrativo não pode ser negativo"
-            raise ValidationError(error)
-        return numero_administrativo
 
     def clean_valor_total(self):
         valor_total = self.cleaned_data.get("valor_total")
