@@ -49,6 +49,7 @@ from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
 from .views import RetencaoFonteCreateView
+from .views import RetencaoFonteDeleteView
 from .views import TipoRetencaoFonteCreateView
 from .views import TipoRetencaoFonteDetailView
 from .views import TipoRetencaoFonteListView
@@ -321,6 +322,11 @@ urlpatterns = [
         "liquidacao/<int:pk>/retencao",
         RetencaoFonteCreateView.as_view(),
         name="retencao_fonte_create",
+    ),
+    path(
+        "retencao/<int:pk>/delete",
+        RetencaoFonteDeleteView.as_view(),
+        name="retencao_fonte_delete",
     ),
     path(
         "api/fontes_por_conta/",

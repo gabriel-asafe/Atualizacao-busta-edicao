@@ -21,6 +21,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
+from django.views.generic import DeleteView
 from django.views.generic import DetailView
 from django.views.generic import ListView
 from django.views.generic import TemplateView
@@ -82,6 +83,7 @@ from .models import Pagamento
 from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
+from .models import RetencaoFonte
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 from .tasks import conciliar_receitas
@@ -2286,3 +2288,24 @@ def fontes_por_conta_bancaria(request):
         except ContaBancaria.DoesNotExist:
             pass
     return JsonResponse(list(fontes), safe=False)
+
+
+class RetencaoFonteDeleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DeleteView,
+):
+    model = RetencaoFonte
+    template_name = "financeiro/retencao_fonte_confirm_delete.html"
+    permission_required = "financeiro.delete_retencaofonte"
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_success_url(self):
+        return reverse_lazy(
+            "financeiro:liquidacao_detail",
+            kwargs={"pk": self.object.liquidacao.pk},
+        )
