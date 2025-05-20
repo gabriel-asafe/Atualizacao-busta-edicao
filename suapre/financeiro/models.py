@@ -307,13 +307,13 @@ class Contrato(models.Model):
         max_length=255,
         choices=LICITACAO_TIPO_CHOICES,
     )
-    numero_licitatorio = models.IntegerField()
+    numero_licitatorio = models.CharField(max_length=255)
     exercicio = models.ForeignKey(
         Exercicio,
         on_delete=models.CASCADE,
         related_name="contratos",
     )
-    numero_administrativo = models.IntegerField()
+    numero_administrativo = models.CharField(max_length=255)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
