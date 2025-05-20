@@ -28,7 +28,7 @@
                 <a href="{% url 'financeiro:empenho_detail' liquidacao.empenho.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver empenho</a>
               {% endif %}
-              {% if perms.financeiro.add_retencaofonte %}
+              {% if perms.financeiro.add_retencaofonte and not liquidacao.pagamentos.exists %}
                 <a href="{% url 'financeiro:retencao_fonte_create' liquidacao.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Reter na Fonte</a>
               {% endif %}
