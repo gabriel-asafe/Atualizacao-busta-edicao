@@ -524,11 +524,12 @@ class ContratoUpdateForm(forms.ModelForm):
         fields = [
             "descricao",
             "valor_total",
+            "total_pago",
             "data_inicio",
             "data_fim",
             "status",
         ]
-        localized_fields = ("valor_total",)
+        localized_fields = ("valor_total", "total_pago")
         widgets = {
             "descricao": forms.Textarea(
                 attrs={
@@ -548,7 +549,15 @@ class ContratoUpdateForm(forms.ModelForm):
                         "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
                         "focus:ring-blue-500 sm:text-sm "
                     ),
-                    "step": "0.01",
+                },
+            ),
+            "total_pago": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
                 },
             ),
             "data_inicio": forms.DateInput(
@@ -590,6 +599,13 @@ class ContratoUpdateForm(forms.ModelForm):
             raise ValidationError(error)
         return valor_total
 
+    def clean_total_pago(self):
+        total_pago = self.cleaned_data.get("total_pago")
+        if total_pago is not None and total_pago < 0:
+            error = "O Total Pago não pode ser negativo"
+            raise ValidationError(error)
+        return total_pago
+
     def clean(self):
         cleaned_data = super().clean()
         data_inicio = cleaned_data.get("data_inicio")
@@ -601,6 +617,17 @@ class ContratoUpdateForm(forms.ModelForm):
                 "A Data de Fim não pode ser anterior à Data de Início.",
             )
 
+        valor_total = cleaned_data.get("valor_total")
+        total_pago = cleaned_data.get("total_pago")
+
+        if valor_total and total_pago and valor_total < total_pago:
+            self.add_error(
+                "total_pago",
+                (
+                    "O Total Pago não pode ser "
+                    "maior que o Valor Total do Contrato"
+                ),
+            )
         return cleaned_data
 
 
