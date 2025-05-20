@@ -11,6 +11,13 @@
           {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
         </div>
       {% endif %}
+      {% if empenho.despesa.contrato %}
+        <div class="mt-2 p-2 bg-gray-50 rounded-lg">
+          <p class="text-sm font-medium text-gray-700">Informações do Contrato</p>
+          <p class="text-sm text-gray-500">Valor total do contrato: R$ {{ empenho.despesa.contrato.valor_total }}</p>
+          <p class="text-sm text-gray-500">Valor já pago: R$ {{ empenho.despesa.contrato.saldo }}</p>
+        </div>
+      {% endif %}
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
         <div>
           <label for="{{ form.valor_liquidado.id_for_label }}"
