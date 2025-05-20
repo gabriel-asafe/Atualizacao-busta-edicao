@@ -4,9 +4,9 @@
   Editar Contrato
 {% endblock title %}
 {% block content %}
-  <div class="w-full max-w-lg mx-auto bg-white p-6 rounded-lg shadow-lg">
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
     <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Editar Contrato</h1>
-    <form method="post" class="space-y-8">
+    <form method="post" class="space-y-8" id="form">
       {% csrf_token %}
       <!-- Display form-wide errors if any -->
       {% if form.non_field_errors %}
@@ -15,11 +15,19 @@
         </div>
       {% endif %}
       <!-- Campos do Contrato -->
-      <div class="grid grid-cols-1 gap-4 mt-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
         {% for field in form %}
           <div class="flex flex-col">
             <label for="{{ field.id_for_label }}" class="font-semibold text-gray-700">{{ field.label }}</label>
-            {{ field }}
+            {% if field.name == 'data_inicio' or field.name == 'data_fim' %}
+              <input type="date"
+                     name="{{ field.name }}"
+                     id="{{ field.id_for_label }}"
+                     value="{{ field.value|date:'Y-m-d' }}"
+                     class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm" />
+            {% else %}
+              {{ field }}
+            {% endif %}
             {% if field.errors %}
               <div class="text-red-600 text-sm mt-1">
                 {% for error in field.errors %}<p class="bg-red-100 p-2 rounded-md">{{ error }}</p>{% endfor %}
@@ -31,14 +39,20 @@
       <!-- Botões -->
       <div class="flex justify-end mt-6 gap-2">
         <a href="{% url 'financeiro:contrato_detail' contrato.pk %}"
-           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer">
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
           Cancelar
         </a>
         <button type="submit"
-                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg cursor-pointer">
-          Atualizar
-        </button>
+                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg disabled:bg-blue-300 disabled:cursor-not-allowed"
+                id="submitButton">Atualizar</button>
       </div>
     </form>
   </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Atualizando...';
+    });
+  </script>
 {% endblock content %}

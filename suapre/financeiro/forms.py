@@ -537,7 +537,14 @@ class ContratoForm(forms.ModelForm):
 class ContratoUpdateForm(forms.ModelForm):
     class Meta:
         model = Contrato
-        fields = ["descricao"]
+        fields = [
+            "descricao",
+            "valor_total",
+            "data_inicio",
+            "data_fim",
+            "status",
+        ]
+        localized_fields = ("valor_total",)
         widgets = {
             "descricao": forms.Textarea(
                 attrs={
@@ -550,7 +557,67 @@ class ContratoUpdateForm(forms.ModelForm):
                     "rows": 3,
                 },
             ),
+            "valor_total": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                    "step": "0.01",
+                },
+            ),
+            "data_inicio": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "data_fim": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
         }
+
+    def clean_valor_total(self):
+        valor_total = self.cleaned_data.get("valor_total")
+        if valor_total is not None and valor_total < 0:
+            error = "O Valor Total não pode ser negativo"
+            raise ValidationError(error)
+        return valor_total
+
+    def clean(self):
+        cleaned_data = super().clean()
+        data_inicio = cleaned_data.get("data_inicio")
+        data_fim = cleaned_data.get("data_fim")
+
+        if data_inicio and data_fim and data_fim < data_inicio:
+            self.add_error(
+                "data_fim",
+                "A Data de Fim não pode ser anterior à Data de Início.",
+            )
+
+        return cleaned_data
 
 
 class LiquidacaoForm(forms.ModelForm):

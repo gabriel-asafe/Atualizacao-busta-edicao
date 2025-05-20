@@ -22,7 +22,7 @@
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
             <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
-              {% if perms.financeiro.change_contrato %}
+              {% if perms.financeiro.change_contrato and contrato.status == 'ATV' %}
                 <a href="{% url 'financeiro:contrato_update' contrato.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Editar Contrato</a>
                 <a href="{% url 'financeiro:aditivo_contrato_create' contrato.id %}"
@@ -61,7 +61,7 @@
         <div class="text-gray-700">
           <span class="font-semibold">Número do Processo Administrativo:</span> {{ contrato.numero_administrativo }}
         </div>
-        <div class="text-gray-700">
+        <div class="text-gray-700 break-all">
           <span class="font-semibold">Descrição:</span> {{ contrato.descricao }}
         </div>
         <div class="text-gray-700">
