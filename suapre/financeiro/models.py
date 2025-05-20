@@ -345,7 +345,7 @@ class Contrato(models.Model):
     def __str__(self):
         return (
             f"{self.get_tipo_licitacao_display()} "
-            f"{self.numero_licitatorio:03d}/{self.exercicio.ano}"
+            f"{self.numero_licitatorio}/{self.exercicio.ano}"
         )
 
 
