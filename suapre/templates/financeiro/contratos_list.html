@@ -117,7 +117,7 @@
               <td class="px-4 md:px-6 py-4">{{ contrato.fornecedor }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.descricao|truncatechars:50 }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ contrato.valor_total|floatformat:2 }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">R$ {{ contrato.saldo|floatformat:2 }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">R$ {{ contrato.total_pago|floatformat:2 }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.get_status_display }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.data_inicio|date:"d/m/Y" }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ contrato.data_fim|date:"d/m/Y" }}</td>

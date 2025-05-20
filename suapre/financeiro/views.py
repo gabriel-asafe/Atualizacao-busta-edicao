@@ -1513,10 +1513,10 @@ class PagamentoCreateView(
 
             if self.liquidacao.despesa.contrato:
                 contrato = self.liquidacao.despesa.contrato
-                contrato.saldo += valor_pago
+                contrato.total_pago += valor_pago
                 contrato.save()
 
-                if contrato.saldo >= contrato.valor_total:
+                if contrato.total_pago >= contrato.valor_total:
                     contrato.status = Contrato.Status.PAGO
                     contrato.save()
 

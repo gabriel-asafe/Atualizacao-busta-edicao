@@ -295,7 +295,7 @@ class Contrato(models.Model):
     )
     descricao = models.TextField()
     valor_total = models.DecimalField(max_digits=15, decimal_places=2)
-    saldo = models.DecimalField(max_digits=15, decimal_places=2)
+    total_pago = models.DecimalField(max_digits=15, decimal_places=2)
     data_inicio = models.DateField()
     data_fim = models.DateField()
     status = models.CharField(

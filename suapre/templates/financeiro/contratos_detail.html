@@ -68,7 +68,7 @@
           <span class="font-semibold">Valor Total:</span> R$ {{ contrato.valor_total|floatformat:2 }}
         </div>
         <div class="text-gray-700">
-          <span class="font-semibold">Saldo:</span> R$ {{ contrato.saldo|floatformat:2 }}
+          <span class="font-semibold">Valor Pago:</span> R$ {{ contrato.total_pago|floatformat:2 }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Data de Início:</span> {{ contrato.data_inicio|date:"d/m/Y" }}

@@ -314,12 +314,12 @@ class ContratoForm(forms.ModelForm):
             "numero_administrativo",
             "descricao",
             "valor_total",
-            "saldo",
+            "total_pago",
             "data_inicio",
             "data_fim",
             "status",
         ]
-        localized_fields = ("valor_total", "saldo")
+        localized_fields = ("valor_total", "total_pago")
         labels = {
             "tipo_licitacao": "Tipo de Licitação",
             "exercicio": "Exercício",
@@ -327,7 +327,7 @@ class ContratoForm(forms.ModelForm):
             "numero_administrativo": "Número do Processo Administrativo",
             "descricao": "Descrição",
             "valor_total": "Valor Total",
-            "saldo": "Saldo",
+            "total_pago": "Total Pago",
             "data_inicio": "Data de Início",
             "data_fim": "Data de Fim",
             "status": "Status",
@@ -406,7 +406,7 @@ class ContratoForm(forms.ModelForm):
                     "step": "0.01",
                 },
             ),
-            "saldo": forms.TextInput(
+            "total_pago": forms.TextInput(
                 attrs={
                     "class": (
                         "mask-valor block w-full px-3 py-2 border "
@@ -479,12 +479,12 @@ class ContratoForm(forms.ModelForm):
             raise ValidationError(error)
         return valor_total
 
-    def clean_saldo(self):
-        saldo = self.cleaned_data.get("saldo")
-        if saldo is not None and saldo < 0:
-            error = "O Saldo não pode ser negativo"
+    def clean_total_pago(self):
+        total_pago = self.cleaned_data.get("total_pago")
+        if total_pago is not None and total_pago < 0:
+            error = "O Total Pago não pode ser negativo"
             raise ValidationError(error)
-        return saldo
+        return total_pago
 
     def clean(self):
         cleaned_data = super().clean()
