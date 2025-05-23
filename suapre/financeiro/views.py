@@ -126,6 +126,7 @@ class FornecedorListView(
     template_name = "financeiro/fornecedores_list.html"
     context_object_name = "fornecedores"
     permission_required = ("financeiro.view_fornecedor",)
+    paginate_by = 10
 
     def get_queryset(self):
         return Fornecedor.objects.filter(
