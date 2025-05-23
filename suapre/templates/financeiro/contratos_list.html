@@ -130,6 +130,26 @@
         </tbody>
       </table>
     </div>
+    <!-- Paginação Responsiva -->
+    {% if is_paginated %}
+      <div class="mt-4 flex flex-wrap justify-center space-x-2">
+        {% if page_obj.has_previous %}
+          <a href="?page=1"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Primeira</a>
+          <a href="?page={{ page_obj.previous_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Anterior</a>
+        {% endif %}
+        <span class="px-3 md:px-4 py-2 bg-blue-500 text-white rounded text-sm md:text-base">
+          {{ page_obj.number }} / {{ paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Próxima</a>
+          <a href="?page={{ paginator.num_pages }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Última</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </div>
   <script>
     function toggleDropdown(id) {
