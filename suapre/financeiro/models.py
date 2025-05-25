@@ -328,6 +328,7 @@ class Contrato(models.Model):
     numero_administrativo = models.CharField(max_length=255)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    e_ata = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -355,6 +356,9 @@ class Contrato(models.Model):
             f"{self.get_tipo_licitacao_display()} "
             f"{self.numero_licitatorio}/{self.exercicio.ano}"
         )
+
+    def get_e_ata_display(self):
+        return "Sim" if self.e_ata else "Não"
 
 
 class ContratoAnexo(models.Model):

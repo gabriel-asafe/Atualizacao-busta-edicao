@@ -80,6 +80,9 @@
           <span class="font-semibold">Status:</span> {{ contrato.get_status_display }}
         </div>
         <div class="text-gray-700">
+          <span class="font-semibold">É ata?</span> {{ contrato.get_e_ata_display }}
+        </div>
+        <div class="text-gray-700">
           <span class="font-semibold">Criado em:</span> {{ contrato.criado_em|date:"d/m/Y H:i" }}
         </div>
       </div>

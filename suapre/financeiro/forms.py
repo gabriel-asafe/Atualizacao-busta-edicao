@@ -366,6 +366,7 @@ class ContratoForm(forms.ModelForm):
             "data_inicio",
             "data_fim",
             "status",
+            "e_ata",
         ]
         localized_fields = ("valor_total", "total_pago")
         labels = {
@@ -379,6 +380,7 @@ class ContratoForm(forms.ModelForm):
             "data_inicio": "Data de Início",
             "data_fim": "Data de Fim",
             "status": "Status",
+            "e_ata": "É ata?",
         }
         widgets = {
             "fornecedor": forms.Select(
@@ -492,6 +494,14 @@ class ContratoForm(forms.ModelForm):
                     ),
                 },
             ),
+            "e_ata": forms.CheckboxInput(
+                attrs={
+                    "class": (
+                        "block w-6 h-6 border-gray-300 rounded focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent"
+                    ),
+                },
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -578,6 +588,7 @@ class ContratoUpdateForm(forms.ModelForm):
             "data_inicio",
             "data_fim",
             "status",
+            "e_ata",
         ]
         localized_fields = ("valor_total", "total_pago")
         labels = {
@@ -589,6 +600,7 @@ class ContratoUpdateForm(forms.ModelForm):
             "data_inicio": "Data de Início",
             "data_fim": "Data de Fim",
             "status": "Status",
+            "e_ata": "É ata?",
         }
         widgets = {
             "numero_licitatorio": forms.TextInput(
@@ -667,6 +679,14 @@ class ContratoUpdateForm(forms.ModelForm):
                         "border border-gray-300 rounded-lg shadow-sm "
                         "focus:ring-2 focus:ring-blue-500 "
                         "sm:text-sm"
+                    ),
+                },
+            ),
+            "e_ata": forms.CheckboxInput(
+                attrs={
+                    "class": (
+                        "block w-6 h-6 border-gray-300 rounded focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent"
                     ),
                 },
             ),
