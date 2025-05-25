@@ -54,7 +54,22 @@ class ExercicioForm(forms.ModelForm):
 class FornecedorForm(forms.ModelForm):
     class Meta:
         model = Fornecedor
-        fields = ["nome", "cnpj", "email", "telefone", "regime_tributacao"]
+        fields = [
+            "nome",
+            "cnpj",
+            "cpf",
+            "email",
+            "telefone",
+            "regime_tributacao",
+        ]
+        labels = {
+            "nome": "Nome",
+            "cnpj": "CNPJ",
+            "cpf": "CPF",
+            "email": "E-mail",
+            "telefone": "Telefone",
+            "regime_tributacao": "Regime de Tributação",
+        }
         widgets = {
             "nome": forms.TextInput(
                 attrs={
@@ -72,7 +87,17 @@ class FornecedorForm(forms.ModelForm):
                         "block w-full px-3 py-2 border border-gray-300 "
                         "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
                         "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm"
+                        "sm:text-sm mask-cnpj"
+                    ),
+                },
+            ),
+            "cpf": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm mask-cpf"
                     ),
                 },
             ),
@@ -92,7 +117,7 @@ class FornecedorForm(forms.ModelForm):
                         "block w-full px-3 py-2 border border-gray-300 "
                         "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
                         "focus:ring-blue-500 focus:border-transparent "
-                        "sm:text-sm"
+                        "sm:text-sm mask-celular"
                     ),
                 },
             ),
@@ -122,6 +147,29 @@ class FornecedorForm(forms.ModelForm):
             error = "Já existe um fornecedor com este CNPJ"
             raise forms.ValidationError(error)
         return cnpj
+
+    def clean_cpf(self):
+        value = self.cleaned_data.get("cpf")
+        if Fornecedor.objects.filter(
+            cliente=self.instance.cliente,
+            cnpj=value,
+        ).exists():
+            error = "Já existe um fornecedor com este CPF"
+            raise forms.ValidationError(error)
+        return value
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cpf = cleaned_data.get("cpf")
+        cnpj = cleaned_data.get("cnpj")
+
+        if not cpf and not cnpj:
+            msg = "Você deve preencher pelo menos um dos campos: CPF ou CNPJ"
+            raise ValidationError(
+                msg,
+            )
+
+        return cleaned_data
 
 
 class ContaBancariaForm(forms.ModelForm):

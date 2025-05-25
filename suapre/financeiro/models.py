@@ -254,7 +254,7 @@ class Fornecedor(models.Model):
         related_name="fornecedores",
     )
     nome = models.CharField(max_length=255)
-    cnpj = models.CharField(max_length=30)
+    cnpj = models.CharField(max_length=30, blank=True, default="")
     email = models.EmailField(blank=True)
     telefone = models.CharField(max_length=30, blank=True)
     regime_tributacao = models.CharField(
@@ -263,9 +263,21 @@ class Fornecedor(models.Model):
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    cpf = models.CharField(max_length=30, blank=True, default="")
 
     class Meta:
-        unique_together = ("cliente", "cnpj")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "cnpj"],
+                name="unique_fornecedor_cliente_cnpj",
+                condition=~Q(cnpj=""),
+            ),
+            models.UniqueConstraint(
+                fields=["cliente", "cpf"],
+                name="unique_fornecedor_cliente_cpf",
+                condition=~Q(cpf=""),
+            ),
+        ]
         verbose_name = "Fornecedor"
         verbose_name_plural = "Fornecedores"
 

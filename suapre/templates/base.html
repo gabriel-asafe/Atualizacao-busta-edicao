@@ -363,6 +363,23 @@
           });
         }
 
+        // Função para formatar CPF
+        function formatCPF(cpf) {
+          let numeros = cpf.replace(/\D/g, '');
+          if (numeros.length > 11) numeros = numeros.slice(0, 11);
+
+          if (numeros.length > 9) {
+            return numeros.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4');
+          } else if (numeros.length > 6) {
+            return numeros.replace(/^(\d{3})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+          } else if (numeros.length > 3) {
+            return numeros.replace(/^(\d{3})(\d{0,3}).*/, '$1.$2');
+          } else {
+            return numeros;
+          }
+        }
+
+
         function applyMasks() {
           document.querySelectorAll('.mask-celular').forEach(function(el) {
             el.addEventListener('input', function() {
@@ -377,6 +394,11 @@
           document.querySelectorAll('.mask-valor').forEach(function(el) {
             el.addEventListener('input', function() {
               this.value = formatValor(this.value);
+            });
+          });
+          document.querySelectorAll('.mask-cpf').forEach(function(el) {
+            el.addEventListener('input', function() {
+              this.value = formatCPF(this.value);
             });
           });
         }
