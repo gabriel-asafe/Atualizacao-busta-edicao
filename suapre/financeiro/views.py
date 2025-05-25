@@ -522,9 +522,13 @@ class DespesaCreateView(
     def form_valid(self, form):
         context = self.get_context_data()
         arquivo_formset = context["arquivo_formset"]
+
+        # Save the main form first
+        obj = form.save()
+
+        # Only process attachments if the formset is valid
         if arquivo_formset.is_valid():
             with transaction.atomic():
-                obj = form.save()
                 for arquivo_form in arquivo_formset:
                     if (
                         arquivo_form.cleaned_data
@@ -551,11 +555,11 @@ class DespesaCreateView(
                             tipo=tipo,
                         )
                         anexo.save()
-            messages.success(self.request, "Despesa foi salva com sucesso")
-            return redirect(
-                reverse("financeiro:despesa_detail", kwargs={"pk": obj.pk}),
-            )
-        return self.form_invalid(form)
+
+        messages.success(self.request, "Despesa foi salva com sucesso")
+        return redirect(
+            reverse("financeiro:despesa_detail", kwargs={"pk": obj.pk}),
+        )
 
 
 class EmpenhoCreateView(
