@@ -570,6 +570,8 @@ class ContratoUpdateForm(forms.ModelForm):
     class Meta:
         model = Contrato
         fields = [
+            "numero_licitatorio",
+            "numero_administrativo",
             "descricao",
             "valor_total",
             "total_pago",
@@ -578,7 +580,37 @@ class ContratoUpdateForm(forms.ModelForm):
             "status",
         ]
         localized_fields = ("valor_total", "total_pago")
+        labels = {
+            "numero_licitatorio": "Número do Processo Licitatório",
+            "numero_administrativo": "Número do Processo Administrativo",
+            "descricao": "Descrição",
+            "valor_total": "Valor Total",
+            "total_pago": "Total Pago",
+            "data_inicio": "Data de Início",
+            "data_fim": "Data de Fim",
+            "status": "Status",
+        }
         widgets = {
+            "numero_licitatorio": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "numero_administrativo": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 "
+                        "border border-gray-300 rounded-lg shadow-sm "
+                        "focus:ring-2 focus:ring-blue-500 "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
             "descricao": forms.Textarea(
                 attrs={
                     "class": (
