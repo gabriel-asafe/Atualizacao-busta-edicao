@@ -610,10 +610,10 @@ class EmpenhoCreateView(
 
     def form_valid(self, form):
         context = self.get_context_data()
+        obj = form.save()
         documento_fiscal_formset = context["documento_fiscal_formset"]
         if documento_fiscal_formset.is_valid():
             with transaction.atomic():
-                obj = form.save()
                 for documento_fiscal_form in documento_fiscal_formset:
                     if (
                         documento_fiscal_form.cleaned_data
@@ -648,12 +648,11 @@ class EmpenhoCreateView(
                             empenho=obj,
                             documento_fiscal=docfiscal,
                         )
-            messages.success(
-                self.request,
-                "Empenho cadastrado com sucesso",
-            )
-            return redirect(self.get_success_url())
-        return self.form_invalid(form)
+        messages.success(
+            self.request,
+            "Empenho cadastrado com sucesso",
+        )
+        return redirect(self.get_success_url())
 
     def get_success_url(self):
         return reverse_lazy(

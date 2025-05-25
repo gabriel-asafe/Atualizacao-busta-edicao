@@ -2,6 +2,7 @@ import uuid
 from typing import override
 
 from django.db import models
+from django.db.models import Q
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 
@@ -49,7 +50,12 @@ class DocumentoFiscal(models.Model):
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
     tipo = models.CharField(max_length=10, choices=Tipo)
-    chave = models.CharField("Chave de Acesso", max_length=60, unique=True)
+    chave = models.CharField(
+        "Chave de Acesso",
+        max_length=60,
+        blank=True,
+        default="",
+    )
     valor = models.DecimalField(
         "Valor do Documento",
         max_digits=15,
@@ -66,7 +72,13 @@ class DocumentoFiscal(models.Model):
     class Meta:
         verbose_name = "Documento Fiscal"
         verbose_name_plural = "Documentos Fiscais"
-        unique_together = ("cliente", "tipo", "chave")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "tipo", "chave"],
+                name="unique_documento_fiscal_cliente_tipo_chave",
+                condition=~Q(chave=""),
+            ),
+        ]
 
     def __str__(self):
         return f"{self.tipo} {self.chave}"
