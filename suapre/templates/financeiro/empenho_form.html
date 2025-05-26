@@ -36,6 +36,15 @@
       {% endif %}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 mb-8">
         <div>
+          <label class="block text-sm font-medium text-gray-700">Código do Empenho</label>
+          {{ form.codigo }}
+          {% if form.codigo.errors %}
+            <div class="text-red-600 text-sm mt-1">
+              {% for error in form.codigo.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div>
           <label class="block text-sm font-medium text-gray-700">Exercício</label>
           {{ form.exercicio }}
           {% if form.exercicio.errors %}

@@ -41,6 +41,9 @@
           <span class="font-semibold">Exercício:</span> {{ empenho.exercicio.ano|stringformat:"s" }}
         </div>
         <div class="text-gray-700">
+          <span class="font-semibold">Código do Empenho:</span> {{ empenho.codigo|default:"-" }}
+        </div>
+        <div class="text-gray-700">
           <span class="font-semibold">Valor da Despesa:</span> R$ {{ empenho.despesa.valor_total|floatformat:2 }}
         </div>
         <div class="text-gray-700">

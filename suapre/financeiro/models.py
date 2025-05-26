@@ -678,6 +678,12 @@ class Empenho(models.Model):
         on_delete=models.CASCADE,
         related_name="empenhos",
     )
+    codigo = models.CharField(
+        max_length=50,
+        verbose_name="Código do Empenho",
+        help_text="Código identificador do empenho",
+        default="",
+    )
     valor_empenhado = models.DecimalField(max_digits=15, decimal_places=2)
     data_empenho = models.DateField()
     exercicio = models.ForeignKey(
@@ -693,7 +699,7 @@ class Empenho(models.Model):
         verbose_name_plural = "Empenhos"
 
     def __str__(self):
-        return f"Empenho {self.pk} - R$ {self.valor_empenhado}"
+        return f"Empenho {self.codigo} - R$ {self.valor_empenhado}"
 
     @property
     def documento_fiscal(self):
@@ -743,6 +749,12 @@ class Liquidacao(models.Model):
         on_delete=models.CASCADE,
         related_name="liquidacoes",
     )
+    codigo = models.CharField(
+        max_length=50,
+        verbose_name="Código da Liquidação",
+        help_text="Código identificador da liquidação",
+        default="",
+    )
     valor_liquidado = models.DecimalField(max_digits=15, decimal_places=2)
     data_liquidacao = models.DateField(default=now)
     exercicio = models.ForeignKey(
@@ -765,7 +777,7 @@ class Liquidacao(models.Model):
 
     def __str__(self):
         return (
-            f"Liquidação {self.id} - {self.despesa.descricao} - "
+            f"Liquidação {self.codigo} - {self.despesa.descricao} - "
             f"R$ {self.valor_liquidado}"
         )
 

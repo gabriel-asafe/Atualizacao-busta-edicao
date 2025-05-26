@@ -747,6 +747,7 @@ class LiquidacaoForm(forms.ModelForm):
     class Meta:
         model = Liquidacao
         fields = [
+            "codigo",
             "valor_liquidado",
             "data_liquidacao",
             "exercicio",
@@ -755,6 +756,15 @@ class LiquidacaoForm(forms.ModelForm):
         ]
         localized_fields = ("valor_liquidado",)
         widgets = {
+            "codigo": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
             "valor_liquidado": forms.TextInput(
                 attrs={
                     "class": (
@@ -857,6 +867,22 @@ class LiquidacaoForm(forms.ModelForm):
             raise forms.ValidationError(msg)
 
         return valor_liquidado
+
+    def clean_codigo(self):
+        codigo = self.cleaned_data.get("codigo")
+        if not codigo:
+            msg = "O código da liquidação é obrigatório"
+            raise forms.ValidationError(msg)
+
+        if Liquidacao.objects.filter(
+            despesa=self.despesa,
+            cliente=self.despesa.cliente,
+            codigo=codigo,
+        ).exists():
+            msg = "Já existe uma liquidação com este código"
+            raise forms.ValidationError(msg)
+
+        return codigo
 
     def save(self, commit=True):
         liquidacao = super().save(commit=False)
@@ -1459,9 +1485,20 @@ class EmpenhoForm(forms.ModelForm):
 
     class Meta:
         model = Empenho
-        fields = ["valor_empenhado", "data_empenho", "exercicio"]
+        fields = ["codigo", "valor_empenhado", "data_empenho", "exercicio"]
         localized_fields = ("valor_empenhado",)
         widgets = {
+            "codigo": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                    "placeholder": "Digite o código do empenho",
+                },
+            ),
             "valor_empenhado": forms.TextInput(
                 attrs={
                     "class": (
@@ -1492,6 +1529,28 @@ class EmpenhoForm(forms.ModelForm):
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=self.cliente,
         )
+
+    def clean_codigo(self):
+        codigo = self.cleaned_data.get("codigo_empenho")
+        exercicio = self.cleaned_data.get("exercicio")
+
+        if not codigo:
+            msg = "O código do empenho é obrigatório"
+            raise forms.ValidationError(msg)
+
+        if (
+            Empenho.objects.filter(
+                cliente=self.cliente,
+                exercicio=exercicio,
+                codigo=codigo,
+            )
+            .exclude(pk=self.instance.pk if self.instance.pk else None)
+            .exists()
+        ):
+            msg = "Já existe um empenho com este código para este exercício"
+            raise forms.ValidationError(msg)
+
+        return codigo
 
     def clean_valor_empenhado(self):
         valor_empenhado = self.cleaned_data.get("valor_empenhado")

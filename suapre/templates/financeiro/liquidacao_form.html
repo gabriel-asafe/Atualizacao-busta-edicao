@@ -20,6 +20,12 @@
       {% endif %}
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 mb-8">
         <div>
+          <label for="{{ form.codigo.id_for_label }}"
+                 class="block text-sm font-medium text-gray-700">Código da Liquidação</label>
+          {{ form.codigo }}
+          {{ form.codigo.errors }}
+        </div>
+        <div>
           <label for="{{ form.valor_liquidado.id_for_label }}"
                  class="block text-sm font-medium text-gray-700">Valor a ser Liquidado</label>
           {{ form.valor_liquidado }}
