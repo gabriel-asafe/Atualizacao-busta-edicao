@@ -10,14 +10,4 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AlterField(
-            model_name='fornecedor',
-            name='cnpj',
-            field=models.CharField(default='', max_length=30),
-        ),
-        migrations.AlterField(
-            model_name='fornecedor',
-            name='cpf',
-            field=models.CharField(default='', max_length=30),
-        ),
     ]
