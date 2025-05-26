@@ -1,4 +1,5 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
 from .models import DocumentoFiscal
 
@@ -20,11 +21,21 @@ class DocumentoFiscalForm(forms.ModelForm):
 
     class Meta:
         model = DocumentoFiscal
-        fields = ["tipo", "chave", "valor"]
+        fields = ["tipo", "numero", "chave", "valor"]
         localized_fields = ("valor",)
         widgets = {
             "tipo": forms.Select(
                 choices=DocumentoFiscal.Tipo.choices,
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "numero": forms.TextInput(
                 attrs={
                     "class": (
                         "block w-full px-3 py-2 border border-gray-300 "
@@ -60,3 +71,13 @@ class DocumentoFiscalForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
+
+    def clean_numero(self):
+        value = str(self.cleaned_data.get("numero"))
+        if not value.isdecimal():
+            error = (
+                "Número do Documento Fiscal precisa ser um número inteiro "
+                "valido"
+            )
+            raise ValidationError(error)
+        return value

@@ -2,7 +2,6 @@ import uuid
 from typing import override
 
 from django.db import models
-from django.db.models import Q
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 
@@ -68,17 +67,15 @@ class DocumentoFiscal(models.Model):
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    numero = models.CharField(
+        "Número",
+        max_length=60,
+        default="",
+    )
 
     class Meta:
         verbose_name = "Documento Fiscal"
         verbose_name_plural = "Documentos Fiscais"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["cliente", "tipo", "chave"],
-                name="unique_documento_fiscal_cliente_tipo_chave",
-                condition=~Q(chave=""),
-            ),
-        ]
 
     def __str__(self):
         return f"{self.tipo} {self.chave}"

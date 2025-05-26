@@ -628,6 +628,9 @@ class EmpenhoCreateView(
                         anexo = documento_fiscal_form.cleaned_data.get(
                             "arquivo",
                         )
+                        numero = documento_fiscal_form.cleaned_data.get(
+                            "numero",
+                        )
 
                         arquivo = Arquivo(
                             cliente=obj.cliente,
@@ -641,6 +644,7 @@ class EmpenhoCreateView(
                             chave=chave,
                             valor=valor,
                             arquivo=arquivo,
+                            numero=numero,
                         )
                         docfiscal.save()
 
