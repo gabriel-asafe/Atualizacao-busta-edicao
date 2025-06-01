@@ -1,14 +1,14 @@
 from django import forms
 from django.contrib.auth.models import Group
+from django.contrib.auth.models import User
 from django.db import transaction
 
 from suapre.financeiro.models import FundoMunicipal
 
-from .models import Agente
-from .models import User
+from .models import UsuarioCliente
 
 
-class AgenteForm(forms.ModelForm):
+class UsuarioClienteForm(forms.ModelForm):
     username = forms.Field(
         required=True,
         widget=forms.TextInput(
@@ -61,7 +61,7 @@ class AgenteForm(forms.ModelForm):
         )
 
     class Meta:
-        model = Agente
+        model = UsuarioCliente
         fields = [
             "username",
             "nome",
@@ -115,13 +115,13 @@ class AgenteForm(forms.ModelForm):
 
     @transaction.atomic
     def save(self, commit=True):
-        agente = super().save(commit=False)
+        usuario_cliente = super().save(commit=False)
 
         username = self.cleaned_data["username"]
         senha = self.cleaned_data["cpf"]
         grupo = self.cleaned_data["grupo"]
 
-        parts = agente.nome.strip().split()
+        parts = usuario_cliente.nome.strip().split()
         tamanho_nome = 2
         if len(parts) >= tamanho_nome:
             first_name, *_, last_name = parts
@@ -137,10 +137,10 @@ class AgenteForm(forms.ModelForm):
         )
         user.groups.add(grupo)
 
-        agente.usuario = user
-        agente.cliente = self.cliente
+        usuario_cliente.usuario = user
+        usuario_cliente.cliente = self.cliente
 
         if commit:
-            agente.save()
+            usuario_cliente.save()
 
-        return agente
+        return usuario_cliente

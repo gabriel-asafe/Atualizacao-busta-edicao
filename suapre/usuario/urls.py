@@ -1,13 +1,13 @@
 from django.urls import path
 
 from suapre.usuario.views import AcessarView
-from suapre.usuario.views import AgenteCreateView
-from suapre.usuario.views import AgenteListView
 from suapre.usuario.views import ChangePasswordView
 from suapre.usuario.views import ChangeUsernameView
 from suapre.usuario.views import SairView
 from suapre.usuario.views import UserDetailView
 from suapre.usuario.views import UserRedirectView
+from suapre.usuario.views import UsuarioClienteCreateView
+from suapre.usuario.views import UsuarioClienteListView
 
 app_name = "usuario"
 urlpatterns = [
@@ -21,11 +21,15 @@ urlpatterns = [
         name="change_password",
     ),
     path(
-        "agentes/novo",
-        view=AgenteCreateView.as_view(),
-        name="agente_create",
+        "usuarios/novo",
+        view=UsuarioClienteCreateView.as_view(),
+        name="usuario_cliente_create",
     ),
-    path("agentes/", AgenteListView.as_view(), name="agente_list"),
+    path(
+        "usuarios/",
+        UsuarioClienteListView.as_view(),
+        name="usuario_cliente_list",
+    ),
     path(
         "alterar-usuario/",
         ChangeUsernameView.as_view(),

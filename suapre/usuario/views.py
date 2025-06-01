@@ -18,12 +18,12 @@ from django.views.generic import ListView
 from django.views.generic import RedirectView
 from django.views.generic.base import logger
 
-from suapre.usuario.forms import AgenteForm
+from suapre.usuario.forms import UsuarioClienteForm
 from suapre.usuario.utils import get_safe_user
 
 from .mixins import AnonymousRequiredMixin
-from .models import Agente
 from .models import User
+from .models import UsuarioCliente
 
 MIN_PASSWORD_LENGTH = 8
 
@@ -111,10 +111,10 @@ class ChangePasswordView(LoginRequiredMixin, View):
         return redirect("usuario:detail")
 
 
-class AgenteCreateView(CreateView):
-    model = Agente
-    form_class = AgenteForm
-    template_name = "usuario/agente_form.html"
+class UsuarioClienteCreateView(CreateView):
+    model = UsuarioCliente
+    form_class = UsuarioClienteForm
+    template_name = "usuario/usuario_cliente_form.html"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -122,41 +122,44 @@ class AgenteCreateView(CreateView):
         return kwargs
 
     def get_success_url(self) -> str:
-        return reverse_lazy("usuario:agente_create")
+        return reverse_lazy("usuario:usuario_cliente_create")
 
     def form_valid(self, form):
         try:
-            agente = form.save()
-            username = agente.usuario.username
-            senha = agente.cpf
-            m = f"Agente criado com nome de usuário {username} e senha {senha}"
+            usuario_cliente = form.save()
+            username = usuario_cliente.usuario.username
+            senha = usuario_cliente.cpf
+            m = f'Usuário "{username}" criado com senha "{senha}"'
             messages.success(
                 self.request,
                 m,
             )
         except Exception:  # noqa: BLE001
-            logger.exception("Erro no cadastro de agente")
+            logger.exception("Erro no cadastro de usuário")
             messages.error(
                 self.request,
-                "Cadastro de agente falhou. Tente novamente",
+                "Cadastro de usuário falhou. Tente novamente",
             )
         return HttpResponseRedirect(self.get_success_url())
 
 
-class AgenteListView(
+class UsuarioClienteListView(
     LoginRequiredMixin,
     PermissionRequiredMixin,
     ListView,
 ):
     model = User
-    template_name = "usuario/agente_list.html"
-    context_object_name = "agentes"
+    template_name = "usuario/usuario_cliente_list.html"
+    context_object_name = "usuarios"
     paginate_by = 10
-    permission_required = ("usuario.view_agente", "usuario.add_agente")
+    permission_required = (
+        "usuario.view_usuariocliente",
+        "usuario.add_usuariocliente",
+    )
 
     def get_queryset(self):
         user = get_safe_user(self.request)
-        return Agente.objects.filter(cliente=user.cliente)
+        return UsuarioCliente.objects.filter(cliente=user.cliente)
 
 
 class ChangeUsernameView(LoginRequiredMixin, View):

@@ -2,11 +2,11 @@ from django.conf import settings
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import AbstractUser
 
-from .models import Agente
 from .models import User
+from .models import UsuarioCliente
 
 
-class AgenteBackend(ModelBackend):
+class UsuarioClienteBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
         """
         Autentica via subdomínio (request.cliente).
@@ -35,8 +35,8 @@ class AgenteBackend(ModelBackend):
                     return user
 
         try:
-            Agente.objects.get(usuario=user)
-        except Agente.DoesNotExist:
+            UsuarioCliente.objects.get(usuario=user)
+        except UsuarioCliente.DoesNotExist:
             return None
 
         return user

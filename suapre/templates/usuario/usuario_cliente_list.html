@@ -1,14 +1,16 @@
 {% extends 'base.html' %}
 
+{% load i18n %}
+
 {% block title %}
-  Lista de Agentes
+  Lista de Usuários
 {% endblock title %}
 {% block content %}
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
-      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Agentes</h1>
-      <a href="{% url 'usuario:agente_create' %}"
-         class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Usuários</h1>
+      <a href="{% url 'usuario:usuario_cliente_create' %}"
+         class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 text-sm md:text-base flex items-center">
         Cadastrar
       </a>
     </div>
@@ -23,12 +25,12 @@
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
-          {% for agente in agentes %}
+          {% for usuario in usuarios %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer">
-              <td class="px-4 md:px-6 py-4">{{ agente.nome }}</td>
-              <td class="px-4 md:px-6 py-4">{{ agente.cpf }}</td>
-              <td class="px-4 md:px-6 py-4">{{ agente.usuario.username }}</td>
-              <td class="px-4 md:px-6 py-4">{{ agente.usuario.last_login|date:"d/m/Y H:i" }}</td>
+              <td class="px-4 md:px-6 py-4">{{ usuario.nome }}</td>
+              <td class="px-4 md:px-6 py-4">{{ usuario.cpf }}</td>
+              <td class="px-4 md:px-6 py-4">{{ usuario.usuario.username }}</td>
+              <td class="px-4 md:px-6 py-4">{{ usuario.usuario.last_login|date:"d/m/Y H:i" }}</td>
             </tr>
           {% empty %}
             <tr class="bg-gray-50">

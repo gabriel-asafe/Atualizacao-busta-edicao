@@ -112,21 +112,21 @@
               </div>
             </div>
           {% endif %}
-          {% if perms.usuario.view_agente %}
+          {% if perms.usuario.view_usuariocliente %}
             <div class="mb-2">
               <button class="flex items-center w-full py-2 px-4 text-gray-700 hover:bg-gray-50 rounded"
-                      onclick="toggleModule('agentes')">
+                      onclick="toggleModule('usuarios')">
                 <span class="material-icons">people</span>
-                <span class="flex-grow">Agentes</span>
-                <span class="material-icons" id="agentes-arrow">expand_more</span>
+                <span class="flex-grow">Usuários</span>
+                <span class="material-icons" id="usuarios-arrow">expand_more</span>
               </button>
-              <div id="agentes-menu" class="pl-4 space-y-2 hidden">
-                {% if perms.usuario.add_agente %}
-                  <a href="{% url 'usuario:agente_create' %}"
+              <div id="usuarios-menu" class="pl-4 space-y-2 hidden">
+                {% if perms.usuario.add_usuariocliente %}
+                  <a href="{% url 'usuario:usuario_cliente_create' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Cadastrar</a>
                 {% endif %}
-                {% if perms.usuario.view_agente %}
-                  <a href="{% url 'usuario:agente_list' %}"
+                {% if perms.usuario.view_usuariocliente %}
+                  <a href="{% url 'usuario:usuario_cliente_list' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Listar</a>
                 {% endif %}
               </div>
@@ -214,22 +214,24 @@
             </div>
           </div>
         {% endif %}
-        <div class="mb-2">
-          <button class="flex items-center w-full py-2 text-white"
-                  onclick="toggleModule('mobile-agentes')">
-            <span class="material-icons align-middle">people</span>
-            <span class="ml-2 flex-grow">Agentes</span>
-            <span class="material-icons" id="mobile-agente-arrow">expand_more</span>
-          </button>
-          <div id="mobile-agentes-menu" class="pl-4 space-y-2 hidden">
-            {% if perms.usuario.add_agente %}
-              <a href="{% url 'usuario:agente_create' %}" class="block py-2">Cadastrar</a>
-            {% endif %}
-            {% if perms.usuario.view_agente %}
-              <a href="{% url 'usuario:agente_list' %}" class="block py-2">Listar</a>
-            {% endif %}
+        {% if perms.usuario.view_usuariocliente %}
+          <div class="mb-2">
+            <button class="flex items-center w-full py-2 text-white"
+                    onclick="toggleModule('mobile-usuarios')">
+              <span class="material-icons align-middle">people</span>
+              <span class="ml-2 flex-grow">Usuários</span>
+              <span class="material-icons" id="mobile-usuario-arrow">expand_more</span>
+            </button>
+            <div id="mobile-usuarios-menu" class="pl-4 space-y-2 hidden">
+              {% if perms.usuario.add_usuariocliente %}
+                <a href="{% url 'usuario:usuario_cliente_create' %}" class="block py-2">Cadastrar</a>
+              {% endif %}
+              {% if perms.usuario.view_usuariocliente %}
+                <a href="{% url 'usuario:usuario_cliente_list' %}" class="block py-2">Listar</a>
+              {% endif %}
+            </div>
           </div>
-        </div>
+        {% endif %}
         <div class="mb-2">
           <button class="flex items-center w-full py-2 text-white"
                   onclick="toggleModule('mobile-usuario')">
@@ -293,7 +295,7 @@
         // Função para restaurar o estado dos menus
         function restoreMenuState() {
           // Lista de todos os módulos que podem ser expandidos
-          const modules = ['financeiro', 'usuario', 'agentes', 'mobile-financeiro', 'mobile-usuario', 'mobile-agentes'];
+          const modules = ['financeiro', 'usuario', 'usuarios', 'mobile-financeiro', 'mobile-usuario', 'mobile-usuarios'];
 
           modules.forEach(moduleId => {
             const menu = document.getElementById(`${moduleId}-menu`);

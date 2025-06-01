@@ -94,7 +94,7 @@ MIGRATION_MODULES = {"sites": "suapre.contrib.sites.migrations"}
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#authentication-backends
 AUTHENTICATION_BACKENDS = [
-    "suapre.usuario.backends.AgenteBackend",
+    "suapre.usuario.backends.UsuarioClienteBackend",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#auth-user-model
 AUTH_USER_MODEL = "usuario.User"

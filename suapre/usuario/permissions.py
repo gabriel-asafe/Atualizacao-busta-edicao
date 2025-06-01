@@ -24,10 +24,10 @@ COMPRAS = [
 ]
 
 MASTER = [
-    ("usuario", "view_agente"),
-    ("usuario", "add_agente"),
-    ("usuario", "change_agente"),
-    ("usuario", "delete_agente"),
+    ("usuario", "view_usuariocliente"),
+    ("usuario", "add_usuariocliente"),
+    ("usuario", "change_usuariocliente"),
+    ("usuario", "delete_usuariocliente"),
     ("financeiro", "add_contrato"),
     ("financeiro", "change_contrato"),
     ("financeiro", "delete_contrato"),

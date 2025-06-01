@@ -1,7 +1,7 @@
 from django.contrib import admin
 
-from .models import Agente
 from .models import User
+from .models import UsuarioCliente
 
 admin.site.register(User)
-admin.site.register(Agente)
+admin.site.register(UsuarioCliente)

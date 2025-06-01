@@ -15,22 +15,22 @@ class User(AbstractUser):
 
     @property
     def cliente(self) -> Cliente | None:
-        obj = getattr(self, "agente", None)
+        obj = getattr(self, "usuario_cliente", None)
         if obj:
             return obj.cliente
         return None
 
 
-class Agente(models.Model):
+class UsuarioCliente(models.Model):
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
-        related_name="agentes",
+        related_name="usuarios",
     )
     usuario = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        related_name="agente",
+        related_name="usuario_cliente",
     )
     nome = CharField("Nome", blank=True, max_length=255)
     cpf = models.CharField(verbose_name="CPF", max_length=14)
@@ -42,14 +42,14 @@ class Agente(models.Model):
     fundo = models.ForeignKey(
         FundoMunicipal,
         on_delete=models.CASCADE,
-        related_name="agentes",
+        related_name="usuarios",
         blank=True,
         null=True,
     )
 
     class Meta:
-        verbose_name = "Agente"
-        verbose_name_plural = "Agentes"
+        verbose_name = "Usuário do Cliente"
+        verbose_name_plural = "Usuários do Cliente"
 
         constraints = [
             models.UniqueConstraint(
