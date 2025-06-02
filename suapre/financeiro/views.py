@@ -1696,8 +1696,13 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
     if conta.fundo_municipal:
         return redirect("financeiro:conta_bancaria_detail", pk=pk)
 
+    cliente = get_safe_user(request).cliente
+
     if request.method == "POST":
-        form = ContaBancariaVinculoFundoMunicipalForm(request.POST)
+        form = ContaBancariaVinculoFundoMunicipalForm(
+            request.POST,
+            cliente=cliente,
+        )
         if form.is_valid():
             conta.fundo_municipal = form.cleaned_data.get("fundo_municipal")
             conta.save()
@@ -1711,7 +1716,7 @@ def vincular_fundo_municipal_a_conta_bancaria(request, pk):
             "Erro ao vincular fundo municipal. Verifique os dados",
         )
     else:
-        form = ContaBancariaVinculoFundoMunicipalForm()
+        form = ContaBancariaVinculoFundoMunicipalForm(cliente=cliente)
 
     return render(
         request,

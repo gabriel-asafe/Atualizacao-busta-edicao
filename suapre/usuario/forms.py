@@ -56,9 +56,12 @@ class UsuarioClienteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.cliente = kwargs.pop("cliente")
         super().__init__(*args, **kwargs)
-        self.fields["fundo"].queryset = FundoMunicipal.objects.filter(
-            cliente=self.cliente,
-        )
+        if self.cliente.tipo == "consorcio":
+            del self.fields["fundo"]
+        else:
+            self.fields["fundo"].queryset = FundoMunicipal.objects.filter(
+                cliente=self.cliente,
+            )
 
     class Meta:
         model = UsuarioCliente

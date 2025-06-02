@@ -268,9 +268,29 @@ class ContaBancariaForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
-        self.fields[
-            "fundo_municipal"
-        ].queryset = FundoMunicipal.objects.filter(cliente=cliente)
+        if cliente and cliente.tipo == "consorcio":
+            del self.fields["fundo_municipal"]
+        else:
+            self.fields[
+                "fundo_municipal"
+            ].queryset = FundoMunicipal.objects.filter(cliente=cliente)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        fundo = cleaned_data.get("fundo_municipal", None)
+
+        if (
+            self.instance.cliente
+            and self.instance.cliente.tipo == "consorcio"
+            and fundo
+        ):
+            msg = (
+                "Contas bancárias de Consórcios não "
+                "podem estar vinculadas a Fundos Municipais"
+            )
+            raise ValidationError(msg)
+
+        return cleaned_data
 
 
 class FonteReceitaForm(forms.ModelForm):
@@ -755,6 +775,14 @@ class LiquidacaoForm(forms.ModelForm):
             "e_investimento",
         ]
         localized_fields = ("valor_liquidado",)
+        labels = {
+            "codigo": "Código",
+            "valor_liquidado": "Valor Liquidado",
+            "data_liquidacao": "Data da Liquidação",
+            "exercicio": "Exercício",
+            "tomador": "Tomador",
+            "e_investimento": "É Investimento?",
+        }
         widgets = {
             "codigo": forms.TextInput(
                 attrs={
@@ -818,9 +846,12 @@ class LiquidacaoForm(forms.ModelForm):
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=self.despesa.cliente,
         )
-        self.fields["tomador"].queryset = FundoMunicipal.objects.filter(
-            cliente=self.despesa.cliente,
-        )
+        if self.despesa.cliente.tipo == "consorcio":
+            del self.fields["tomador"]
+        else:
+            self.fields["tomador"].queryset = FundoMunicipal.objects.filter(
+                cliente=self.despesa.cliente,
+            )
 
     def clean_data_liquidacao(self):
         data_liquidacao = self.cleaned_data.get("data_liquidacao")
@@ -883,6 +914,16 @@ class LiquidacaoForm(forms.ModelForm):
             raise forms.ValidationError(msg)
 
         return codigo
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cliente = self.despesa.cliente
+
+        if cliente.tipo == "consorcio" and self.tomador:
+            msg = "Consórcios não podem ter Fundo Tomador"
+            raise ValidationError(msg)
+
+        return cleaned_data
 
     def save(self, commit=True):
         liquidacao = super().save(commit=False)
@@ -1314,6 +1355,15 @@ class FundoMunicipalForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if self.cliente and self.cliente.tipo == "consorcio":
+            msg = "Fundos Municipais não são permitidos para Consórcios"
+            raise ValidationError(msg)
+
+        return cleaned_data
 
     def save(self, commit=True):
         fundo = super().save(commit=False)
@@ -1786,6 +1836,18 @@ class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
         required=True,
         label="Fundo Municipal",
     )
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        if self.cliente and self.cliente.tipo == "consorcio":
+            del self.fields["fundo_municipal"]
+        else:
+            self.fields[
+                "fundo_municipal"
+            ].queryset = FundoMunicipal.objects.filter(
+                cliente=self.cliente,
+            )
 
 
 class FundoMunicipalUpdateForm(forms.ModelForm):

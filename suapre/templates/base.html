@@ -81,7 +81,7 @@
                   <a href="{% url 'financeiro:contratos_list' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Atas e Contratos</a>
                 {% endif %}
-                {% if perms.financeiro.view_fundomunicipal %}
+                {% if perms.financeiro.view_fundomunicipal and user.cliente.tipo != 'consorcio' %}
                   <a href="{% url 'financeiro:fundo_municipal_list' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Fundos Municipais</a>
                 {% endif %}
@@ -187,7 +187,7 @@
               {% if perms.financeiro.view_contrato %}
                 <a href="{% url 'financeiro:contratos_list' %}" class="block py-2">Atas e Contratos</a>
               {% endif %}
-              {% if perms.financeiro.view_fundomunicipal %}
+              {% if perms.financeiro.view_fundomunicipal and user.cliente.tipo != 'consorcio' %}
                 <a href="{% url 'financeiro:fundo_municipal_list' %}" class="block py-2">Fundos Municipais</a>
               {% endif %}
               {% if perms.financeiro.view_contabancaria %}

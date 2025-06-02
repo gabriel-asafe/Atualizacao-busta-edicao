@@ -766,6 +766,8 @@ class Liquidacao(models.Model):
         FundoMunicipal,
         on_delete=models.CASCADE,
         related_name="liquidacoes",
+        blank=True,
+        null=True,
     )
     e_investimento = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)

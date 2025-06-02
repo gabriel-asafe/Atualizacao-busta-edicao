@@ -44,9 +44,11 @@
     <div class="bg-gray-100 rounded-lg p-6 mb-8">
       <h2 class="text-lg font-medium text-gray-700 mb-6">Informações da Conta</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-        <div class="text-gray-700">
-          <span class="font-semibold">Fundo Municipal:</span> {{ conta.fundo_municipal.nome|default:'-' }}
-        </div>
+        {% if user.cliente.tipo != 'consorcio' %}
+          <div class="text-gray-700">
+            <span class="font-semibold">Fundo Municipal:</span> {{ conta.fundo_municipal.nome|default:'-' }}
+          </div>
+        {% endif %}
         <div class="text-gray-700">
           <span class="font-semibold">Banco:</span> {{ conta.banco }}
         </div>

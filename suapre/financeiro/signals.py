@@ -22,7 +22,7 @@ API_URL = "https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/benefic
 
 @receiver(post_save, sender=Cliente)
 def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
-    if not created:
+    if not created or instance.tipo == "consorcio":
         return
 
     data = {"nomeBeneficiarioEntrada": instance.municipio.upper()}
@@ -60,51 +60,53 @@ def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Cliente)
 def cadastrar_fundos_municipais(sender, instance, created, **kwargs):
-    if created:
-        local_tz = pytz.timezone("America/Sao_Paulo")
-        local_time = datetime.now(local_tz)
+    if not created or instance.tipo == "consorcio":
+        return
 
-        fundos = [
-            {
-                "nome": "EDUCAÇÃO",
-                "descricao": "Fundo Municipal para Educação",
-                "percentual": "25.00",
-            },
-            {
-                "nome": "SAÚDE",
-                "descricao": "Fundo Municipal para Saúde",
-                "percentual": "15.00",
-            },
-        ]
+    local_tz = pytz.timezone("America/Sao_Paulo")
+    local_time = datetime.now(local_tz)
 
-        with transaction.atomic():
-            exercicio = Exercicio.objects.create(
+    fundos = [
+        {
+            "nome": "EDUCAÇÃO",
+            "descricao": "Fundo Municipal para Educação",
+            "percentual": "25.00",
+        },
+        {
+            "nome": "SAÚDE",
+            "descricao": "Fundo Municipal para Saúde",
+            "percentual": "15.00",
+        },
+    ]
+
+    with transaction.atomic():
+        exercicio = Exercicio.objects.create(
+            cliente=instance,
+            ano=local_time.year,
+            status="ativo",
+            descricao=f"Exercício de {local_time.year}",
+            criado_em=local_time,
+            atualizado_em=local_time,
+        )
+
+        for fundo_data in fundos:
+            fundo = FundoMunicipal.objects.create(
                 cliente=instance,
-                ano=local_time.year,
+                nome=fundo_data["nome"],
+                descricao=fundo_data["descricao"],
                 status="ativo",
-                descricao=f"Exercício de {local_time.year}",
                 criado_em=local_time,
                 atualizado_em=local_time,
             )
 
-            for fundo_data in fundos:
-                fundo = FundoMunicipal.objects.create(
-                    cliente=instance,
-                    nome=fundo_data["nome"],
-                    descricao=fundo_data["descricao"],
-                    status="ativo",
-                    criado_em=local_time,
-                    atualizado_em=local_time,
-                )
-
-                IndiceMinimoInvestimentoReceita.objects.create(
-                    cliente=instance,
-                    fundo=fundo,
-                    exercicio=exercicio,
-                    percentual=fundo_data["percentual"],
-                    criado_em=local_time,
-                    atualizado_em=local_time,
-                )
+            IndiceMinimoInvestimentoReceita.objects.create(
+                cliente=instance,
+                fundo=fundo,
+                exercicio=exercicio,
+                percentual=fundo_data["percentual"],
+                criado_em=local_time,
+                atualizado_em=local_time,
+            )
 
 
 @receiver(post_save, sender=EmentarioDespesa)

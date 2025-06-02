@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 
@@ -12,8 +13,19 @@ class Modulo(models.Model):
 
 
 class Cliente(models.Model):
+    TIPO_CHOICES = [
+        ("prefeitura", "Prefeitura"),
+        ("camara", "Câmara"),
+        ("consorcio", "Consórcio"),
+    ]
+
     nome = models.CharField(max_length=255, unique=True)
-    municipio = models.CharField(max_length=255)
+    municipio = models.CharField(max_length=255, blank=True, default="")
+    tipo = models.CharField(
+        max_length=20,
+        choices=TIPO_CHOICES,
+        default="prefeitura",
+    )
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     ativo = models.BooleanField(default=True)
     modulos = models.ManyToManyField(
@@ -23,12 +35,24 @@ class Cliente(models.Model):
     )
 
     def __str__(self):
+        if self.tipo == "consorcio":
+            return self.nome
         return f"{self.nome} - {self.municipio}"
 
     def save(self, *args, **kwargs):
+        self.clean()
         if not self.slug:
             self.slug = slugify(self.nome)
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.tipo == "consorcio" and self.municipio:
+            msg = "Consórcios não devem ter município preenchido"
+            raise ValidationError(msg)
+        if self.tipo != "consorcio" and not self.municipio:
+            msg = "Prefeituras e Câmaras devem ter município preenchido"
+            raise ValidationError(msg)
+        super().clean()
 
 
 class ClienteModulo(models.Model):
