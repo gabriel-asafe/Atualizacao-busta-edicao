@@ -33,7 +33,12 @@ class UsuarioCliente(models.Model):
         related_name="usuario_cliente",
     )
     nome = CharField("Nome", blank=True, max_length=255)
-    cpf = models.CharField(verbose_name="CPF", max_length=14)
+    cpf = models.CharField(
+        verbose_name="CPF",
+        max_length=14,
+        blank=True,
+        default="",
+    )
     data_nascimento = models.DateField(
         blank=True,
         null=True,
@@ -52,10 +57,6 @@ class UsuarioCliente(models.Model):
         verbose_name_plural = "Usuários do Cliente"
 
         constraints = [
-            models.UniqueConstraint(
-                fields=["cliente", "cpf"],
-                name="unique_cliente_cpf",
-            ),
             models.UniqueConstraint(
                 fields=["cliente", "usuario"],
                 name="unique_cliente_usuario",
