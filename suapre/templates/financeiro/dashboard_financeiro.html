@@ -146,55 +146,57 @@
         </tbody>
       </table>
     </div>
-    <!-- Índices de Investimento -->
-    {% if exercicio_error %}
-      <p class="text-red-600">{{ exercicio_error }}</p>
-    {% else %}
-      <div class="flex items-center bg-green-500 text-white p-4 rounded-lg shadow-md mb-4">
-        <div>
-          <h3 class="text-lg font-semibold">Receita Recebida em {{ exercicio.ano|stringformat:"s" }}</h3>
-          <p class="text-2xl font-bold">R$ {{ total_receita|floatformat:2 }}</p>
+    {% if user.cliente.tipo != 'consorcio' %}
+      <!-- Índices de Investimento -->
+      {% if exercicio_error %}
+        <p class="text-red-600">{{ exercicio_error }}</p>
+      {% else %}
+        <div class="flex items-center bg-green-500 text-white p-4 rounded-lg shadow-md mb-4">
+          <div>
+            <h3 class="text-lg font-semibold">Receita Recebida em {{ exercicio.ano|stringformat:"s" }}</h3>
+            <p class="text-2xl font-bold">R$ {{ total_receita|floatformat:2 }}</p>
+          </div>
         </div>
-      </div>
-      <h2 class="text-lg font-semibold text-gray-700 mb-2">Índices de Investimento</h2>
-      <div class="overflow-x-auto mb-6 rounded-lg">
-        <table class="min-w-full bg-white">
-          <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
-            <tr>
-              <th class="px-4 md:px-6 py-3 text-left">Fundo Municipal</th>
-              <th class="px-4 md:px-6 py-3 text-left">Total Investido</th>
-              <th class="px-4 md:px-6 py-3 text-left">Percentual Mínimo</th>
-              <th class="px-4 md:px-6 py-3 text-left">Porcentagem Alcançada</th>
-              <th class="px-4 md:px-6 py-3 text-left">Meta Atendida?</th>
-            </tr>
-          </thead>
-          <tbody class="text-sm md:text-base text-gray-800">
-            {% for indice in indices %}
-              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
-                <td class="px-4 md:px-6 py-4">{{ indice.fundo_municipal.nome }}</td>
-                <td class="px-4 md:px-6 py-4">R$ {{ indice.total_investido|floatformat:2 }}</td>
-                <td class="px-4 md:px-6 py-4">{{ indice.percentual|floatformat:2 }}%</td>
-                <td class="px-4 md:px-6 py-4">{{ indice.percentage|floatformat:2 }}%</td>
-                <td class="px-4 md:px-6 py-4">
-                  {% if indice.atendido %}
-                    <span class="text-green-600 font-semibold">Sim</span>
-                  {% else %}
-                    <span class="text-red-600 font-semibold">Não</span>
-                  {% endif %}
-                </td>
+        <h2 class="text-lg font-semibold text-gray-700 mb-2">Índices de Investimento</h2>
+        <div class="overflow-x-auto mb-6 rounded-lg">
+          <table class="min-w-full bg-white">
+            <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+              <tr>
+                <th class="px-4 md:px-6 py-3 text-left">Fundo Municipal</th>
+                <th class="px-4 md:px-6 py-3 text-left">Total Investido</th>
+                <th class="px-4 md:px-6 py-3 text-left">Percentual Mínimo</th>
+                <th class="px-4 md:px-6 py-3 text-left">Porcentagem Alcançada</th>
+                <th class="px-4 md:px-6 py-3 text-left">Meta Atendida?</th>
               </tr>
-            {% empty %}
-              <tr class="bg-gray-50">
-                <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">
-                  Nenhum índice configurado para este exercício.
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% endif %}
-  </div>
+            </thead>
+            <tbody class="text-sm md:text-base text-gray-800">
+              {% for indice in indices %}
+                <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+                  <td class="px-4 md:px-6 py-4">{{ indice.fundo_municipal.nome }}</td>
+                  <td class="px-4 md:px-6 py-4">R$ {{ indice.total_investido|floatformat:2 }}</td>
+                  <td class="px-4 md:px-6 py-4">{{ indice.percentual|floatformat:2 }}%</td>
+                  <td class="px-4 md:px-6 py-4">{{ indice.percentage|floatformat:2 }}%</td>
+                  <td class="px-4 md:px-6 py-4">
+                    {% if indice.atendido %}
+                      <span class="text-green-600 font-semibold">Sim</span>
+                    {% else %}
+                      <span class="text-red-600 font-semibold">Não</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr class="bg-gray-50">
+                  <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">
+                    Nenhum índice configurado para este exercício.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
   <script>
     // Actions Menu Toggle
     document.getElementById('actionsMenuButton').addEventListener('click', function() {

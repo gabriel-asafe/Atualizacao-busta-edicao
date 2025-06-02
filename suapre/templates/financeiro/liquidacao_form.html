@@ -46,17 +46,19 @@
           {{ form.exercicio }}
           {{ form.exercicio.errors }}
         </div>
-        <div>
-          <label for="{{ form.tomador.id_for_label }}"
-                 class="block text-sm font-medium text-gray-700">Tomador</label>
-          {{ form.tomador }}
-          {{ form.tomador.errors }}
-        </div>
-        <div class="flex items-center space-x-2">
-          {{ form.e_investimento }}
-          <label for="{{ form.e_investimento.id_for_label }}"
-                 class="text-sm font-medium text-gray-700">É Investimento para Índice do Exercício?</label>
-        </div>
+        {% if user.cliente.tipo != 'consorcio' %}
+          <div>
+            <label for="{{ form.tomador.id_for_label }}"
+                   class="block text-sm font-medium text-gray-700">Tomador</label>
+            {{ form.tomador }}
+            {{ form.tomador.errors }}
+          </div>
+          <div class="flex items-center space-x-2">
+            {{ form.e_investimento }}
+            <label for="{{ form.e_investimento.id_for_label }}"
+                   class="text-sm font-medium text-gray-700">É Investimento para Índice do Exercício?</label>
+          </div>
+        {% endif %}
       </div>
       <!-- Anexos -->
       <div class="bg-gray-100 p-6 mb-8 rounded-lg">

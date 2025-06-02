@@ -848,6 +848,7 @@ class LiquidacaoForm(forms.ModelForm):
         )
         if self.despesa.cliente.tipo == "consorcio":
             del self.fields["tomador"]
+            del self.fields["e_investimento"]
         else:
             self.fields["tomador"].queryset = FundoMunicipal.objects.filter(
                 cliente=self.despesa.cliente,
@@ -918,8 +919,9 @@ class LiquidacaoForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         cliente = self.despesa.cliente
+        tomador = cleaned_data.get("tomador", None)
 
-        if cliente.tipo == "consorcio" and self.tomador:
+        if cliente.tipo == "consorcio" and tomador:
             msg = "Consórcios não podem ter Fundo Tomador"
             raise ValidationError(msg)
 
@@ -1581,7 +1583,7 @@ class EmpenhoForm(forms.ModelForm):
         )
 
     def clean_codigo(self):
-        codigo = self.cleaned_data.get("codigo_empenho")
+        codigo = self.cleaned_data.get("codigo")
         exercicio = self.cleaned_data.get("exercicio")
 
         if not codigo:

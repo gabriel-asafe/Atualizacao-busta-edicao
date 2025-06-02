@@ -1812,47 +1812,50 @@ class DashboardFinanceiroView(
         context["total_liquidados"] = total_liquidados
 
         # --- Índices de Investimento ---
-        total_receita = (
-            TransacaoFinanceira.objects.filter(
-                cliente=cliente,
-                exercicio__ano=ano,
-                tipo="entrada",
-                status="realizado",
-            ).aggregate(total=Sum("valor"))["total"]
-            or 0
-        )
-        context["total_receita"] = total_receita
-
-        indices = IndiceMinimoInvestimentoReceita.objects.filter(
-            cliente=cliente,
-            exercicio__ano=ano,
-        ).select_related("fundo")
-
-        indices_info = []
-        for indice in indices:
-            investido = (
-                Liquidacao.objects.filter(
+        if cliente.tipo != "consorcio":
+            total_receita = (
+                TransacaoFinanceira.objects.filter(
                     cliente=cliente,
                     exercicio__ano=ano,
-                    tomador=indice.fundo,
-                    e_investimento=True,
-                ).aggregate(total=Sum("valor_liquidado"))["total"]
+                    tipo="entrada",
+                    status="realizado",
+                ).aggregate(total=Sum("valor"))["total"]
                 or 0
             )
-            percentage = (
-                (investido / total_receita) * 100 if total_receita > 0 else 0
-            )
-            indices_info.append(
-                {
-                    "fundo_municipal": indice.fundo,
-                    "percentual_minimo": indice.percentual,
-                    "total_investido": investido,
-                    "percentage": percentage,
-                    "atendido": percentage >= float(indice.percentual),
-                },
-            )
+            context["total_receita"] = total_receita
 
-        context["indices"] = indices_info
+            indices = IndiceMinimoInvestimentoReceita.objects.filter(
+                cliente=cliente,
+                exercicio__ano=ano,
+            ).select_related("fundo")
+
+            indices_info = []
+            for indice in indices:
+                investido = (
+                    Liquidacao.objects.filter(
+                        cliente=cliente,
+                        exercicio__ano=ano,
+                        tomador=indice.fundo,
+                        e_investimento=True,
+                    ).aggregate(total=Sum("valor_liquidado"))["total"]
+                    or 0
+                )
+                percentage = (
+                    (investido / total_receita) * 100
+                    if total_receita > 0
+                    else 0
+                )
+                indices_info.append(
+                    {
+                        "fundo_municipal": indice.fundo,
+                        "percentual_minimo": indice.percentual,
+                        "total_investido": investido,
+                        "percentage": percentage,
+                        "atendido": percentage >= float(indice.percentual),
+                    },
+                )
+
+            context["indices"] = indices_info
 
         return context
 
