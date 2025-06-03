@@ -276,3 +276,6 @@ suapre/media/
 .env
 .envs/*
 !.envs/.local/
+
+backups/
+logs/
