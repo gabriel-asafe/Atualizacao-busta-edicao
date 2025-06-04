@@ -134,7 +134,7 @@ class UsuarioClienteCreateView(CreateView):
                 self.request,
                 m,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("Erro no cadastro de usuário")
             messages.error(
                 self.request,
