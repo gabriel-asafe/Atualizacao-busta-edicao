@@ -116,6 +116,15 @@ class ExercicioCreateView(
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(self.request, "Exercício cadastrado com sucesso")
+            return response
+        except Exception as e:
+            messages.error(self.request, f"Erro ao cadastrar exercício: {e!s}")
+            return self.form_invalid(form)
+
 
 class FornecedorListView(
     LoginRequiredMixin,
@@ -148,6 +157,18 @@ class FornecedorCreateView(
         kwargs = super().get_form_kwargs()
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(self.request, "Fornecedor cadastrado com sucesso")
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar fornecedor: {e!s}",
+            )
+            return self.form_invalid(form)
 
 
 class ContaBancariaListView(
@@ -183,6 +204,21 @@ class ContaBancariaCreateView(
         kwargs = super().get_form_kwargs()
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Conta bancária cadastrada com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar conta bancária: {e!s}",
+            )
+            return self.form_invalid(form)
 
 
 class EmentarioDespesaListView(
@@ -240,7 +276,7 @@ class EmentarioDespesaUploadView(
                     self.request,
                     "Ementário cadastrado com sucesso",
                 )
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 messages.error(request, f"Erro ao processar o arquivo: {e}")
         return render(request, self.template_name, {"form": form})
 
@@ -298,8 +334,20 @@ class FonteReceitaCreateView(
     permission_required = ("financeiro.add_fontereceita",)
 
     def form_valid(self, form):
-        form.instance.cliente = get_safe_user(self.request).cliente
-        return super().form_valid(form)
+        try:
+            form.instance.cliente = get_safe_user(self.request).cliente
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Fonte de receita cadastrada com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar fonte de receita: {e!s}",
+            )
+            return self.form_invalid(form)
 
 
 class ContratoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -909,6 +957,21 @@ class EmentarioDespesaCreateView(
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Ementário de despesa cadastrado com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar ementário de despesa: {e!s}",
+            )
+            return self.form_invalid(form)
+
 
 class EmentarioDespesaItemCreateView(
     LoginRequiredMixin,
@@ -928,12 +991,16 @@ class EmentarioDespesaItemCreateView(
         return context
 
     def form_valid(self, form):
-        ementario_id = self.kwargs.get("ementario_id")
-        ementario = get_object_or_404(EmentarioDespesa, pk=ementario_id)
-        form.instance.ementario = ementario
-        response = super().form_valid(form)
-        messages.success(self.request, "Item adicionado com sucesso")
-        return response
+        try:
+            ementario_id = self.kwargs.get("ementario_id")
+            ementario = get_object_or_404(EmentarioDespesa, pk=ementario_id)
+            form.instance.ementario = ementario
+            response = super().form_valid(form)
+            messages.success(self.request, "Item adicionado com sucesso")
+            return response
+        except Exception as e:
+            messages.error(self.request, f"Erro ao adicionar item: {e!s}")
+            return self.form_invalid(form)
 
     def get_success_url(self):
         ementario_id = self.kwargs.get("ementario_id")
@@ -1087,6 +1154,21 @@ class FundoMunicipalCreateView(
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Fundo municipal cadastrado com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar fundo municipal: {e!s}",
+            )
+            return self.form_invalid(form)
+
 
 class FundoMunicipalDetailView(
     LoginRequiredMixin,
@@ -1195,6 +1277,15 @@ class AditivoContratoCreateView(
         context = super().get_context_data(**kwargs)
         context["contrato"] = self.contrato
         return context
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(self.request, "Aditivo cadastrado com sucesso")
+            return response
+        except Exception as e:
+            messages.error(self.request, f"Erro ao cadastrar aditivo: {e!s}")
+            return self.form_invalid(form)
 
     def get_success_url(self):
         return reverse_lazy(
@@ -2024,6 +2115,21 @@ class TipoRetencaoFonteCreateView(
         kwargs["cliente"] = get_safe_user(self.request).cliente
         return kwargs
 
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Tipo de retenção cadastrado com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar tipo de retenção: {e!s}",
+            )
+            return self.form_invalid(form)
+
 
 class TipoRetencaoFonteUpdateView(
     LoginRequiredMixin,
@@ -2168,6 +2274,21 @@ class IndiceMinimoInvestimentoDespesaCreateView(
         kwargs["item_despesa"] = item
         return kwargs
 
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Índice mínimo de investimento cadastrado com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar índice mínimo de investimento: {e!s}",
+            )
+            return self.form_invalid(form)
+
 
 class RetencaoFonteCreateView(
     LoginRequiredMixin,
@@ -2195,6 +2316,21 @@ class RetencaoFonteCreateView(
         context = super().get_context_data(**kwargs)
         context["liquidacao"] = self.liquidacao
         return context
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Retenção de fonte cadastrada com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar retenção de fonte: {e!s}",
+            )
+            return self.form_invalid(form)
 
     def get_success_url(self):
         return reverse_lazy(
