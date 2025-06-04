@@ -2071,9 +2071,7 @@ class TipoRetencaoFonteForm(forms.ModelForm):
             )
         self.fields[
             "fonte_receita_destino"
-        ].queryset = FonteReceita.objects.filter(
-            cliente=cliente,
-        )
+        ].queryset = FonteReceita.objects.none()
 
 
 class TipoRetencaoFonteUpdateForm(forms.ModelForm):
