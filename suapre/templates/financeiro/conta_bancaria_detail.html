@@ -24,7 +24,7 @@
                 <a href="{% url 'financeiro:conta_bancaria_fonte_receita' conta.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver Fontes de Receita</a>
               {% endif %}
-              {% if not conta.fundo_municipal and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita %}
+              {% if not conta.fundo_municipal and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita and user.cliente.tipo != 'consorcio' %}
                 <a href="{% url 'financeiro:vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fundo Municipal</a>
               {% endif %}

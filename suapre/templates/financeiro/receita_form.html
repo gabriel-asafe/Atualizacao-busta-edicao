@@ -186,6 +186,31 @@
     document.addEventListener('DOMContentLoaded', function() {
       updateRemoveButtons();
       attachRemoveEvents();
+
+      // Adiciona o evento de mudança para a conta bancária
+      const contaSelect = document.getElementById('id_conta_bancaria');
+      const fonteSelect = document.getElementById('id_fonte');
+
+      contaSelect.addEventListener('change', function() {
+        const contaId = this.value;
+
+        if (!contaId) {
+          fonteSelect.innerHTML = '<option value="">Selecione uma fonte</option>';
+          return;
+        }
+
+        fetch(`/financeiro/api/fontes_por_conta/?conta_id=${contaId}`)
+          .then(response => response.json())
+          .then(data => {
+            fonteSelect.innerHTML = '<option value="">Selecione uma fonte</option>';
+            data.forEach(item => {
+              const option = document.createElement('option');
+              option.value = item.id;
+              option.textContent = item.nome;
+              fonteSelect.appendChild(option);
+            });
+          });
+      });
     });
 
     // Adiciona um novo formulário ao formset e reindexa

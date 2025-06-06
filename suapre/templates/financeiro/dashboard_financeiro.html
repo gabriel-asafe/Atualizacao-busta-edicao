@@ -72,14 +72,21 @@
       </div>
     </div>
     <!-- Resumo Pendências -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-      <div class="bg-yellow-500 text-white p-4 rounded-lg shadow-md">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-gray-500 text-white p-4 rounded-lg shadow-md cursor-pointer hover:bg-gray-600 transition duration-200"
+           onclick="window.location.href='{% url 'financeiro:empenhos_list' %}'">
+        <h3 class="text-lg font-semibold">Total Empenhado</h3>
+        <p class="text-2xl font-bold">R$ {{ total_empenhados|floatformat:2 }}</p>
+      </div>
+      <div class="bg-yellow-500 text-white p-4 rounded-lg shadow-md cursor-pointer hover:bg-yellow-600 transition duration-200"
+           onclick="window.location.href='{% url 'financeiro:liquidacoes_list' %}'">
         <h3 class="text-lg font-semibold">Total Liquidado</h3>
         <p class="text-2xl font-bold">R$ {{ total_liquidados|floatformat:2 }}</p>
       </div>
-      <div class="bg-gray-500 text-white p-4 rounded-lg shadow-md">
-        <h3 class="text-lg font-semibold">Total Empenhado</h3>
-        <p class="text-2xl font-bold">R$ {{ total_empenhados|floatformat:2 }}</p>
+      <div class="bg-green-500 text-white p-4 rounded-lg shadow-md cursor-pointer hover:bg-green-600 transition duration-200"
+           onclick="window.location.href='{% url 'financeiro:pagamentos_list' %}'">
+        <h3 class="text-lg font-semibold">Total Pago</h3>
+        <p class="text-2xl font-bold">R$ {{ total_pagos|floatformat:2 }}</p>
       </div>
     </div>
     <!-- Liquidações -->

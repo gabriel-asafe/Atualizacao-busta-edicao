@@ -101,6 +101,16 @@ def registrar_receita(**kwargs):
                 conta.saldo_atual += diferenca
                 conta.save()
 
+                # Update ContaBancariaFonteReceita
+                conta_fonte = conta.relacoes_fontes_receita.filter(
+                    fonte_receita=fonte,
+                ).first()
+                if conta_fonte:
+                    conta_fonte.saldo += diferenca
+                    conta_fonte.save()
+                    fonte.saldo += diferenca
+                    fonte.save()
+
             logger.info(
                 (
                     "Receita da fonte %s para cliente %s ajustada em %s na"
@@ -128,10 +138,6 @@ def registrar_receita(**kwargs):
                 status="realizado",
                 fonte=fonte,
             )
-            fonte.saldo += total
-            fonte.save()
-            conta.saldo_atual += total
-            conta.save()
 
             Receita.objects.create(
                 cliente=cliente,
@@ -233,7 +239,12 @@ def obter_receitas(*args, **kwargs):
             if total <= 0:
                 continue
 
-            conta = fonte.contas_bancarias.filter(status="ativo").first()
+            # Get the first active conta bancaria linked to this fonte
+            conta = ContaBancaria.objects.filter(
+                contabancariafontereceita__fonte_receita=fonte,
+                status="ativo",
+            ).first()
+
             registrar_receita(
                 cliente=cliente,
                 exercicio=exercicio,
@@ -257,7 +268,12 @@ def conciliar_receitas(cliente_id, conta_id):
     cliente = get_or_raise(Cliente, cliente_id)
     conta = get_or_raise(ContaBancaria, conta_id)
 
-    fontes = conta.fontes_receita.all()
+    fontes = [
+        rel.fonte_receita
+        for rel in conta.relacoes_fontes_receita.filter(
+            fonte_receita__e_propria=False,
+        )
+    ]
     if not fontes:
         msg = (
             f"[conciliar_receitas] ContaBancaria (id={conta.pk}) do cliente "
@@ -291,8 +307,16 @@ def conciliar_receitas(cliente_id, conta_id):
                 fonte.saldo += receita.valor
                 fonte.save()
                 conta.saldo_atual += receita.valor
+
+                # Update ContaBancariaFonteReceita
+                conta_fonte = conta.relacoes_fontes_receita.filter(
+                    fonte_receita=fonte,
+                ).first()
+                if conta_fonte:
+                    conta_fonte.saldo += receita.valor
+                    conta_fonte.save()
+
                 receita.transacao = t
                 receita.status = "arrecadada"
-
                 receita.save()
         conta.save()

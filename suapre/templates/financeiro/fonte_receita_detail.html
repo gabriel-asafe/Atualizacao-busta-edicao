@@ -45,7 +45,10 @@
           <span class="font-semibold">Sigla:</span> {{ fonte_receita.sigla }}
         </div>
         <div class="text-gray-700">
-          <span class="font-semibold">Código:</span> {{ fonte_receita.codigo }}
+          <span class="font-semibold">Código:</span> {{ fonte_receita.codigo|default:"-" }}
+        </div>
+        <div class="text-gray-700">
+          <span class="font-semibold">Saldo:</span> {{ fonte_receita.saldo }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Criado em:</span> {{ fonte_receita.criado_em|date:"d/m/Y H:i" }}

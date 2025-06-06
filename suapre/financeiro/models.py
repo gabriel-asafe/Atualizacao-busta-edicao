@@ -154,6 +154,11 @@ class FonteReceita(models.Model):
         decimal_places=2,
         default=0.00,
     )
+    e_propria = models.BooleanField(
+        default=True,
+        verbose_name="É Própria",
+        help_text="Indica se esta fonte de receita é própria",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -178,6 +183,34 @@ class FonteReceita(models.Model):
 
     def __str__(self):
         return f"{self.sigla} - {self.nome}"
+
+
+class ContaBancariaFonteReceita(models.Model):
+    conta_bancaria = models.ForeignKey(
+        "ContaBancaria",
+        on_delete=models.CASCADE,
+        related_name="relacoes_fontes_receita",
+    )
+    fonte_receita = models.ForeignKey(
+        "FonteReceita",
+        on_delete=models.CASCADE,
+        related_name="relacoes_contas_bancarias",
+    )
+    saldo = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        default=0.00,
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Relação Conta Bancária - Fonte de Receita"
+        verbose_name_plural = "Relações Contas Bancárias - Fontes de Receita"
+        unique_together = ["conta_bancaria", "fonte_receita"]
+
+    def __str__(self):
+        return f"{self.conta_bancaria} - {self.fonte_receita}"
 
 
 class ContaBancaria(models.Model):
@@ -211,11 +244,6 @@ class ContaBancaria(models.Model):
         max_length=10,
         choices=FUNDO_MUNICIPAL_STATUS_CHOICES,
         default="ativo",
-    )
-    fontes_receita = models.ManyToManyField(
-        FonteReceita,
-        related_name="contas_bancarias",
-        blank=True,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
@@ -1042,6 +1070,8 @@ class TipoRetencaoFonte(models.Model):
     esfera = models.CharField(
         max_length=10,
         choices=ESFERA_CHOICES,
+        blank=True,
+        default="",
     )
     conta_bancaria_destino = models.ForeignKey(
         ContaBancaria,
@@ -1067,6 +1097,11 @@ class TipoRetencaoFonte(models.Model):
 
 
 class RetencaoFonte(models.Model):
+    STATUS_CHOICES = [
+        ("aberto", "Aberto"),
+        ("pago", "Pago"),
+    ]
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
@@ -1084,6 +1119,11 @@ class RetencaoFonte(models.Model):
         decimal_places=2,
     )
     valor = models.DecimalField(max_digits=15, decimal_places=2)
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default="aberto",
+    )
 
     def __str__(self) -> str:
         return f"{self.cliente} - {self.tipo} - {self.percentual}"
@@ -1119,3 +1159,32 @@ class IndiceMinimoInvestimentoDespesa(models.Model):
 
     def __str__(self):
         return f"{self.conta} - {self.percentual}%"
+
+
+class RetencaoFonteTransacaoFinanceira(models.Model):
+    """Controle de transações financeiras originadas por retenção."""
+
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+    )
+    retencao = models.ForeignKey(
+        RetencaoFonte,
+        on_delete=models.CASCADE,
+        related_name="transacoes",
+    )
+    transacao = models.ForeignKey(
+        TransacaoFinanceira,
+        on_delete=models.CASCADE,
+        related_name="retencoes_fonte",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Transação de Retenção na Fonte"
+        verbose_name_plural = "Transações de Retenção na Fonte"
+        unique_together = ("retencao", "transacao")
+
+    def __str__(self) -> str:
+        return f"Transação {self.transacao.id} - Retenção {self.retencao.id}"

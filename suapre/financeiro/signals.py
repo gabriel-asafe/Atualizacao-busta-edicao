@@ -15,6 +15,10 @@ from suapre.financeiro.models import FonteReceita
 from suapre.financeiro.models import FundoMunicipal
 from suapre.financeiro.models import IndiceMinimoInvestimentoReceita
 
+from .models import ContaBancaria
+from .models import ContaBancariaFonteReceita
+from .models import TransacaoFinanceira
+
 logger = logging.getLogger(__name__)
 
 API_URL = "https://demonstrativos.api.daf.bb.com.br/v1/demonstrativo/daf/beneficiario"
@@ -43,6 +47,7 @@ def cadastrar_fontes_de_receita(sender, instance, created, **kwargs):
                     nome=fundo["nomeFundoSaida"],
                     sigla=fundo["siglaFundoSaida"],
                     codigo=fundo["codigoFundoBaseSaida"],
+                    e_propria=False,
                 )
 
         logger.info(
@@ -143,3 +148,45 @@ def criar_itens_ementario(sender, instance, created, **kwargs):
                     codigo="4",
                     especificacao="DESPESAS DE CAPITAL",
                 )
+
+
+@receiver(post_save, sender=TransacaoFinanceira)
+def atualizar_saldos_transacao(sender, instance, created, **kwargs):
+    """Atualiza os saldos quando uma TransacaoFinanceira é criada."""
+    if not created:
+        return
+
+    with transaction.atomic():
+        # Atualiza saldo da conta bancária
+        conta_bancaria = ContaBancaria.objects.select_for_update().get(
+            pk=instance.conta_bancaria.pk,
+        )
+        if instance.tipo == "entrada":
+            conta_bancaria.saldo_atual += instance.valor
+        else:  # saida
+            conta_bancaria.saldo_atual -= instance.valor
+        conta_bancaria.save()
+
+        # Se tiver fonte, atualiza saldo da fonte e da relação conta-fonte
+        if instance.fonte:
+            fonte = FonteReceita.objects.select_for_update().get(
+                pk=instance.fonte.pk,
+            )
+            if instance.tipo == "entrada":
+                fonte.saldo += instance.valor
+            else:  # saida
+                fonte.saldo -= instance.valor
+            fonte.save()
+
+            # Atualiza ContaBancariaFonteReceita
+            conta_fonte = (
+                ContaBancariaFonteReceita.objects.select_for_update()
+                .filter(conta_bancaria=conta_bancaria, fonte_receita=fonte)
+                .first()
+            )
+            if conta_fonte:
+                if instance.tipo == "entrada":
+                    conta_fonte.saldo += instance.valor
+                else:  # saida
+                    conta_fonte.saldo -= instance.valor
+                conta_fonte.save()

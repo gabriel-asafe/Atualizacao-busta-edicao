@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 
@@ -894,7 +895,7 @@ class LiquidacaoForm(forms.ModelForm):
         if valor_liquidado > valor_restante:
             msg = (
                 "O valor a ser liquidado não pode ser maior que o valor "
-                "restante (R$ {valor_restante})"
+                f"restante (R$ {valor_restante})"
             )
             raise forms.ValidationError(msg)
 
@@ -1030,9 +1031,18 @@ class ReceitaForm(forms.ModelForm):
     fonte = forms.ModelChoiceField(
         queryset=FonteReceita.objects.none(),
         empty_label="Selecione uma fonte",
-        widget=AutocompleteWidget(
-            reverse_lazy("financeiro:fonte_receita_autocomplete"),
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
         ),
+        required=True,
+        label="Fonte de Receita",
     )
 
     class Meta:
@@ -1090,43 +1100,74 @@ class ReceitaForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        self.cliente = kwargs.pop("cliente", None)
+        cliente = kwargs.pop("cliente", None)
+        self.cliente = cliente
         super().__init__(*args, **kwargs)
         self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
-            cliente=self.cliente,
+            cliente=cliente,
         )
-        self.fields["fonte"].queryset = FonteReceita.objects.filter(
-            cliente=self.cliente,
+        self.fields["exercicio"].queryset = Exercicio.objects.filter(
+            cliente=cliente,
         )
+        # Se tiver, tentar popular as fontes com base na conta
+        if self.data.get("conta_bancaria"):
+            try:
+                conta_id = self.data.get("conta_bancaria")
+                conta = get_object_or_404(
+                    ContaBancaria,
+                    cliente=cliente,
+                    pk=conta_id,
+                )
+                self.fields["fonte"].queryset = FonteReceita.objects.filter(
+                    cliente=cliente,
+                    relacoes_contas_bancarias__conta_bancaria=conta,
+                )
+            except (ValueError, TypeError):
+                self.fields["fonte"].queryset = FonteReceita.objects.none()
 
-    def save(self, commit=True):
-        with transaction.atomic():
-            conta_bancaria = self.cleaned_data["conta_bancaria"]
-            valor = self.cleaned_data["valor"]
+    def clean(self):
+        cleaned_data = super().clean()
+        valor = cleaned_data.get("valor")
+        data_recebimento = cleaned_data.get("data_recebimento")
 
-            transacao = TransacaoFinanceira(
-                cliente=self.cliente,
-                tipo="entrada",
-                descricao="Recebimento de receita",
-                exercicio=self.cleaned_data["exercicio"],
-                conta_bancaria=conta_bancaria,
-                valor=valor,
-                data_transacao=self.cleaned_data["data_recebimento"],
-                status="realizado",
+        if valor and valor <= 0:
+            self.add_error(
+                "valor",
+                "O valor deve ser maior que zero",
             )
 
-            conta_bancaria.saldo_atual += valor
+        if data_recebimento and data_recebimento > timezone.now().date():
+            self.add_error(
+                "data_recebimento",
+                "A data de recebimento não pode ser futura",
+            )
 
-            receita = super().save(commit=False)
-            receita.cliente = self.cliente
-            receita.transacao = transacao
+        return cleaned_data
 
+    def save(self, commit=True):
+        receita = super().save(commit=False)
+        receita.cliente = self.cliente
+        conta_bancaria = self.cleaned_data["conta_bancaria"]
+        valor = self.cleaned_data["valor"]
+
+        with transaction.atomic():
+            t = TransacaoFinanceira.objects.create(
+                cliente=self.cliente,
+                exercicio=receita.exercicio,
+                conta_bancaria=conta_bancaria,
+                tipo="entrada",
+                descricao=f"Entrada de receita da fonte {receita.fonte.nome}",
+                valor=valor,
+                data_transacao=receita.data_recebimento,
+                status="realizado",
+                fonte=receita.fonte,
+            )
+
+            receita.transacao = t
+            receita.status = "arrecadada"
             if commit:
-                transacao.save()
-                conta_bancaria.save()
                 receita.save()
-
-        return receita
+            return receita
 
 
 class EmentarioDespesaUploadForm(forms.Form):
@@ -1216,10 +1257,9 @@ class LiquidacaoAnexoForm(forms.Form):
         widget=forms.FileInput(
             attrs={
                 "class": (
-                    "block w-full text-gray-700 px-3 py-2 "
-                    "border border-gray-300 rounded-lg shadow-sm focus:ring-2 "
-                    "focus:ring-blue-500 focus:border-transparent "
-                    "sm:text-sm"
+                    "block w-full text-gray-700 px-3 py-2 border "
+                    "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent sm:text-sm"
                 ),
             },
         ),
@@ -2063,15 +2103,29 @@ class TipoRetencaoFonteForm(forms.ModelForm):
         cliente = kwargs.pop("cliente", None)
         super().__init__(*args, **kwargs)
         self.instance.cliente = cliente
-        if cliente:
-            self.fields[
-                "conta_bancaria_destino"
-            ].queryset = ContaBancaria.objects.filter(
-                cliente=cliente,
-            )
         self.fields[
-            "fonte_receita_destino"
-        ].queryset = FonteReceita.objects.none()
+            "conta_bancaria_destino"
+        ].queryset = ContaBancaria.objects.filter(
+            cliente=cliente,
+        )
+        if self.data.get("conta_bancaria_destino"):
+            try:
+                conta_id = self.data.get("conta_bancaria_destino")
+                conta = get_object_or_404(
+                    ContaBancaria,
+                    cliente=cliente,
+                    pk=conta_id,
+                )
+                self.fields[
+                    "fonte_receita_destino"
+                ].queryset = FonteReceita.objects.filter(
+                    cliente=cliente,
+                    relacoes_contas_bancarias__conta_bancaria=conta,
+                )
+            except Exception:
+                self.fields[
+                    "fonte_receita_destino"
+                ].queryset = FonteReceita.objects.none()
 
 
 class TipoRetencaoFonteUpdateForm(forms.ModelForm):
@@ -2113,6 +2167,22 @@ class TipoRetencaoFonteUpdateForm(forms.ModelForm):
                 },
             ),
         }
+
+    def clean_status(self):
+        value = self.cleaned_data.get("status")
+
+        if self.instance.status == "ativo" and value == "inativo":
+            if RetencaoFonte.objects.filter(
+                tipo=self.instance,
+                status="aberto",
+            ).exists():
+                msg = (
+                    "Não é possível inativar este tipo "
+                    "de retenção pois existem retenções em aberto"
+                )
+                raise forms.ValidationError(msg)
+
+        return value
 
 
 class IndiceMinimoInvestimentoDespesaForm(forms.ModelForm):
@@ -2206,6 +2276,7 @@ class RetencaoFonteCreateForm(forms.ModelForm):
         fields = [
             "tipo",
             "percentual",
+            "status",
         ]
         widgets = {
             "percentual": forms.NumberInput(
@@ -2219,6 +2290,16 @@ class RetencaoFonteCreateForm(forms.ModelForm):
                     "step": "0.01",
                 },
             ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -2229,6 +2310,8 @@ class RetencaoFonteCreateForm(forms.ModelForm):
         self.fields["tipo"].queryset = TipoRetencaoFonte.objects.filter(
             cliente=liquidacao.cliente,
         )
+        # Set default status to "aberto"
+        self.initial["status"] = "aberto"
 
     def save(self, commit: bool = True):
         retencao = super().save(commit=False)

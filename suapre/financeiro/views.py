@@ -65,6 +65,7 @@ from .forms import TipoRetencaoFonteUpdateForm
 from .models import CONTRATO_STATUS_CHOICES
 from .models import LICITACAO_TIPO_CHOICES
 from .models import ContaBancaria
+from .models import ContaBancariaFonteReceita
 from .models import Contrato
 from .models import Despesa
 from .models import DespesaAnexo
@@ -84,9 +85,9 @@ from .models import PagamentoAnexo
 from .models import Receita
 from .models import ReceitaAnexo
 from .models import RetencaoFonte
+from .models import RetencaoFonteTransacaoFinanceira
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
-from .tasks import conciliar_receitas
 
 
 class ExercicioListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
@@ -1521,18 +1522,6 @@ class PagamentoCreateView(
             pagamento.valor_retido = retido
 
             # Aplicar transações
-            conta_bancaria = ContaBancaria.objects.select_for_update().get(
-                pk=conta_bancaria.pk,
-            )
-            if valor_pago > conta_bancaria.saldo_atual:
-                messages.error(
-                    self.request,
-                    "Saldo insuficiente na conta bancária.",
-                )
-                return self.form_invalid(form)
-            conta_bancaria.saldo_atual -= valor_pago
-            conta_bancaria.save()
-
             pagamento.save()
 
             # Anexos
@@ -1559,13 +1548,11 @@ class PagamentoCreateView(
                         tipo=tipo,
                     )
 
-            # Fontes de receita: atualizar saldos e criar transações
+            # Fontes de receita: criar transações
             for fonte_id, valor in valores_fontes.items():
                 fonte = FonteReceita.objects.select_for_update().get(
                     pk=fonte_id,
                 )
-                fonte.saldo -= valor
-                fonte.save()
 
                 transacao = TransacaoFinanceira.objects.create(
                     cliente=pagamento.cliente,
@@ -1584,7 +1571,7 @@ class PagamentoCreateView(
                 conta_destino = retencao.tipo.conta_bancaria_destino
                 fonte_destino = retencao.tipo.fonte_receita_destino
 
-                TransacaoFinanceira.objects.create(
+                transacao = TransacaoFinanceira.objects.create(
                     cliente=self.liquidacao.cliente,
                     exercicio=form.cleaned_data["exercicio"],
                     tipo="entrada",
@@ -1594,11 +1581,14 @@ class PagamentoCreateView(
                     data_transacao=data_pagamento,
                     fonte=fonte_destino,
                 )
-
-                fonte_destino.saldo += retencao.valor
-                fonte_destino.save()
-                conta_destino.saldo_atual += retencao.valor
-                conta_destino.save()
+                RetencaoFonteTransacaoFinanceira.objects.create(
+                    cliente=self.liquidacao.cliente,
+                    retencao=retencao,
+                    transacao=transacao,
+                )
+                # Update retencao status to "pago"
+                retencao.status = "pago"
+                retencao.save()
 
             # Atualização do status da despesa
             total_pagamentos = (
@@ -1681,7 +1671,6 @@ class ContaBancariaFonteReceitaView(
         conta = self.get_object()
         context["conta"] = conta
 
-        # Create formset with initial data
         contabancariafontereceitaformset = formset_factory(
             ContaBancariaFonteReceitaForm,
             extra=1,
@@ -1695,9 +1684,17 @@ class ContaBancariaFonteReceitaView(
             )
             context["formset"] = formset
         else:
+            # Busca as relações existentes com seus saldos
+            relacoes = ContaBancariaFonteReceita.objects.filter(
+                conta_bancaria=conta,
+            ).select_related("fonte_receita")
+
             initial_data = [
-                {"fonte_receita": fonte.pk}
-                for fonte in conta.fontes_receita.all()
+                {
+                    "fonte_receita": rel.fonte_receita.pk,
+                    "saldo": rel.saldo,
+                }
+                for rel in relacoes
             ]
             formset = contabancariafontereceitaformset(
                 initial=initial_data,
@@ -1707,14 +1704,50 @@ class ContaBancariaFonteReceitaView(
 
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):  # noqa: C901
         context = self.get_context_data()
         formset = context["formset"]
 
         if formset.is_valid():
-            # Check for duplicate fontes and existing vinculations
             fontes = []
             conta = self.get_object()
+
+            # Verifica se alguma relação que está sendo excluída tem saldo
+            for form in formset:
+                if form.cleaned_data and form.cleaned_data.get(
+                    "DELETE",
+                    False,
+                ):
+                    fonte = form.cleaned_data.get("fonte_receita")
+                    if fonte.tipos_retencao_fonte.filter(
+                        conta_bancaria_destino=conta,
+                        status="ativo",
+                    ).exists():
+                        form.add_error(
+                            "fonte_receita",
+                            (
+                                "Não é possível excluir esta fonte de "
+                                "receita pois possui tipo de retenção "
+                                "na fonte ativa para essa conta"
+                            ),
+                        )
+                    relacao = ContaBancariaFonteReceita.objects.filter(
+                        conta_bancaria=conta,
+                        fonte_receita=fonte,
+                    ).first()
+                    if relacao and relacao.saldo > 0:
+                        form.add_error(
+                            "fonte_receita",
+                            (
+                                "Não é possível excluir esta fonte de "
+                                "receita pois ainda possui saldo de R$"
+                                f"{relacao.saldo:.2f}"
+                            ),
+                        )
+                    if not form.is_valid():
+                        return self.render_to_response(context)
+
+            # Se chegou aqui, pode prosseguir com as alterações
             for form in formset:
                 if form.cleaned_data and not form.cleaned_data.get(
                     "DELETE",
@@ -1722,7 +1755,6 @@ class ContaBancariaFonteReceitaView(
                 ):
                     fonte = form.cleaned_data["fonte_receita"]
 
-                    # Check for duplicates in the formset
                     if fonte in fontes:
                         form.add_error(
                             "fonte_receita",
@@ -1733,47 +1765,28 @@ class ContaBancariaFonteReceitaView(
                         )
                         return self.render_to_response(context)
 
-                    # Check if fonte is already linked to another conta
-                    if (
-                        fonte.contas_bancarias.exists()
-                        and not fonte.contas_bancarias.filter(
-                            pk=conta.pk,
-                        ).exists()
-                    ):
-                        form.add_error(
-                            "fonte_receita",
-                            (
-                                "Esta fonte de receita já está "
-                                "vinculada a outra conta bancária"
-                            ),
-                        )
-                        return self.render_to_response(context)
-
                     fontes.append(fonte)
 
-            # Clear existing fontes
-            conta.fontes_receita.clear()
+            # Remove vínculos antigos que não estão mais na lista
+            ContaBancariaFonteReceita.objects.filter(
+                conta_bancaria=conta,
+            ).exclude(
+                fonte_receita__in=fontes,
+            ).delete()
 
-            # Add new fontes
+            # Cria novos vínculos
             for fonte in fontes:
-                conta.fontes_receita.add(fonte)
+                ContaBancariaFonteReceita.objects.get_or_create(
+                    conta_bancaria=conta,
+                    fonte_receita=fonte,
+                )
 
-            conta.save()
-
-            conciliar_receitas.delay(
-                self.request.cliente.pk,
-                conta.pk,
-            )
             messages.success(
-                self.request,
-                "Fontes de receita vinculadas com sucesso",
+                request,
+                "Fontes de receita atualizadas com sucesso!",
             )
             return redirect("financeiro:conta_bancaria_detail", pk=conta.pk)
 
-        messages.error(
-            self.request,
-            "Erro ao vincular fontes de receita. Verifique os dados",
-        )
         return self.render_to_response(context)
 
 
@@ -1897,10 +1910,22 @@ class DashboardFinanceiroView(
             or 0
         )
 
+        # Calculate total paid
+        total_pagos = (
+            Pagamento.objects.filter(
+                cliente=cliente,
+                despesa__exercicio__ano=ano,
+            ).aggregate(
+                Sum("valor_pago"),
+            )["valor_pago__sum"]
+            or 0
+        )
+
         context["empenhados"] = empenhados
         context["liquidados"] = liquidados
         context["total_empenhados"] = total_empenhados
         context["total_liquidados"] = total_liquidados
+        context["total_pagos"] = total_pagos
 
         # --- Índices de Investimento ---
         if cliente.tipo != "consorcio":
@@ -2437,7 +2462,17 @@ def fontes_por_conta_bancaria(request):
     if conta_id:
         try:
             conta = ContaBancaria.objects.get(pk=conta_id)
-            fontes = conta.fontes_receita.all().values("id", "nome", "saldo")
+            relacoes = ContaBancariaFonteReceita.objects.filter(
+                conta_bancaria=conta,
+            ).select_related("fonte_receita")
+            fontes = [
+                {
+                    "id": rel.fonte_receita.pk,
+                    "nome": str(rel.fonte_receita),
+                    "saldo": rel.saldo,
+                }
+                for rel in relacoes
+            ]
         except ContaBancaria.DoesNotExist:
             pass
     return JsonResponse(list(fontes), safe=False)

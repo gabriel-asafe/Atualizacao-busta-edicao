@@ -66,11 +66,11 @@
           <span class="font-semibold">Exercício:</span>
           {{ liquidacao.exercicio.ano|stringformat:"s" }}
         </div>
-        <div class="text-gray-700">
-          <span class="font-semibold">Tomador:</span>
-          {{ liquidacao.tomador }}
-        </div>
         {% if user.cliente.tipo != 'consorcio' %}
+          <div class="text-gray-700">
+            <span class="font-semibold">Tomador:</span>
+            {{ liquidacao.tomador }}
+          </div>
           <div class="text-gray-700">
             <span class="font-semibold">É Investimento para Índice do Exercício?</span>
             {% if liquidacao.e_investimento %}
@@ -106,6 +106,10 @@
                   <p class="text-gray-700">
                     <span class="font-semibold">Fonte de Receita vinculada a retenção:</span>
                     {{ retencao.tipo.fonte_receita_destino }}
+                  </p>
+                  <p class="text-gray-700">
+                    <span class="font-semibold">Status:</span>
+                    {{ retencao.get_status_display }}
                   </p>
                 </div>
                 {% if not liquidacao.pagamentos.exists and perms.financeiro.delete_retencaofonte %}

@@ -61,7 +61,7 @@
       </div>
     </div>
     {% if empenho.documento_fiscal %}
-      <div class="bg-gray-100 p-6 rounded-lg mt-8">
+      <div class="bg-gray-100 p-6 rounded-lg mb-8">
         <h2 class="text-lg font-medium text-gray-700 mb-6">Documento Fiscal</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div class="text-gray-700">
@@ -102,9 +102,11 @@
                 <p class="text-gray-700">
                   <span class="font-semibold">Valor Liquidado:</span> R$ {{ liquidacao.valor_liquidado|floatformat:2 }}
                 </p>
-                <p class="text-gray-700">
-                  <span class="font-semibold">Tomador:</span> {{ liquidacao.tomador }}
-                </p>
+                {% if user.cliente.tipo != 'consorcio' %}
+                  <p class="text-gray-700">
+                    <span class="font-semibold">Tomador:</span> {{ liquidacao.tomador }}
+                  </p>
+                {% endif %}
                 <p class="text-gray-700">
                   <a href="{% url 'financeiro:liquidacao_detail' liquidacao.pk %}"
                      class="text-blue-600 hover:text-blue-800 font-semibold">Ver detalhes</a>
