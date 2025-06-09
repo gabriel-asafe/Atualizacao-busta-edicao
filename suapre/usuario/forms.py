@@ -1,11 +1,14 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.contrib.auth.models import User
 from django.db import transaction
 
 from suapre.financeiro.models import FundoMunicipal
+from suapre.usuario.constants import MIN_PASSWORD_LENGTH
 
 from .models import UsuarioCliente
+
+User = get_user_model()
 
 
 class UsuarioClienteForm(forms.ModelForm):
@@ -22,6 +25,34 @@ class UsuarioClienteForm(forms.ModelForm):
             },
         ),
         label="Usuário",
+    )
+    password = forms.CharField(
+        required=True,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+        label="Senha",
+    )
+    confirm_password = forms.CharField(
+        required=True,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm"
+                ),
+            },
+        ),
+        label="Confirmar Senha",
     )
     fundo = forms.ModelChoiceField(
         queryset=FundoMunicipal.objects.none(),
@@ -66,12 +97,10 @@ class UsuarioClienteForm(forms.ModelForm):
     class Meta:
         model = UsuarioCliente
         fields = [
-            "username",
             "nome",
             "cpf",
             "data_nascimento",
             "fundo",
-            "grupo",
         ]
         widgets = {
             "nome": forms.TextInput(
@@ -116,12 +145,32 @@ class UsuarioClienteForm(forms.ModelForm):
             raise forms.ValidationError(error)
         return username
 
+    def clean_password(self):
+        value = self.cleaned_data.get("password")
+        if value and len(value) < MIN_PASSWORD_LENGTH:
+            msg = (
+                f"A senha deve ter pelo menos {MIN_PASSWORD_LENGTH} caracteres"
+            )
+            raise forms.ValidationError(msg)
+        return value
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if password and confirm_password and password != confirm_password:
+            msg = "As senhas não coincidem"
+            raise forms.ValidationError(msg)
+
+        return cleaned_data
+
     @transaction.atomic
     def save(self, commit=True):
         usuario_cliente = super().save(commit=False)
 
         username = self.cleaned_data["username"]
-        senha = self.cleaned_data["cpf"]
+        senha = self.cleaned_data["password"]
         grupo = self.cleaned_data["grupo"]
 
         parts = usuario_cliente.nome.strip().split()

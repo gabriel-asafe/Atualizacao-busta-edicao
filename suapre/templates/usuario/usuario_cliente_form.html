@@ -27,6 +27,7 @@
                 {% for error in field.errors %}<p class="bg-red-100 p-2 rounded-md">{{ error }}</p>{% endfor %}
               </div>
             {% endif %}
+            {% if field.help_text %}<p class="text-sm text-gray-500 mt-1">{{ field.help_text }}</p>{% endif %}
           </div>
         {% endfor %}
       </div>
