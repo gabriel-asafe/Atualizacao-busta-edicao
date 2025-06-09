@@ -23,9 +23,9 @@ class UsuarioClienteBackend(ModelBackend):
             return None
 
         # Verifica a senha e se o usuário está ativo
-        if not user.check_password(
-            password,
-        ) and not self.user_can_authenticate(user):
+        if not user.check_password(password) or not self.user_can_authenticate(
+            user,
+        ):
             return None
 
         # Liberar acesso para painel admin
