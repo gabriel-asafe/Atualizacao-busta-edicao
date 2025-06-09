@@ -17,10 +17,12 @@
           <p class="text-sm text-gray-600">Valor Total</p>
           <p class="font-medium">R$ {{ despesa.valor_total }}</p>
         </div>
-        <div>
-          <p class="text-sm text-gray-600">Fornecedor</p>
-          <p class="font-medium">{{ despesa.fornecedor.nome }}</p>
-        </div>
+        {% if despesa.fornecedor %}
+          <div>
+            <p class="text-sm text-gray-600">Fornecedor</p>
+            <p class="font-medium">{{ despesa.fornecedor.nome|default:'-' }}</p>
+          </div>
+        {% endif %}
         <div>
           <p class="text-sm text-gray-600">Status</p>
           <p class="font-medium">{{ despesa.get_status_display }}</p>

@@ -52,9 +52,11 @@
         <div class="text-gray-700">
           <span class="font-semibold">Data do Empenho:</span> {{ empenho.data_empenho|date:"d/m/Y" }}
         </div>
-        <div class="text-gray-700">
-          <span class="font-semibold">Fornecedor:</span> {{ empenho.despesa.fornecedor }}
-        </div>
+        {% if empenho.despesa.fornecedor %}
+          <div class="text-gray-700">
+            <span class="font-semibold">Fornecedor:</span> {{ empenho.despesa.fornecedor }}
+          </div>
+        {% endif %}
         <div class="text-gray-700">
           <span class="font-semibold">Criado em:</span> {{ empenho.criado_em|date:"d/m/Y H:i" }}
         </div>

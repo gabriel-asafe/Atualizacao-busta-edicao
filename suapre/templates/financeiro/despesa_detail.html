@@ -41,9 +41,11 @@
     <div class="bg-gray-100 rounded-lg p-6 mb-8">
       <h2 class="text-lg font-medium text-gray-700 mb-6">Informações da Despesa</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-        <div class="text-gray-700">
-          <span class="font-semibold">Fornecedor:</span> {{ despesa.fornecedor }}
-        </div>
+        {% if despesa.fornecedor %}
+          <div class="text-gray-700">
+            <span class="font-semibold">Fornecedor:</span> {{ despesa.fornecedor }}
+          </div>
+        {% endif %}
         <div class="text-gray-700">
           <span class="font-semibold">Categoria:</span> {{ despesa.categoria }}
         </div>

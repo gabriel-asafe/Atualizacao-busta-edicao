@@ -638,7 +638,7 @@ class Despesa(models.Model):
         Fornecedor,
         on_delete=models.CASCADE,
         related_name="empenhos",
-        blank=False,
+        blank=True,
         null=True,
     )
     contrato = models.ForeignKey(

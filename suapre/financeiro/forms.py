@@ -1418,7 +1418,7 @@ class FundoMunicipalForm(forms.ModelForm):
 class DespesaForm(forms.ModelForm):
     fornecedor = forms.ModelChoiceField(
         queryset=Fornecedor.objects.none(),
-        required=True,
+        required=False,
         label="Fornecedor",
         widget=forms.Select(
             attrs={

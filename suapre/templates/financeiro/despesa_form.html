@@ -132,13 +132,14 @@
       fornecedorSelect.addEventListener("change", function() {
         const fornecedorId = fornecedorSelect.value;
 
+        // Reset contrato select
+        contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>';
+
         if (fornecedorId) {
           // Requisição para obter os contratos do fornecedor
           fetch(`/financeiro/api/fornecedores/${fornecedorId}/contratos/`)
             .then(response => response.json())
             .then(data => {
-              contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>'; // Reseta o conteúdo de contrato
-
               // Verifica se há contratos para o fornecedor
               if (data.error) {
                 console.log(data.error);
@@ -154,8 +155,6 @@
               });
             })
             .catch(error => console.error("Erro ao carregar contratos:", error));
-        } else {
-          contratoSelect.innerHTML = '<option value="" selected disabled>Selecione um contrato</option>';
         }
       });
 
