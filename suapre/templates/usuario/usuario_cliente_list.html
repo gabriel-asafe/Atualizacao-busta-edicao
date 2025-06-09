@@ -26,7 +26,8 @@
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
           {% for usuario in usuarios %}
-            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer">
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                onclick="window.location.href='{% url 'usuario:usuario_cliente_detail' usuario.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ usuario.nome }}</td>
               <td class="px-4 md:px-6 py-4">{{ usuario.cpf }}</td>
               <td class="px-4 md:px-6 py-4">{{ usuario.usuario.username }}</td>

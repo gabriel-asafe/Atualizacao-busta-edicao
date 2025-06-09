@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate
+from django.contrib.auth import get_user_model
 from django.contrib.auth import login
 from django.contrib.auth import logout
 from django.contrib.auth import update_session_auth_hash
@@ -23,8 +24,9 @@ from suapre.usuario.forms import UsuarioClienteForm
 from suapre.usuario.utils import get_safe_user
 
 from .mixins import AnonymousRequiredMixin
-from .models import User
 from .models import UsuarioCliente
+
+User = get_user_model()
 
 
 class UserDetailView(LoginRequiredMixin, DetailView):
@@ -127,8 +129,7 @@ class UsuarioClienteCreateView(CreateView):
         try:
             usuario_cliente = form.save()
             username = usuario_cliente.usuario.username
-            senha = usuario_cliente.cpf
-            m = f'Usuário "{username}" criado com senha "{senha}"'
+            m = f'Usuário "{username}" criado com sucesso'
             messages.success(
                 self.request,
                 m,
@@ -159,6 +160,22 @@ class UsuarioClienteListView(
     def get_queryset(self):
         user = get_safe_user(self.request)
         return UsuarioCliente.objects.filter(cliente=user.cliente)
+
+
+class UsuarioClienteDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = UsuarioCliente
+    template_name = "usuario/usuario_cliente_detail.html"
+    context_object_name = "usuario_cliente"
+    permission_required = "usuario.view_usuariocliente"
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
 
 
 class ChangeUsernameView(LoginRequiredMixin, View):

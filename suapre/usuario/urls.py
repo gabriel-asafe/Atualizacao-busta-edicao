@@ -7,6 +7,7 @@ from suapre.usuario.views import SairView
 from suapre.usuario.views import UserDetailView
 from suapre.usuario.views import UserRedirectView
 from suapre.usuario.views import UsuarioClienteCreateView
+from suapre.usuario.views import UsuarioClienteDetailView
 from suapre.usuario.views import UsuarioClienteListView
 
 app_name = "usuario"
@@ -29,6 +30,11 @@ urlpatterns = [
         "usuarios/",
         UsuarioClienteListView.as_view(),
         name="usuario_cliente_list",
+    ),
+    path(
+        "usuarios/<int:pk>/",
+        UsuarioClienteDetailView.as_view(),
+        name="usuario_cliente_detail",
     ),
     path(
         "alterar-usuario/",
