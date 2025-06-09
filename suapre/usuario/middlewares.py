@@ -12,7 +12,8 @@ class ForcarRedefinirSenhaMiddleware:
     def __call__(self, request):
         user = get_safe_user(request)
         if (
-            user.is_authenticated
+            user
+            and user.is_authenticated
             and not user.is_staff
             and not user.is_superuser
         ):
