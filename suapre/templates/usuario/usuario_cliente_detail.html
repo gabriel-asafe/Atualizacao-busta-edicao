@@ -42,6 +42,14 @@
           {{ usuario_cliente.usuario.username }}
         </div>
         <div class="text-gray-700">
+          <span class="font-semibold">Grupo:</span>
+          {% if usuario_cliente.usuario.groups.all %}
+            {{ usuario_cliente.usuario.groups.first }}
+          {% else %}
+            Nenhum grupo atribuído
+          {% endif %}
+        </div>
+        <div class="text-gray-700">
           <span class="font-semibold">Nome Completo:</span>
           {{ usuario_cliente.nome }}
         </div>

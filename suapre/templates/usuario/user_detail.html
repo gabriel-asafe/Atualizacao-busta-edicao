@@ -46,6 +46,14 @@
           {{ user.username }}
         </div>
         <div class="text-gray-700">
+          <span class="font-semibold">Grupo:</span>
+          {% if user.groups.all %}
+            {{ user.groups.first }}
+          {% else %}
+            Nenhum grupo atribuído
+          {% endif %}
+        </div>
+        <div class="text-gray-700">
           <span class="font-semibold">E-mail:</span>
           {{ user.email|default:"Não informado" }}
         </div>
