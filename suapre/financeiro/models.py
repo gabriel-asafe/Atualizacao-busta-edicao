@@ -637,7 +637,7 @@ class Despesa(models.Model):
     fornecedor = models.ForeignKey(
         Fornecedor,
         on_delete=models.CASCADE,
-        related_name="empenhos",
+        related_name="despesas",
         blank=True,
         null=True,
     )
@@ -646,12 +646,12 @@ class Despesa(models.Model):
         on_delete=models.CASCADE,
         blank=True,
         null=True,
-        related_name="empenhos",
+        related_name="despesas",
     )
     categoria = models.ForeignKey(
         EmentarioDespesaItem,
         on_delete=models.CASCADE,
-        related_name="empenhos",
+        related_name="despesas",
     )
     status = models.CharField(
         max_length=10,
