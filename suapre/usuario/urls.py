@@ -3,6 +3,7 @@ from django.urls import path
 from suapre.usuario.views import AcessarView
 from suapre.usuario.views import ChangePasswordView
 from suapre.usuario.views import ChangeUsernameView
+from suapre.usuario.views import ChangeUsuarioClientePasswordView
 from suapre.usuario.views import SairView
 from suapre.usuario.views import UserDetailView
 from suapre.usuario.views import UserRedirectView
@@ -35,6 +36,11 @@ urlpatterns = [
         "usuarios/<int:pk>/",
         UsuarioClienteDetailView.as_view(),
         name="usuario_cliente_detail",
+    ),
+    path(
+        "usuarios/<int:pk>/alterar-senha/",
+        ChangeUsuarioClientePasswordView.as_view(),
+        name="usuario_cliente_change_password",
     ),
     path(
         "alterar-usuario/",

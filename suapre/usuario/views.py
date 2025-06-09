@@ -8,6 +8,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.urls import reverse
@@ -211,3 +212,84 @@ class ChangeUsernameView(LoginRequiredMixin, View):
         user.save()
         messages.success(request, "Nome de usuário alterado com sucesso")
         return redirect("usuario:detail")
+
+
+class ChangeUsuarioClientePasswordView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
+    template_name = "usuario/change_usuario_cliente_password.html"
+    permission_required = "usuario.change_usuariocliente"
+
+    def get_object(self):
+        return get_object_or_404(
+            UsuarioCliente,
+            cliente=get_safe_user(self.request).cliente,
+            pk=self.kwargs.get("pk"),
+        )
+
+    def get(self, request, *args, **kwargs):
+        usuario_cliente = self.get_object()
+        return render(
+            request,
+            self.template_name,
+            {"usuario_cliente": usuario_cliente},
+        )
+
+    def post(self, request, *args, **kwargs):
+        usuario_cliente = self.get_object()
+        new_password = request.POST.get("new_password")
+        confirm_password = request.POST.get("confirm_password")
+
+        if new_password != confirm_password:
+            return render(
+                request,
+                self.template_name,
+                {
+                    "usuario_cliente": usuario_cliente,
+                    "error": "As senhas não coincidem",
+                },
+            )
+
+        if len(new_password) < MIN_PASSWORD_LENGTH:
+            return render(
+                request,
+                self.template_name,
+                {
+                    "usuario_cliente": usuario_cliente,
+                    "error": (
+                        "A senha deve ter pelo menos "
+                        f"{MIN_PASSWORD_LENGTH} caracteres"
+                    ),
+                },
+            )
+
+        try:
+            usuario_cliente.usuario.set_password(new_password)
+            usuario_cliente.usuario.save()
+            messages.success(
+                request,
+                (
+                    f'Senha do usuário "{usuario_cliente.usuario.username}" '
+                    "alterada com sucesso!"
+                ),
+            )
+            return redirect(
+                "usuario:usuario_cliente_detail",
+                pk=usuario_cliente.pk,
+            )
+        except Exception:
+            logger.exception("Erro ao alterar senha do usuário")
+            messages.error(
+                request,
+                "Falha ao alterar senha. Tente novamente.",
+            )
+            return render(
+                request,
+                self.template_name,
+                {
+                    "usuario_cliente": usuario_cliente,
+                    "error": "Erro ao alterar senha. Tente novamente.",
+                },
+            )
