@@ -223,7 +223,9 @@ def obter_receitas(*args, **kwargs):
             )
             continue
 
-        for fonte in cliente.fontes_receita.all():
+        for fonte in cliente.fontes_receita.filter(
+            e_propria=False,
+        ):
             fonte_payload = {
                 "codigoBeneficiario": codigo_beneficiario,
                 "codigoFundo": fonte.codigo,
