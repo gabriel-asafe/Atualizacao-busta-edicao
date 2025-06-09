@@ -42,15 +42,15 @@
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">CPF:</span>
-          {{ usuario_cliente.cpf }}
+          {{ usuario_cliente.cpf|default:'-' }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Data de Nascimento:</span>
-          {{ usuario_cliente.data_nascimento }}
+          {{ usuario_cliente.data_nascimento|default:'-' }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">E-mail:</span>
-          {{ usuario_cliente.usuario.email|default:"Não informado" }}
+          {{ usuario_cliente.usuario.email|default:"-" }}
         </div>
         <div class="text-gray-700">
           <span class="font-semibold">Data de Cadastro:</span>
