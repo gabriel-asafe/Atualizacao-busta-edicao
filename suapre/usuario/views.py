@@ -18,14 +18,13 @@ from django.views.generic import ListView
 from django.views.generic import RedirectView
 from django.views.generic.base import logger
 
+from suapre.usuario.constants import MIN_PASSWORD_LENGTH
 from suapre.usuario.forms import UsuarioClienteForm
 from suapre.usuario.utils import get_safe_user
 
 from .mixins import AnonymousRequiredMixin
 from .models import User
 from .models import UsuarioCliente
-
-MIN_PASSWORD_LENGTH = 8
 
 
 class UserDetailView(LoginRequiredMixin, DetailView):
