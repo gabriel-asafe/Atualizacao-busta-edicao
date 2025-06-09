@@ -16,7 +16,6 @@
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Fornecedor</th>
             <th class="px-4 md:px-6 py-3 text-left">Valor Pago</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Data Pagamento</th>
-            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Conta Bancária</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Criado em</th>
           </tr>
         </thead>
@@ -25,10 +24,9 @@
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
                 onclick="window.location.href='{% url 'financeiro:despesa_detail' pagamento.despesa.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ pagamento.despesa.descricao }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.despesa.fornecedor }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.despesa.fornecedor|default:'-' }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ pagamento.valor_pago|floatformat:2 }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.data_pagamento|date:"d/m/Y" }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.conta_bancaria }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.criado_em|date:"d/m/Y" }}</td>
             </tr>
           {% empty %}

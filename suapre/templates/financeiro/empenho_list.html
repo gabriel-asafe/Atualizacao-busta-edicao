@@ -18,6 +18,7 @@
       <table class="min-w-full bg-white">
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
           <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Código</th>
             <th class="px-4 md:px-6 py-3 text-left">Despesa</th>
             {% if despesa.fornecedor %}<th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Fornecedor</th>{% endif %}
             <th class="px-4 md:px-6 py-3 text-left">Valor Empenhado</th>
@@ -29,6 +30,7 @@
           {% for empenho in empenhos %}
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
                 onclick="window.location.href='{% url 'financeiro:empenho_detail' empenho.pk %}'">
+              <td class="px-4 md:px-6 py-4">{{ empenho.codigo|default:'-' }}</td>
               <td class="px-4 md:px-6 py-4">{{ empenho.despesa.descricao }}</td>
               {% if despesa.fornecedor %}
                 <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ empenho.despesa.fornecedor }}</td>
