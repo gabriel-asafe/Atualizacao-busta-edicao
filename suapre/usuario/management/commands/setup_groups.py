@@ -33,6 +33,8 @@ class Command(BaseCommand):
             else:
                 logger.debug("Grupo já existe: %s", group_name)
 
+            # Coleta as permissões que devem existir para este grupo
+            expected_permissions = set()
             perms = GROUP_PERMISSIONS.get(group_name, [])
 
             for app_label, perm_codename in perms:
@@ -47,13 +49,30 @@ class Command(BaseCommand):
                     )
                     continue
 
-                if not group.permissions.filter(pk=permission.pk).exists():
-                    group.permissions.add(permission)
-                    logger.debug(
-                        "Permissão '%s' atribuída ao grupo '%s'",
-                        perm_codename,
-                        group_name,
-                    )
+                expected_permissions.add(permission)
+
+            # Remove permissões que não estão mais definidas
+            current_permissions = set(group.permissions.all())
+            permissions_to_remove = current_permissions - expected_permissions
+
+            for permission in permissions_to_remove:
+                group.permissions.remove(permission)
+                logger.debug(
+                    "Permissão '%s' removida do grupo '%s'",
+                    permission.codename,
+                    group_name,
+                )
+
+            # Adiciona permissões que faltam
+            permissions_to_add = expected_permissions - current_permissions
+
+            for permission in permissions_to_add:
+                group.permissions.add(permission)
+                logger.debug(
+                    "Permissão '%s' atribuída ao grupo '%s'",
+                    permission.codename,
+                    group_name,
+                )
 
         self.stdout.write(
             self.style.SUCCESS(
