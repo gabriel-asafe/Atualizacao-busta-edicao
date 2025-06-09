@@ -1563,6 +1563,7 @@ class PagamentoCreateView(
                     valor=valor,
                     data_transacao=data_pagamento,
                     fonte=fonte,
+                    status="realizado",
                 )
                 pagamento.transacoes.add(transacao)
 
@@ -1580,6 +1581,7 @@ class PagamentoCreateView(
                     valor=retencao.valor,
                     data_transacao=data_pagamento,
                     fonte=fonte_destino,
+                    status="realizado",
                 )
                 RetencaoFonteTransacaoFinanceira.objects.create(
                     cliente=self.liquidacao.cliente,

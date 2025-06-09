@@ -531,7 +531,7 @@ class TransacaoFinanceira(models.Model):
     status = models.CharField(
         max_length=10,
         choices=TRANSACAO_STATUS_CHOICES,
-        default="pendente",
+        default="realizado",
     )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
