@@ -26,6 +26,11 @@ class Cliente(models.Model):
         choices=TIPO_CHOICES,
         default="prefeitura",
     )
+    logo = models.ImageField(
+        upload_to="clientes/logos/",
+        null=True,
+        blank=True,
+    )
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     ativo = models.BooleanField(default=True)
     modulos = models.ManyToManyField(
