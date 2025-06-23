@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from suapre.cliente.models import Cliente
 from suapre.comum.models import Arquivo
 from suapre.comum.models import DocumentoFiscal
+from suapre.comum.models import Funcionario
 
 # ====== CHOICES ======
 CONTRATO_STATUS_CHOICES = [
@@ -63,6 +64,11 @@ DESPESA_STATUS_CHOICES = [
     ("liquidada", "Liquidada"),
     ("paga", "Paga"),
     ("cancelada", "Cancelada"),
+]
+
+DESPESA_TIPO_CHOICES = [
+    ("despesa_execucao_completa", "Despesa de Execução Completa"),
+    ("despesa_pessoal", "Despesa de Pessoal"),
 ]
 
 RESTO_STATUS_CHOICES = [
@@ -653,6 +659,13 @@ class Despesa(models.Model):
         on_delete=models.CASCADE,
         related_name="despesas",
     )
+    tipo_despesa = models.CharField(
+        max_length=30,
+        choices=DESPESA_TIPO_CHOICES,
+        default="despesa_execucao_completa",
+        verbose_name="Tipo de Despesa",
+        help_text="Tipo da despesa que determina o fluxo de processamento",
+    )
     status = models.CharField(
         max_length=10,
         choices=Status,  # type: ignore noqa: PGH003
@@ -692,6 +705,41 @@ class DespesaAnexo(models.Model):
     def __str__(self):
         return (
             f'Anexo {self.arquivo.nome_original} para despesa "{self.despesa}"'
+        )
+
+
+class DespesaFuncionario(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+    )
+    despesa = models.ForeignKey(
+        Despesa,
+        on_delete=models.CASCADE,
+        related_name="funcionarios_vinculados",
+    )
+    funcionario = models.ForeignKey(
+        Funcionario,
+        on_delete=models.CASCADE,
+        related_name="despesas_vinculadas",
+    )
+    valor_vinculado = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        verbose_name="Valor Vinculado",
+        help_text="Valor da despesa vinculado a este funcionário",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Vínculo Despesa-Funcionário"
+        verbose_name_plural = "Vínculos Despesa-Funcionário"
+        unique_together = ("cliente", "despesa", "funcionario")
+
+    def __str__(self):
+        return (
+            f"{self.despesa} - {self.funcionario} - R$ {self.valor_vinculado}"
         )
 
 

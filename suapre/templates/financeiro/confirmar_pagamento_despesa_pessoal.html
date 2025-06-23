@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Confirmar Pagamento - Despesa de Pessoal
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">Confirmar Pagamento</h1>
+    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+      <h2 class="text-lg font-medium text-gray-700 mb-2">Informações da Despesa</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-gray-600">Descrição</p>
+          <p class="font-medium">{{ despesa.descricao }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Valor Total</p>
+          <p class="font-medium">R$ {{ despesa.valor_total|floatformat:2 }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Exercício</p>
+          <p class="font-medium">{{ despesa.exercicio.ano }}</p>
+        </div>
+      </div>
+    </div>
+    <form method="post" id="form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="px-4 py-3 rounded-lg shadow-md text-white bg-red-500 mb-4">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 mb-8">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Data do Pagamento</label>
+          {{ form.data_pagamento }}
+          {% if form.data_pagamento.errors %}
+            <div class="text-red-600 text-sm mt-1">
+              {% for error in form.data_pagamento.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Conta Bancária</label>
+          {{ form.conta_bancaria }}
+          {% if form.conta_bancaria.errors %}
+            <div class="text-red-600 text-sm mt-1">
+              {% for error in form.conta_bancaria.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium text-gray-700">Fonte de Receita</label>
+          <select name="fonte_receita"
+                  id="id_fonte_receita"
+                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  disabled>
+            <option value="">---------</option>
+          </select>
+          <div class="text-sm text-gray-600 mt-1 hidden" id="saldo-fonte-info">
+            Saldo disponível: <span id="saldo-fonte">R$ 0,00</span>
+          </div>
+          {% if form.fonte_receita.errors %}
+            <div class="text-red-600 text-sm mt-1">
+              {% for error in form.fonte_receita.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <a href="{% url 'financeiro:despesa_pessoal_detail' despesa.pk %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Cancelar
+        </a>
+        <button type="submit"
+                class="cursor-pointer bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200"
+                id="submitButton">Confirmar</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const contaSelect = document.getElementById('id_conta_bancaria');
+      const fonteSelect = document.getElementById('id_fonte_receita');
+      const saldoInfo = document.getElementById('saldo-fonte-info');
+      const saldoSpan = document.getElementById('saldo-fonte');
+      let fontesData = [];
+
+      contaSelect.addEventListener('change', function() {
+        const contaId = this.value;
+        fonteSelect.innerHTML = '<option value="">---------</option>';
+        fonteSelect.disabled = true;
+        saldoInfo.style.display = 'none';
+        saldoSpan.textContent = 'R$ 0,00';
+        if (!contaId) return;
+        fetch(`/financeiro/api/fontes_por_conta/?conta_id=${contaId}`)
+          .then(response => response.json())
+          .then(data => {
+            fontesData = data;
+            if (data.length === 0) {
+              fonteSelect.innerHTML = '<option value="">Nenhuma fonte disponível</option>';
+              return;
+            }
+            data.forEach(fonte => {
+              const opt = document.createElement('option');
+              opt.value = fonte.id;
+              opt.textContent = fonte.nome;
+              opt.dataset.saldo = fonte.saldo;
+              fonteSelect.appendChild(opt);
+            });
+            fonteSelect.disabled = false;
+          })
+          .catch(err => {
+            fonteSelect.innerHTML = '<option value="">Erro ao carregar fontes</option>';
+          });
+      });
+      fonteSelect.addEventListener('change', function() {
+        const selected = fonteSelect.options[fonteSelect.selectedIndex];
+        const saldo = selected && selected.dataset.saldo ? parseFloat(selected.dataset.saldo) : 0;
+        if (fonteSelect.value) {
+          saldoInfo.style.display = 'block';
+          saldoSpan.textContent = 'R$ ' + saldo.toFixed(2).replace('.', ',');
+        } else {
+          saldoInfo.style.display = 'none';
+          saldoSpan.textContent = 'R$ 0,00';
+        }
+      });
+
+      document.getElementById('form').addEventListener('submit', function() {
+        const submitButton = document.getElementById('submitButton');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Salvando...';
+      });
+    });
+  </script>
+{% endblock content %}

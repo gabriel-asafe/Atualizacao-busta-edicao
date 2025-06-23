@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import AditivoContratoCreateView
+from .views import ConfirmarPagamentoDespesaPessoalView
 from .views import ContaBancariaCreateView
 from .views import ContaBancariaDetailView
 from .views import ContaBancariaFonteReceitaView
@@ -14,6 +15,7 @@ from .views import DashboardFinanceiroView
 from .views import DespesaCreateView
 from .views import DespesaDetailView
 from .views import DespesaListView
+from .views import DespesaPessoalDetailView
 from .views import EmentarioDespesaCreateView
 from .views import EmentarioDespesaDetailView
 from .views import EmentarioDespesaItemCreateView
@@ -33,6 +35,9 @@ from .views import FornecedorCreateView
 from .views import FornecedorDetailView
 from .views import FornecedorListView
 from .views import FornecedorUpdateView
+from .views import FuncionarioCreateView
+from .views import FuncionarioDetailView
+from .views import FuncionarioListView
 from .views import FundoMunicipalAutocompleteView
 from .views import FundoMunicipalCreateView
 from .views import FundoMunicipalDetailView
@@ -77,6 +82,21 @@ urlpatterns = [
         "fornecedores/novo/",
         FornecedorCreateView.as_view(),
         name="fornecedor_create",
+    ),
+    path(
+        "funcionarios/",
+        FuncionarioListView.as_view(),
+        name="funcionarios_list",
+    ),
+    path(
+        "funcionarios/novo/",
+        FuncionarioCreateView.as_view(),
+        name="funcionario_create",
+    ),
+    path(
+        "funcionarios/<int:pk>/",
+        FuncionarioDetailView.as_view(),
+        name="funcionario_detail",
     ),
     path(
         "contas-bancarias/",
@@ -332,5 +352,15 @@ urlpatterns = [
         "api/fontes_por_conta/",
         fontes_por_conta_bancaria,
         name="fontes_por_conta",
+    ),
+    path(
+        "despesas-pessoal-processadas/<int:pk>/",
+        DespesaPessoalDetailView.as_view(),
+        name="despesa_pessoal_detail",
+    ),
+    path(
+        "despesas-pessoal-processadas/<int:pk>/confirmar-pagamento/",
+        ConfirmarPagamentoDespesaPessoalView.as_view(),
+        name="confirmar_pagamento_despesa_pessoal",
     ),
 ]

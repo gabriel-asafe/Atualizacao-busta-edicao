@@ -100,6 +100,10 @@
                   <a href="{% url 'financeiro:fornecedores_list' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Fornecedores</a>
                 {% endif %}
+                {% if perms.comum.view_funcionario and user.cliente.tipo == 'consorcio' %}
+                  <a href="{% url 'financeiro:funcionarios_list' %}"
+                     class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Funcionários</a>
+                {% endif %}
                 {% if perms.financeiro.view_ementariodespesa %}
                   <a href="{% url 'financeiro:despesa_ementario_list' %}"
                      class="block py-2 px-4 text-gray-700 hover:bg-gray-50 rounded">Ementários de Despesa</a>
@@ -203,6 +207,9 @@
               {% endif %}
               {% if perms.financeiro.view_fornecedor %}
                 <a href="{% url 'financeiro:fornecedores_list' %}" class="block py-2">Fornecedores</a>
+              {% endif %}
+              {% if perms.comum.view_funcionario and user.cliente.tipo == 'consorcio' %}
+                <a href="{% url 'financeiro:funcionarios_list' %}" class="block py-2">Funcionários</a>
               {% endif %}
               {% if perms.financeiro.view_ementariodespesa %}
                 <a href="{% url 'financeiro:despesa_ementario_list' %}"

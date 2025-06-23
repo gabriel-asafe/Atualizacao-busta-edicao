@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Detalhes do Funcionário
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">Detalhes do Funcionário</h1>
+      <a href="{% url 'financeiro:funcionarios_list' %}"
+         class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">Voltar à Lista</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informações Pessoais</h2>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Nome</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.nome }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">CPF</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.cpf|default:"Não informado" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Matrícula</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.matricula|default:"Não informada" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Cargo</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.cargo|default:"Não informado" }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informações de Contato</h2>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">E-mail</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.email|default:"Não informado" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Telefone</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.telefone|default:"Não informado" }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informações Funcionais</h2>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="text-sm">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if funcionario.status == 'ativo' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ funcionario.get_status_display }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data de Admissão</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.data_admissao|date:"d/m/Y"|default:"Não informada" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data de Demissão</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.data_demissao|date:"d/m/Y"|default:"Não informada" }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informações do Sistema</h2>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data de Criação</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.criado_em|date:"d/m/Y H:i" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Última Atualização</dt>
+            <dd class="text-sm text-gray-900">
+              {{ funcionario.atualizado_em|date:"d/m/Y H:i" }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    {% if despesas_vinculadas %}
+      <div class="mt-8">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Despesas Vinculadas</h2>
+        <div class="w-full overflow-x-auto mb-6">
+          <div class="bg-gray-100 rounded-lg p-6 inline-block min-w-full align-middle">
+            <table class="p-2 w-full table-auto text-sm">
+              <thead class="bg-gray-100 text-xs font-medium text-gray-700 uppercase">
+                <tr>
+                  <th class="px-4 py-2 text-left">Despesa</th>
+                  <th class="px-4 py-2 text-left">Valor Vinculado</th>
+                  <th class="px-4 py-2 text-left">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-800">
+                {% for vinculo in despesas_vinculadas %}
+                  <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer">
+                    <td class="px-4 py-2">{{ vinculo.despesa.descricao|truncatechars:50 }}</td>
+                    <td class="px-4 py-2">R$ {{ vinculo.valor_vinculado }}</td>
+                    <td class="px-4 py-2">
+                      <a href="{% url 'financeiro:despesa_detail' vinculo.despesa.pk %}"
+                         class="text-blue-600 hover:text-blue-900">Ver Despesa</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="mt-8 text-center py-8 bg-gray-50 rounded-lg">
+        <p class="text-gray-500 text-lg">Este funcionário não está vinculado a nenhuma despesa.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock content %}

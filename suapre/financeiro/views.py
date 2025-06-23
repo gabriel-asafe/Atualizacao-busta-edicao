@@ -4,6 +4,7 @@ from typing import Any
 
 import pandas as pd
 import pytz
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import permission_required
@@ -14,6 +15,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.db.models import Sum
 from django.forms import formset_factory
+from django.forms import modelformset_factory
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
@@ -31,6 +33,7 @@ from django.views.generic import View
 from suapre.comum.forms import DocumentoFiscalForm
 from suapre.comum.models import Arquivo
 from suapre.comum.models import DocumentoFiscal
+from suapre.comum.models import Funcionario
 from suapre.comum.views import AutocompleteView
 from suapre.usuario.utils import get_safe_user
 
@@ -42,6 +45,7 @@ from .forms import ContratoForm
 from .forms import ContratoUpdateForm
 from .forms import DespesaAnexoForm
 from .forms import DespesaForm
+from .forms import DespesaFuncionarioForm
 from .forms import EmentarioDespesaForm
 from .forms import EmentarioDespesaItemForm
 from .forms import EmentarioDespesaUploadForm
@@ -50,6 +54,7 @@ from .forms import ExercicioForm
 from .forms import FonteReceitaForm
 from .forms import FornecedorForm
 from .forms import FornecedorUpdateForm
+from .forms import FuncionarioForm
 from .forms import FundoMunicipalForm
 from .forms import FundoMunicipalUpdateForm
 from .forms import IndiceMinimoInvestimentoDespesaForm
@@ -69,6 +74,7 @@ from .models import ContaBancariaFonteReceita
 from .models import Contrato
 from .models import Despesa
 from .models import DespesaAnexo
+from .models import DespesaFuncionario
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
 from .models import Empenho
@@ -566,49 +572,123 @@ class DespesaCreateView(
             )
         else:
             context["arquivo_formset"] = anexo_formset(prefix="arquivos")
+
+        # Adicionar formset de funcionários para despesas de pessoal
+        funcionario_formset = formset_factory(
+            DespesaFuncionarioForm,
+            extra=1,
+            can_delete=True,
+        )
+        if self.request.POST:
+            context["funcionario_formset"] = funcionario_formset(
+                self.request.POST,
+                prefix="funcionarios",
+                form_kwargs={
+                    "cliente": get_safe_user(self.request).cliente,
+                    "despesa": None,  # Será definido após salvar a despesa
+                },
+            )
+        else:
+            context["funcionario_formset"] = funcionario_formset(
+                prefix="funcionarios",
+                form_kwargs={
+                    "cliente": get_safe_user(self.request).cliente,
+                    "despesa": None,
+                },
+            )
+
         return context
 
-    def form_valid(self, form):
+    def form_valid(self, form):  # noqa: C901
         context = self.get_context_data()
         arquivo_formset = context["arquivo_formset"]
+        funcionario_formset = context["funcionario_formset"]
+        tipo_despesa = form.cleaned_data.get("tipo_despesa")
 
-        # Save the main form first
-        obj = form.save()
+        if tipo_despesa == "despesa_pessoal":
+            if not funcionario_formset.is_valid():
+                messages.error(
+                    self.request,
+                    "Por favor, corrija os erros nos funcionários vinculados.",
+                )
+                return self.form_invalid(form)
 
-        # Only process attachments if the formset is valid
-        if arquivo_formset.is_valid():
+            has_one_funcionario = any(
+                f.cleaned_data and not f.cleaned_data.get("DELETE", False)
+                for f in funcionario_formset
+            )
+            if not has_one_funcionario:
+                messages.error(
+                    self.request,
+                    (
+                        "Para despesas de pessoal, "
+                        "você deve vincular pelo menos um funcionário."
+                    ),
+                )
+                return self.form_invalid(form)
+
+        if not arquivo_formset.is_valid():
+            messages.error(
+                self.request,
+                "Por favor, corrija os erros nos anexos.",
+            )
+            return self.form_invalid(form)
+
+        try:
             with transaction.atomic():
+                obj = form.save()
+
+                # Process attachments
                 for arquivo_form in arquivo_formset:
                     if (
                         arquivo_form.cleaned_data
-                        and not arquivo_form.cleaned_data.get(
-                            "DELETE",
-                            False,
-                        )
+                        and not arquivo_form.cleaned_data.get("DELETE", False)
+                        and arquivo_form.cleaned_data.get("arquivo")
                     ):
-                        arquivo_file = arquivo_form.cleaned_data.get("arquivo")
-                        descricao = arquivo_form.cleaned_data.get("descricao")
-                        tipo = arquivo_form.cleaned_data.get("tipo")
-
                         arquivo_obj = Arquivo(
                             cliente=obj.cliente,
-                            arquivo=arquivo_file,
-                            descricao=descricao,
+                            arquivo=arquivo_form.cleaned_data["arquivo"],
+                            descricao=arquivo_form.cleaned_data["descricao"],
                         )
                         arquivo_obj.save()
-
                         anexo = DespesaAnexo(
                             cliente=obj.cliente,
                             despesa=obj,
                             arquivo=arquivo_obj,
-                            tipo=tipo,
+                            tipo=arquivo_form.cleaned_data["tipo"],
                         )
                         anexo.save()
 
-        messages.success(self.request, "Despesa foi salva com sucesso")
-        return redirect(
-            reverse("financeiro:despesa_detail", kwargs={"pk": obj.pk}),
-        )
+                # Process funcionários
+                if obj.tipo_despesa == "despesa_pessoal":
+                    obj.status = Despesa.Status.PROCESSADA
+                    obj.save()
+                    for funcionario_form in funcionario_formset:
+                        if (
+                            funcionario_form.cleaned_data
+                            and not funcionario_form.cleaned_data.get(
+                                "DELETE",
+                                False,
+                            )
+                            and funcionario_form.cleaned_data.get(
+                                "funcionario",
+                            )
+                        ):
+                            vinculo = funcionario_form.save(commit=False)
+                            vinculo.despesa = obj
+                            vinculo.cliente = obj.cliente
+                            vinculo.save()
+
+            messages.success(self.request, "Despesa foi salva com sucesso")
+            return redirect(
+                reverse("financeiro:despesa_detail", kwargs={"pk": obj.pk}),
+            )
+        except IntegrityError as e:
+            messages.error(
+                self.request,
+                f"Ocorreu um erro ao salvar a despesa: {e}",
+            )
+            return self.form_invalid(form)
 
 
 class EmpenhoCreateView(
@@ -786,6 +866,26 @@ class DespesaDetailView(
         return self.model.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        despesa = self.get_object()
+
+        # Adicionar funcionários vinculados se for despesa de pessoal
+        if despesa.tipo_despesa == "despesa_pessoal":
+            context["funcionarios_vinculados"] = (
+                DespesaFuncionario.objects.filter(
+                    despesa=despesa,
+                ).select_related("funcionario")
+            )
+
+        return context
+
+    def get(self, request, *args, **kwargs):
+        despesa = self.get_object()
+        if despesa.tipo_despesa == "despesa_pessoal":
+            return redirect("financeiro:despesa_pessoal_detail", despesa.pk)
+        return super().get(request, *args, **kwargs)
 
 
 class FornecedorDetailView(
@@ -2498,4 +2598,274 @@ class RetencaoFonteDeleteView(
         return reverse_lazy(
             "financeiro:liquidacao_detail",
             kwargs={"pk": self.object.liquidacao.pk},
+        )
+
+
+class FuncionarioListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = Funcionario
+    template_name = "financeiro/funcionarios_list.html"
+    context_object_name = "funcionarios"
+    permission_required = ("comum.view_funcionario",)
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Funcionario.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        ).order_by("nome")
+
+
+class FuncionarioCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    form_class = FuncionarioForm
+    template_name = "financeiro/funcionarios_form.html"
+    success_url = reverse_lazy("financeiro:funcionarios_list")
+    permission_required = ("comum.add_funcionario",)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+            messages.success(
+                self.request,
+                "Funcionário cadastrado com sucesso",
+            )
+            return response
+        except Exception as e:
+            messages.error(
+                self.request,
+                f"Erro ao cadastrar funcionário: {e!s}",
+            )
+            return self.form_invalid(form)
+
+
+class FuncionarioDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = Funcionario
+    template_name = "financeiro/funcionario_detail.html"
+    context_object_name = "funcionario"
+    permission_required = ("comum.view_funcionario",)
+
+    def get_queryset(self):
+        return Funcionario.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        funcionario = self.get_object()
+
+        # Adicionar despesas vinculadas a este funcionário
+        context["despesas_vinculadas"] = DespesaFuncionario.objects.filter(
+            funcionario=funcionario,
+        ).select_related("despesa")
+
+        return context
+
+
+class DespesaPessoalDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
+    permission_required = ("financeiro.change_despesa",)
+    template_name = "financeiro/despesa_pessoal_detail.html"
+
+    def get(self, request, pk):
+        despesa = get_object_or_404(
+            Despesa,
+            pk=pk,
+            tipo_despesa="despesa_pessoal",
+        )
+        formset_cls = modelformset_factory(
+            DespesaFuncionario,
+            fields=["valor_vinculado"],
+            extra=0,
+            can_delete=False,
+        )
+        formset = formset_cls(
+            queryset=DespesaFuncionario.objects.filter(
+                despesa=despesa,
+            ).select_related("funcionario"),
+        )
+        return render(
+            request,
+            self.template_name,
+            {
+                "despesa": despesa,
+                "formset": formset,
+            },
+        )
+
+    def post(self, request, pk):
+        despesa = get_object_or_404(
+            Despesa,
+            pk=pk,
+            tipo_despesa="despesa_pessoal",
+        )
+        formset_cls = modelformset_factory(
+            DespesaFuncionario,
+            fields=["valor_vinculado"],
+            extra=0,
+            can_delete=False,
+        )
+        formset = formset_cls(
+            request.POST,
+            queryset=DespesaFuncionario.objects.filter(
+                despesa=despesa,
+            ).select_related("funcionario"),
+        )
+        if formset.is_valid():
+            try:
+                with transaction.atomic():
+                    formset.save()
+                    total = sum(
+                        [f.instance.valor_vinculado for f in formset.forms],
+                    )
+                    despesa.valor_total = total
+                    despesa.save()
+                messages.success(
+                    request,
+                    "Valores dos funcionários atualizados com sucesso.",
+                )
+                return redirect(
+                    reverse(
+                        "financeiro:despesa_pessoal_detail",
+                        args=[despesa.pk],
+                    ),
+                )
+            except Exception as e:
+                messages.error(request, f"Erro ao atualizar valores: {e}")
+        else:
+            # Explica os erros do formset
+            error_msgs = []
+            for i, form in enumerate(formset.forms):
+                if form.errors:
+                    error_msgs.append(
+                        f"Funcionário {i + 1}: {form.errors.as_text()}",
+                    )
+            if error_msgs:
+                messages.error(
+                    request,
+                    "Erros ao salvar os valores:<br>"
+                    + "<br>".join(error_msgs),
+                )
+            else:
+                messages.error(
+                    request,
+                    "Corrija os erros no formulário antes de salvar.",
+                )
+        return render(
+            request,
+            self.template_name,
+            {
+                "despesa": despesa,
+                "formset": formset,
+            },
+        )
+
+
+class ConfirmarPagamentoDespesaPessoalForm(forms.Form):
+    data_pagamento = forms.DateField(
+        label="Data do Pagamento",
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    conta_bancaria = forms.ModelChoiceField(
+        queryset=ContaBancaria.objects.none(),
+        label="Conta Bancária",
+    )
+    fonte_receita = forms.ModelChoiceField(
+        queryset=FonteReceita.objects.none(),
+        label="Fonte de Receita",
+    )
+
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente")
+        super().__init__(*args, **kwargs)
+        self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
+            cliente=cliente,
+            status="ativo",
+        )
+        self.fields["fonte_receita"].queryset = FonteReceita.objects.filter(
+            cliente=cliente,
+        )
+
+
+class ConfirmarPagamentoDespesaPessoalView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
+    permission_required = ("financeiro.change_despesa",)
+    template_name = "financeiro/confirmar_pagamento_despesa_pessoal.html"
+
+    def get(self, request, pk):
+        despesa = get_object_or_404(
+            Despesa,
+            pk=pk,
+            tipo_despesa="despesa_pessoal",
+        )
+        form = ConfirmarPagamentoDespesaPessoalForm(cliente=despesa.cliente)
+        return render(
+            request,
+            self.template_name,
+            {"despesa": despesa, "form": form},
+        )
+
+    def post(self, request, pk):
+        despesa = get_object_or_404(
+            Despesa,
+            pk=pk,
+            tipo_despesa="despesa_pessoal",
+        )
+        form = ConfirmarPagamentoDespesaPessoalForm(
+            request.POST,
+            cliente=despesa.cliente,
+        )
+        if form.is_valid():
+            data_pagamento = form.cleaned_data["data_pagamento"]
+            conta = form.cleaned_data["conta_bancaria"]
+            fonte = form.cleaned_data["fonte_receita"]
+            valor = despesa.valor_total
+            try:
+                with transaction.atomic():
+                    TransacaoFinanceira.objects.create(
+                        cliente=despesa.cliente,
+                        exercicio=despesa.exercicio,
+                        conta_bancaria=conta,
+                        fonte=fonte,
+                        tipo="saida",
+                        descricao=f"Pagamento despesa pessoal {despesa.pk}",
+                        valor=valor,
+                        data_transacao=data_pagamento,
+                        status="realizado",
+                    )
+                    despesa.status = Despesa.Status.PAGA
+                    despesa.save()
+                messages.success(
+                    request,
+                    "Pagamento confirmado e despesa marcada como paga.",
+                )
+                return redirect(
+                    reverse("financeiro:despesas_list"),
+                )
+            except Exception as e:
+                messages.error(request, f"Erro ao confirmar pagamento: {e}")
+        return render(
+            request,
+            self.template_name,
+            {"despesa": despesa, "form": form},
         )

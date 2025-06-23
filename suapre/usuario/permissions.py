@@ -136,6 +136,10 @@ MASTER = [
     ("financeiro", "add_retencaofonte"),
     ("financeiro", "delete_retencaofonte"),
     ("financeiro", "change_retencaofonte"),
+    ("comum", "view_funcionario"),
+    ("comum", "add_funcionario"),
+    ("comum", "delete_funcionario"),
+    ("comum", "change_funcionario"),
 ]
 
 CONTABILIDADE = [

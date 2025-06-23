@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 
+from suapre.comum.models import Funcionario
 from suapre.comum.widgets import AutocompleteWidget
 
 from .models import DOCUMENTO_TIPO_CHOICES
@@ -15,6 +16,7 @@ from .models import ContaBancaria
 from .models import Contrato
 from .models import ContratoAnexo
 from .models import Despesa
+from .models import DespesaFuncionario
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
 from .models import Empenho
@@ -168,6 +170,175 @@ class FornecedorForm(forms.ModelForm):
             msg = "Você deve preencher pelo menos um dos campos: CPF ou CNPJ"
             raise ValidationError(
                 msg,
+            )
+
+        return cleaned_data
+
+
+class FuncionarioForm(forms.ModelForm):
+    class Meta:
+        model = Funcionario
+        fields = [
+            "nome",
+            "cpf",
+            "matricula",
+            "cargo",
+            "email",
+            "telefone",
+            "data_admissao",
+            "data_demissao",
+            "status",
+        ]
+        labels = {
+            "nome": "Nome",
+            "cpf": "CPF",
+            "matricula": "Matrícula",
+            "cargo": "Cargo",
+            "email": "E-mail",
+            "telefone": "Telefone",
+            "data_admissao": "Data de Admissão",
+            "data_demissao": "Data de Demissão",
+            "status": "Status",
+        }
+        widgets = {
+            "nome": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "cpf": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm mask-cpf"
+                    ),
+                },
+            ),
+            "matricula": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "cargo": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "email": forms.EmailInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+            "telefone": forms.TextInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm mask-celular"
+                    ),
+                },
+            ),
+            "data_admissao": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "data_demissao": forms.DateInput(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                    "type": "date",
+                },
+            ),
+            "status": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm"
+                    ),
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        cliente = kwargs.pop("cliente", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = cliente
+
+    def clean_cpf(self):
+        cpf = self.cleaned_data.get("cpf")
+        if (
+            cpf
+            and Funcionario.objects.filter(
+                cliente=self.instance.cliente,
+                cpf=cpf,
+            )
+            .exclude(pk=self.instance.pk if self.instance.pk else None)
+            .exists()
+        ):
+            error = "Já existe um funcionário com este CPF"
+            raise forms.ValidationError(error)
+        return cpf
+
+    def clean_matricula(self):
+        matricula = self.cleaned_data.get("matricula")
+        if (
+            matricula
+            and Funcionario.objects.filter(
+                cliente=self.instance.cliente,
+                matricula=matricula,
+            )
+            .exclude(pk=self.instance.pk if self.instance.pk else None)
+            .exists()
+        ):
+            error = "Já existe um funcionário com esta matrícula"
+            raise forms.ValidationError(error)
+        return matricula
+
+    def clean(self):
+        cleaned_data = super().clean()
+        data_admissao = cleaned_data.get("data_admissao")
+        data_demissao = cleaned_data.get("data_demissao")
+
+        if data_admissao and data_demissao and data_demissao < data_admissao:
+            self.add_error(
+                "data_demissao",
+                "A Data de Demissão não pode ser anterior à Data de Admissão.",
             )
 
         return cleaned_data
@@ -1464,7 +1635,7 @@ class DespesaForm(forms.ModelForm):
     exercicio = forms.ModelChoiceField(
         queryset=Exercicio.objects.none(),
         required=True,
-        label="Exercício Financeiro",
+        label="Exercício",
         widget=forms.Select(
             attrs={
                 "class": (
@@ -1486,6 +1657,7 @@ class DespesaForm(forms.ModelForm):
             "fornecedor",
             "contrato",
             "categoria",
+            "tipo_despesa",
         ]
         localized_fields = ("valor_total",)
         widgets = {
@@ -1509,6 +1681,19 @@ class DespesaForm(forms.ModelForm):
                     ),
                 },
             ),
+            "tipo_despesa": forms.Select(
+                attrs={
+                    "class": (
+                        "block w-full px-3 py-2 border border-gray-300 "
+                        "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                        "focus:ring-blue-500 focus:border-transparent "
+                        "sm:text-sm "
+                    ),
+                },
+            ),
+        }
+        labels = {
+            "tipo_despesa": "Tipo de Despesa",
         }
 
     def __init__(self, *args, **kwargs):
@@ -1529,6 +1714,9 @@ class DespesaForm(forms.ModelForm):
         self.fields["exercicio"].queryset = Exercicio.objects.filter(
             cliente=self.cliente,
         )
+        # Remover tipo_despesa se o cliente não for consorcio
+        if self.cliente and getattr(self.cliente, "tipo", None) != "consorcio":
+            self.fields.pop("tipo_despesa", None)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -2322,3 +2510,79 @@ class RetencaoFonteCreateForm(forms.ModelForm):
             retencao.valor = valor
             retencao.save()
         return retencao
+
+
+class DespesaFuncionarioForm(forms.ModelForm):
+    """Form para vincular funcionários a despesas de pessoal."""
+
+    funcionario = forms.ModelChoiceField(
+        queryset=Funcionario.objects.none(),
+        required=True,
+        label="Funcionário",
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "block w-full px-3 py-2 border border-gray-300 "
+                    "rounded-lg shadow-sm focus:outline-none focus:ring-2 "
+                    "focus:ring-blue-500 focus:border-transparent "
+                    "sm:text-sm "
+                ),
+            },
+        ),
+    )
+
+    class Meta:
+        model = DespesaFuncionario
+        fields = ["funcionario", "valor_vinculado"]
+        localized_fields = ("valor_vinculado",)
+        labels = {
+            "valor_vinculado": "Valor Vinculado",
+        }
+        widgets = {
+            "valor_vinculado": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mask-valor block w-full px-3 py-2 border "
+                        "border-gray-300 rounded-lg shadow-sm focus:ring-2 "
+                        "focus:ring-blue-500 sm:text-sm "
+                    ),
+                },
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop("cliente", None)
+        self.despesa = kwargs.pop("despesa", None)
+        super().__init__(*args, **kwargs)
+        self.instance.cliente = self.cliente
+        self.instance.despesa = self.despesa
+
+        if self.cliente:
+            self.fields["funcionario"].queryset = Funcionario.objects.filter(
+                cliente=self.cliente,
+                status="ativo",
+            )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        funcionario = cleaned_data.get("funcionario")
+
+        if not funcionario:
+            return cleaned_data
+
+        # Verificar se o funcionário já está vinculado a esta despesa
+        if (
+            self.despesa
+            and DespesaFuncionario.objects.filter(
+                despesa=self.despesa,
+                funcionario=funcionario,
+            )
+            .exclude(pk=self.instance.pk if self.instance.pk else None)
+            .exists()
+        ):
+            self.add_error(
+                "funcionario",
+                "Este funcionário já está vinculado a esta despesa.",
+            )
+
+        return cleaned_data

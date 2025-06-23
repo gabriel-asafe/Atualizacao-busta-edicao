@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if form.instance.pk %}
+    Editar Funcionário
+  {% else %}
+    Cadastrar Novo Funcionário
+  {% endif %}
+{% endblock title %}
+{% block content %}
+  <div class="w-full max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800">
+      {% if form.instance.pk %}
+        Editar Funcionário
+      {% else %}
+        Cadastrar Novo Funcionário
+      {% endif %}
+    </h1>
+    <form method="post" id="form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        {% for field in form %}
+          <div class="flex flex-col">
+            <label for="{{ field.id_for_label }}" class="font-semibold text-gray-700">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-red-600 text-sm mt-1">
+                {% for error in field.errors %}<p class="bg-red-100 p-2 rounded-md">{{ error }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="flex justify-end mt-6 gap-2">
+        <a href="{% url 'financeiro:funcionarios_list' %}"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+          Cancelar
+        </a>
+        <button type="submit"
+                class="cursor-pointer bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg disabled:bg-blue-300 disabled:cursor-not-allowed"
+                id="submitButton">
+          {% if form.instance.pk %}
+            Atualizar
+          {% else %}
+            Cadastrar
+          {% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', function() {
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Salvando...';
+    });
+  </script>
+{% endblock content %}

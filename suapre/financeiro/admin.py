@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import ContaBancaria
 from .models import Despesa
+from .models import DespesaFuncionario
 from .models import EmentarioDespesa
 from .models import EmentarioDespesaItem
 from .models import Empenho
@@ -25,3 +26,4 @@ admin.site.register(EmentarioDespesaItem)
 admin.site.register(Despesa)
 admin.site.register(Empenho)
 admin.site.register(TipoRetencaoFonte)
+admin.site.register(DespesaFuncionario)

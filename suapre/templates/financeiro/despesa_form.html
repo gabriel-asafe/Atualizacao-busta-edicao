@@ -30,6 +30,12 @@
           <label class="block text-sm font-medium text-gray-700">Categoria de Despesa</label>
           {{ form.categoria }}
         </div>
+        {% if user.cliente.tipo == 'consorcio' %}
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Tipo de Despesa</label>
+            {{ form.tipo_despesa }}
+          </div>
+        {% endif %}
         <div>
           <label class="block text-sm font-medium text-gray-700">Valor</label>
           {{ form.valor_total }}
@@ -82,6 +88,45 @@
           </button>
         </div>
       </div>
+      <!-- Funcionários Vinculados (apenas para despesas de pessoal) -->
+      <div id="funcionarios-section"
+           class="bg-gray-100 p-6 mb-8 rounded-lg hidden">
+        <h2 class="text-lg font-medium text-gray-700 mb-6">Funcionários Vinculados</h2>
+        {{ funcionario_formset.management_form }}
+        <div id="funcionario-formset-container" class="mb-2">
+          {% for form in funcionario_formset %}
+            <div class="funcionario-form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+              {{ form.non_field_errors }}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.funcionario.label }}</label>
+                  {{ form.funcionario }}
+                  {{ form.funcionario.errors }}
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">{{ form.valor_vinculado.label }}</label>
+                  {{ form.valor_vinculado }}
+                  {{ form.valor_vinculado.errors }}
+                </div>
+              </div>
+              <!-- Botão para remover o formulário -->
+              <div class="flex justify-end">
+                <button type="button"
+                        class="cursor-pointer remove-funcionario-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+                  Remover
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="flex justify-end">
+          <button type="button"
+                  id="add-funcionario-form"
+                  class="cursor-pointer bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+            Adicionar Funcionário
+          </button>
+        </div>
+      </div>
       <!-- Botão de Submissão -->
       <div class="mt-6 flex justify-end gap-2">
         <a href="{% url 'financeiro:despesas_list' %}"
@@ -94,7 +139,7 @@
       </div>
     </form>
   </div>
-  <!-- Template para novos formulários, oculto -->
+  <!-- Template para novos formulários de anexo, oculto -->
   <div id="empty-form-template" class="hidden">
     <div class="form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
       {{ arquivo_formset.empty_form.non_field_errors }}
@@ -118,6 +163,32 @@
       <div class="flex justify-end">
         <button type="button"
                 class="cursor-pointer remove-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
+          Remover
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Template para novos formulários de funcionário, oculto -->
+  <div id="empty-funcionario-form-template" class="hidden">
+    <div class="funcionario-form-row bg-white shadow-sm rounded-lg p-4 mb-4 relative">
+      {{ funcionario_formset.empty_form.non_field_errors }}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">{{ funcionario_formset.empty_form.funcionario.label }}</label>
+          {{ funcionario_formset.empty_form.funcionario }}
+          {{ funcionario_formset.empty_form.funcionario.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            {{ funcionario_formset.empty_form.valor_vinculado.label }}
+          </label>
+          {{ funcionario_formset.empty_form.valor_vinculado }}
+          {{ funcionario_formset.empty_form.valor_vinculado.errors }}
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button"
+                class="cursor-pointer remove-funcionario-form-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded transition duration-200">
           Remover
         </button>
       </div>
@@ -269,6 +340,102 @@
       const submitButton = document.getElementById('submitButton');
       submitButton.disabled = true;
       submitButton.textContent = 'Salvando...';
+    });
+
+    // Funcionário formset functionality
+    document.addEventListener("DOMContentLoaded", function() {
+      const tipoDespesaSelect = document.querySelector("#id_tipo_despesa");
+      const funcionariosSection = document.querySelector("#funcionarios-section");
+      const addFuncionarioBtn = document.getElementById("add-funcionario-form");
+      const funcionarioFormsetContainer = document.getElementById("funcionario-formset-container");
+      const emptyFuncionarioFormTemplate = document.getElementById("empty-funcionario-form-template").innerHTML;
+
+      function reindexFuncionarioFormset() {
+        const formRows = funcionarioFormsetContainer.querySelectorAll('.funcionario-form-row');
+        formRows.forEach((formRow, index) => {
+          formRow.querySelectorAll('input, select, textarea, label').forEach(el => {
+            if (el.hasAttribute('name')) {
+              el.name = el.name.replace(/funcionarios-\d+-/, `funcionarios-${index}-`);
+            }
+            if (el.hasAttribute('id')) {
+              el.id = el.id.replace(/funcionarios-\d+-/, `funcionarios-${index}-`);
+            }
+            if (el.tagName.toLowerCase() === 'label' && el.hasAttribute('for')) {
+              el.htmlFor = el.htmlFor.replace(/funcionarios-\d+-/, `funcionarios-${index}-`);
+            }
+          });
+        });
+        document.querySelector('input[name="funcionarios-TOTAL_FORMS"]').value = formRows.length;
+      }
+
+      function updateFuncionarioRemoveButtons() {
+        const formRows = funcionarioFormsetContainer.querySelectorAll('.funcionario-form-row');
+        if (formRows.length === 1) {
+          const removeBtn = formRows[0].querySelector('.remove-funcionario-form-btn');
+          if (removeBtn) removeBtn.style.display = 'none';
+        } else {
+          formRows.forEach(row => {
+            const removeBtn = row.querySelector('.remove-funcionario-form-btn');
+            if (removeBtn) removeBtn.style.display = '';
+          });
+        }
+      }
+
+      function removeFuncionarioForm(e) {
+        e.preventDefault();
+        const formRow = e.target.closest('.funcionario-form-row');
+        const formRows = funcionarioFormsetContainer.querySelectorAll('.funcionario-form-row');
+        if (formRows.length > 1) {
+          formRow.remove();
+          reindexFuncionarioFormset();
+          updateFuncionarioRemoveButtons();
+        } else {
+          alert("Você deve ter pelo menos um funcionário vinculado.");
+        }
+      }
+
+      function attachFuncionarioRemoveEvents() {
+        const removeButtons = funcionarioFormsetContainer.querySelectorAll('.remove-funcionario-form-btn');
+        removeButtons.forEach(button => {
+          button.removeEventListener('click', removeFuncionarioForm);
+          button.addEventListener('click', removeFuncionarioForm);
+        });
+      }
+
+      addFuncionarioBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        const totalFormsInput = document.querySelector('input[name="funcionarios-TOTAL_FORMS"]');
+        let currentFormCount = parseInt(totalFormsInput.value);
+        const newFormHtml = emptyFuncionarioFormTemplate.replace(/__prefix__/g, currentFormCount);
+
+        funcionarioFormsetContainer.insertAdjacentHTML('beforeend', newFormHtml);
+        totalFormsInput.value = currentFormCount + 1;
+
+        reindexFuncionarioFormset();
+        updateFuncionarioRemoveButtons();
+        attachFuncionarioRemoveEvents();
+        applyMasks();
+      });
+
+
+      // Função para mostrar/ocultar seção de funcionários baseado no tipo de despesa
+      function toggleFuncionariosSection() {
+        if (tipoDespesaSelect.value === "despesa_pessoal") {
+          funcionariosSection.style.display = "block";
+        } else {
+          funcionariosSection.style.display = "none";
+        }
+      }
+
+      // Adicionar listener para mudança no tipo de despesa
+      if (tipoDespesaSelect) {
+        tipoDespesaSelect.addEventListener("change", toggleFuncionariosSection);
+        // Executar uma vez no carregamento da página
+        toggleFuncionariosSection();
+      }
+
+      updateFuncionarioRemoveButtons();
+      attachFuncionarioRemoveEvents();
     });
   </script>
 {% endblock content %}

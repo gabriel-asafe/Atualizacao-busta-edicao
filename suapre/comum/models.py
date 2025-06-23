@@ -79,3 +79,43 @@ class DocumentoFiscal(models.Model):
 
     def __str__(self):
         return f"{self.tipo} {self.chave}"
+
+
+class Funcionario(models.Model):
+    cliente = models.ForeignKey(
+        Cliente,
+        on_delete=models.CASCADE,
+        related_name="funcionarios",
+    )
+    nome = models.CharField(max_length=255)
+    cpf = models.CharField(max_length=14, blank=True, default="")
+    matricula = models.CharField(max_length=50, blank=True, default="")
+    cargo = models.CharField(max_length=255, blank=True, default="")
+    email = models.EmailField(blank=True, default="")
+    telefone = models.CharField(max_length=30, blank=True, default="")
+    data_admissao = models.DateField(blank=True, null=True)
+    data_demissao = models.DateField(blank=True, null=True)
+    status = models.CharField(
+        max_length=10,
+        choices=[
+            ("ativo", "Ativo"),
+            ("inativo", "Inativo"),
+        ],
+        default="ativo",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Funcionário"
+        verbose_name_plural = "Funcionários"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cliente", "matricula"],
+                name="unique_funcionario_cliente_matricula",
+                condition=~models.Q(matricula=""),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.nome}"
