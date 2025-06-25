@@ -12,6 +12,94 @@
         Cadastrar
       </a>
     </div>
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden">
+          <form method="get">
+            <button type="button"
+                    onclick="toggleDropdown('filterNomeMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Nome
+            </button>
+            <div id="filterNomeMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="nome"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o nome"
+                     value="{{ request.GET.nome }}" />
+            </div>
+            <button type="button"
+                    onclick="toggleDropdown('filterCpfMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por CPF
+            </button>
+            <div id="filterCpfMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="cpf"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o CPF"
+                     value="{{ request.GET.cpf }}" />
+            </div>
+            <button type="button"
+                    onclick="toggleDropdown('filterMatriculaMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Matrícula
+            </button>
+            <div id="filterMatriculaMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="matricula"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite a matrícula"
+                     value="{{ request.GET.matricula }}" />
+            </div>
+            <button type="button"
+                    onclick="toggleDropdown('filterCargoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Cargo
+            </button>
+            <div id="filterCargoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="cargo"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o cargo"
+                     value="{{ request.GET.cargo }}" />
+            </div>
+            <button type="button"
+                    onclick="toggleDropdown('filterStatusMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Status
+            </button>
+            <div id="filterStatusMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <select name="status" class="p-2 rounded w-full">
+                <option value="">Todos</option>
+                {% for status, descricao in FUNCIONARIO_STATUS_CHOICES %}
+                  <option value="{{ status }}"
+                          {% if request.GET.status == status %}selected{% endif %}>{{ descricao }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{% url 'financeiro:funcionarios_list' %}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
     {% if funcionarios %}
       <div class="overflow-x-auto rounded-lg">
         <table class="min-w-full bg-white">
@@ -27,7 +115,7 @@
           <tbody class="text-sm md:text-base text-gray-800">
             {% for funcionario in funcionarios %}
               <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                  onclick="window.location.href='{% url 'financeiro:funcionario_detail' funcionario.pk %}'">
+                  data-url="{% url 'financeiro:funcionario_detail' funcionario.pk %}">
                 <td class="px-4 md:px-6 py-4">{{ funcionario.nome }}</td>
                 <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.cpf|default:"-" }}</td>
                 <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.matricula|default:"-" }}</td>
@@ -75,4 +163,25 @@
       </div>
     {% endif %}
   </div>
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    // Handle table row clicks
+    document.addEventListener('DOMContentLoaded', function() {
+      const tableRows = document.querySelectorAll('tr[data-url]');
+      tableRows.forEach(row => {
+        row.addEventListener('click', function() {
+          const url = this.getAttribute('data-url');
+          if (url) {
+            window.location.href = url;
+          }
+        });
+      });
+    });
+  </script>
 {% endblock content %}

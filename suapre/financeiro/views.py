@@ -95,6 +95,11 @@ from .models import RetencaoFonteTransacaoFinanceira
 from .models import TipoRetencaoFonte
 from .models import TransacaoFinanceira
 
+FUNCIONARIO_STATUS_CHOICES = [
+    ("ativo", "Ativo"),
+    ("inativo", "Inativo"),
+]
+
 
 class ExercicioListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Exercicio
@@ -2613,9 +2618,36 @@ class FuncionarioListView(
     paginate_by = 10
 
     def get_queryset(self):
-        return Funcionario.objects.filter(
+        queryset = Funcionario.objects.filter(
             cliente=get_safe_user(self.request).cliente,
-        ).order_by("nome")
+        )
+
+        nome = self.request.GET.get("nome", "")
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        cpf = self.request.GET.get("cpf", "")
+        if cpf:
+            queryset = queryset.filter(cpf__icontains=cpf)
+
+        matricula = self.request.GET.get("matricula", "")
+        if matricula:
+            queryset = queryset.filter(matricula__icontains=matricula)
+
+        cargo = self.request.GET.get("cargo", "")
+        if cargo:
+            queryset = queryset.filter(cargo__icontains=cargo)
+
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        return queryset.order_by("nome")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["FUNCIONARIO_STATUS_CHOICES"] = FUNCIONARIO_STATUS_CHOICES
+        return context
 
 
 class FuncionarioCreateView(
