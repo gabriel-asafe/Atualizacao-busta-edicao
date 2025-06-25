@@ -100,66 +100,58 @@
         </div>
       </div>
     </div>
-    {% if funcionarios %}
-      <div class="overflow-x-auto rounded-lg">
-        <table class="min-w-full bg-white">
-          <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
-            <tr>
-              <th class="px-4 md:px-6 py-3 text-left">Nome</th>
-              <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">CPF</th>
-              <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Matrícula</th>
-              <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Cargo</th>
-              <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Status</th>
+    <!-- Tabela de Funcionários -->
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full bg-white">
+        <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
+          <tr>
+            <th class="px-4 md:px-6 py-3 text-left">Nome</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">CPF</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Matrícula</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Cargo</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Status</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm md:text-base text-gray-800">
+          {% for funcionario in funcionarios %}
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
+                data-url="{% url 'financeiro:funcionario_detail' funcionario.pk %}">
+              <td class="px-4 md:px-6 py-4">{{ funcionario.nome }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.cpf|default:"-" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.matricula|default:"-" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.cargo|default:"-" }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if funcionario.status == 'ativo' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                  {{ funcionario.get_status_display }}
+                </span>
+              </td>
             </tr>
-          </thead>
-          <tbody class="text-sm md:text-base text-gray-800">
-            {% for funcionario in funcionarios %}
-              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                  data-url="{% url 'financeiro:funcionario_detail' funcionario.pk %}">
-                <td class="px-4 md:px-6 py-4">{{ funcionario.nome }}</td>
-                <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.cpf|default:"-" }}</td>
-                <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.matricula|default:"-" }}</td>
-                <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ funcionario.cargo|default:"-" }}</td>
-                <td class="px-4 md:px-6 py-4 hidden md:table-cell">
-                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if funcionario.status == 'ativo' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
-                    {{ funcionario.get_status_display }}
-                  </span>
-                </td>
-              </tr>
-            {% empty %}
-              <tr class="bg-gray-50">
-                <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum funcionário encontrado.</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% if is_paginated %}
-        <div class="mt-4 flex flex-wrap justify-center space-x-2">
-          {% if page_obj.has_previous %}
-            <a href="?page=1"
-               class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Primeira</a>
-            <a href="?page={{ page_obj.previous_page_number }}"
-               class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Anterior</a>
-          {% endif %}
-          <span class="px-3 md:px-4 py-2 bg-blue-500 text-white rounded text-sm md:text-base">
-            {{ page_obj.number }} / {{ paginator.num_pages }}
-          </span>
-          {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}"
-               class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Próxima</a>
-            <a href="?page={{ paginator.num_pages }}"
-               class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Última</a>
-          {% endif %}
-        </div>
-      {% endif %}
-    {% else %}
-      <div class="text-center py-8">
-        <p class="text-gray-500 text-lg">Nenhum funcionário cadastrado.</p>
-        <a href="{% url 'financeiro:funcionario_create' %}"
-           class="mt-4 inline-block bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-          Cadastrar Primeiro Funcionário
-        </a>
+          {% empty %}
+            <tr class="bg-gray-50">
+              <td colspan="5" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum funcionário encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Paginação Responsiva -->
+    {% if is_paginated %}
+      <div class="mt-4 flex flex-wrap justify-center space-x-2">
+        {% if page_obj.has_previous %}
+          <a href="?page=1"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Primeira</a>
+          <a href="?page={{ page_obj.previous_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Anterior</a>
+        {% endif %}
+        <span class="px-3 md:px-4 py-2 bg-blue-500 text-white rounded text-sm md:text-base">
+          {{ page_obj.number }} / {{ paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Próxima</a>
+          <a href="?page={{ paginator.num_pages }}"
+             class="px-3 md:px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-sm md:text-base">Última</a>
+        {% endif %}
       </div>
     {% endif %}
   </div>
