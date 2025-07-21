@@ -19,6 +19,7 @@
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
           <tr>
             <th class="px-4 md:px-6 py-3 text-left">Nome</th>
+            <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">CPF</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">CNPJ</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">E-mail</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Telefone</th>
@@ -30,6 +31,7 @@
             <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
                 onclick="window.location.href='{% url 'financeiro:fornecedor_detail' fornecedor.pk %}'">
               <td class="px-4 md:px-6 py-4">{{ fornecedor.nome }}</td>
+              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.cpf }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.cnpj }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.email }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ fornecedor.telefone }}</td>
