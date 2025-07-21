@@ -143,22 +143,32 @@ class FornecedorForm(forms.ModelForm):
 
     def clean_cnpj(self):
         cnpj = self.cleaned_data.get("cnpj")
+
+        if cnpj == "":
+            return cnpj
+
         if Fornecedor.objects.filter(
             cliente=self.instance.cliente,
             cnpj=cnpj,
         ).exists():
             error = "Já existe um fornecedor com este CNPJ"
             raise forms.ValidationError(error)
+
         return cnpj
 
     def clean_cpf(self):
         value = self.cleaned_data.get("cpf")
+
+        if value == "":
+            return value
+
         if Fornecedor.objects.filter(
             cliente=self.instance.cliente,
             cnpj=value,
         ).exists():
             error = "Já existe um fornecedor com este CPF"
             raise forms.ValidationError(error)
+
         return value
 
     def clean(self):
