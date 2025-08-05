@@ -243,7 +243,7 @@ def obter_receitas(*args, **kwargs):
 
             # Get the first active conta bancaria linked to this fonte
             conta = ContaBancaria.objects.filter(
-                contabancariafontereceita__fonte_receita=fonte,
+                relacoes_fontes_receita__fonte_receita=fonte,
                 status="ativo",
             ).first()
 
