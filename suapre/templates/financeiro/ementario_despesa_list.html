@@ -12,6 +12,48 @@
         Cadastrar
       </a>
     </div>
+    
+    <!-- Formulário de Filtro -->
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden z-50">
+          <form method="get">
+            <!-- Filtro por Exercício -->
+            <button type="button"
+                    onclick="toggleDropdown('filterExercicioMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Exercício
+            </button>
+            <div id="filterExercicioMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="exercicio"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o ano do exercício"
+                     min="2000"
+                     max="2100"
+                     value="{{ request.GET.exercicio }}" />
+            </div>
+            
+            <!-- Botões de Submeter e Limpar -->
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{% url 'financeiro:despesa_ementario_list' %}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
     <div class="overflow-x-auto rounded-lg">
       <table class="min-w-full bg-white">
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
@@ -34,4 +76,13 @@
       </table>
     </div>
   </div>
+  
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
 {% endblock content %}

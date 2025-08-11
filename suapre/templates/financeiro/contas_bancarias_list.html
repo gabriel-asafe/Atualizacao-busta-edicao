@@ -12,6 +12,128 @@
         Cadastrar
       </a>
     </div>
+    
+    <!-- Formulário de Filtro -->
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden z-50">
+          <form method="get">
+            <!-- Filtro por Banco -->
+            <button type="button"
+                    onclick="toggleDropdown('filterBancoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Banco
+            </button>
+            <div id="filterBancoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="banco"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o banco"
+                     value="{{ request.GET.banco }}" />
+            </div>
+            
+            <!-- Filtro por Agência -->
+            <button type="button"
+                    onclick="toggleDropdown('filterAgenciaMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Agência
+            </button>
+            <div id="filterAgenciaMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="agencia"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite a agência"
+                     value="{{ request.GET.agencia }}" />
+            </div>
+            
+            <!-- Filtro por Número da Conta -->
+            <button type="button"
+                    onclick="toggleDropdown('filterNumeroMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Número da Conta
+            </button>
+            <div id="filterNumeroMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="numero_conta"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o número da conta"
+                     value="{{ request.GET.numero_conta }}" />
+            </div>
+            
+            <!-- Filtro por Saldo -->
+            <button type="button"
+                    onclick="toggleDropdown('filterSaldoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Saldo
+            </button>
+            <div id="filterSaldoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="saldo_min"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Saldo mínimo"
+                     step="0.01"
+                     value="{{ request.GET.saldo_min }}" />
+              <input type="number"
+                     name="saldo_max"
+                     class="p-2 rounded w-full"
+                     placeholder="Saldo máximo"
+                     step="0.01"
+                     value="{{ request.GET.saldo_max }}" />
+            </div>
+            
+            <!-- Filtro por Descrição -->
+            <button type="button"
+                    onclick="toggleDropdown('filterDescricaoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Descrição
+            </button>
+            <div id="filterDescricaoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="descricao"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite a descrição"
+                     value="{{ request.GET.descricao }}" />
+            </div>
+            
+            <!-- Filtro por Receita Vinculada -->
+            <button type="button"
+                    onclick="toggleDropdown('filterReceitaVinculadaMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Receita Vinculada
+            </button>
+            <div id="filterReceitaVinculadaMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <select name="e_receita_vinculada" class="p-2 rounded w-full">
+                <option value="">Todos</option>
+                <option value="true" {% if request.GET.e_receita_vinculada == 'true' %}selected{% endif %}>Sim</option>
+                <option value="false" {% if request.GET.e_receita_vinculada == 'false' %}selected{% endif %}>Não</option>
+              </select>
+            </div>
+            
+            <!-- Botões de Submeter e Limpar -->
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{% url 'financeiro:contas_bancarias_list' %}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
     <div class="overflow-x-auto rounded-lg">
       <table class="min-w-full bg-white">
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
@@ -22,32 +144,60 @@
             <th class="px-4 md:px-6 py-3 text-left">Saldo Atual</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Descrição</th>
             <th class="px-4 md:px-6 py-3 text-left">Receita Vinculada</th>
+            <th class="px-4 md:px-6 py-3 text-left">Ações</th>
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
           {% for conta in contas_bancarias %}
-            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'financeiro:conta_bancaria_detail' conta.pk %}'">
-              <td class="px-4 md:px-6 py-4">{{ conta.banco }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.agencia }}</td>
-              <td class="px-4 md:px-6 py-4">{{ conta.numero_conta }}</td>
-              <td class="px-4 md:px-6 py-4">R$ {{ conta.saldo_atual|floatformat:2 }}</td>
-              <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.descricao }}</td>
-              <td class="px-4 md:px-6 py-4">
-                {% if conta.e_receita_vinculada %}
-                  Sim
-                {% else %}
-                  Não
-                {% endif %}
-              </td>
-            </tr>
+            <!-- Debug: PK={{ conta.pk|default:"None" }}, ID={{ conta.id|default:"None" }}, Banco={{ conta.banco|default:"None" }} -->
+            {% if conta.pk and conta.pk != "" %}
+              <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100">
+                <td class="px-4 md:px-6 py-4">{{ conta.banco }}</td>
+                <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.agencia }}</td>
+                <td class="px-4 md:px-6 py-4">{{ conta.numero_conta }}</td>
+                <td class="px-4 md:px-6 py-4">R$ {{ conta.saldo_atual|floatformat:2 }}</td>
+                <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ conta.descricao }}</td>
+                <td class="px-4 md:px-6 py-4">
+                  {% if conta.e_receita_vinculada %}
+                    Sim
+                  {% else %}
+                    Não
+                  {% endif %}
+                </td>
+                <td class="px-4 md:px-6 py-4">
+                  <div class="flex gap-2">
+                    <a href="{% url 'financeiro:conta_bancaria_detail' conta.pk %}"
+                       class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded transition duration-200">
+                      Visualizar
+                    </a>
+                    {% if perms.financeiro.change_contabancaria %}
+                      <a href="{% url 'financeiro:conta_bancaria_update' conta.pk %}"
+                         class="bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1 rounded transition duration-200">
+                        Editar
+                      </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <!-- Debug: Conta sem pk válido: PK={{ conta.pk|default:"None" }}, ID={{ conta.id|default:"None" }}, Banco={{ conta.banco|default:"None" }} -->
+            {% endif %}
           {% empty %}
             <tr class="bg-gray-50">
-              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma conta bancária encontrada.</td>
+              <td colspan="7" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhuma conta bancária encontrada.</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
 {% endblock content %}

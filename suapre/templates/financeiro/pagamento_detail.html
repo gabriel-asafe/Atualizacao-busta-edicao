@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Detalhes do Pagamento
+{% endblock title %}
+
+{% block content %}
+  <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
+    <!-- Cabeçalho com Menu de Ações -->
+    <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Pagamento #{{ pagamento.id }}</h1>
+        <p class="text-gray-600 mt-2">Detalhes do pagamento realizado</p>
+      </div>
+      
+      <!-- Menu de Ações -->
+      <div class="flex flex-col sm:flex-row gap-2">
+
+        
+        <a href="{% url 'financeiro:pagamentos_list' %}"
+           class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Voltar à Lista
+        </a>
+      </div>
+    </div>
+
+    <!-- Informações do Pagamento -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Informações Principais -->
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Informações do Pagamento</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">ID:</span>
+            <span class="text-gray-900">#{{ pagamento.id }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Valor Pago:</span>
+            <span class="text-green-600 font-bold">R$ {{ pagamento.valor_pago|floatformat:2 }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Data do Pagamento:</span>
+            <span class="text-gray-900">{{ pagamento.data_pagamento|date:"d/m/Y" }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Exercício:</span>
+            <span class="text-gray-900">{{ pagamento.exercicio.ano }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Criado em:</span>
+            <span class="text-gray-900">{{ pagamento.criado_em|date:"d/m/Y H:i" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informações da Despesa -->
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Informações da Despesa</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Descrição:</span>
+            <span class="text-gray-900">{{ pagamento.despesa.descricao }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Fornecedor:</span>
+            <span class="text-gray-900">{{ pagamento.despesa.fornecedor|default:"-" }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Valor da Despesa:</span>
+            <span class="text-red-600 font-bold">R$ {{ pagamento.despesa.valor|floatformat:2 }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Categoria:</span>
+            <span class="text-gray-900">{{ pagamento.despesa.categoria|default:"-" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informações da Liquidação -->
+    {% if pagamento.liquidacao %}
+    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">Informações da Liquidação</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Código:</span>
+            <span class="text-gray-900">{{ pagamento.liquidacao.codigo }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Data da Liquidação:</span>
+            <span class="text-gray-900">{{ pagamento.liquidacao.data_liquidacao|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Valor Liquidado:</span>
+            <span class="text-blue-600 font-bold">R$ {{ pagamento.liquidacao.valor|floatformat:2 }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium text-gray-700">Tomador:</span>
+            <span class="text-gray-900">{{ pagamento.liquidacao.tomador|default:"-" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+
+
+    <!-- Anexos -->
+    {% if pagamento.anexos.exists %}
+    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">Anexos</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for anexo in pagamento.anexos.all %}
+        <div class="bg-white p-3 rounded-lg border">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+            </svg>
+            <span class="text-sm font-medium text-gray-700">{{ anexo.arquivo.nome_original }}</span>
+          </div>
+          <div class="mt-2 text-xs text-gray-500">
+            {{ anexo.arquivo.tamanho|filesizeformat }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+
+  </div>
+
+  <script>
+    // Verificar ações disponíveis e ajustar interface
+    document.addEventListener('DOMContentLoaded', function() {
+      const editButton = document.querySelector('a[href*="pagamento_update"]');
+      if (!editButton) {
+        // Se não há permissão de edição, remover botão
+        const actionMenu = document.querySelector('.flex.flex-col.sm\\:flex-row.gap-2');
+        if (actionMenu) {
+          actionMenu.style.display = 'none';
+        }
+      }
+    });
+  </script>
+{% endblock content %}

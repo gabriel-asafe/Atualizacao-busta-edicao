@@ -6,6 +6,7 @@ from .views import ContaBancariaCreateView
 from .views import ContaBancariaDetailView
 from .views import ContaBancariaFonteReceitaView
 from .views import ContaBancariaListView
+from .views import ContaBancariaUpdateView
 from .views import ContratoCreateView
 from .views import ContratoDetailApiView
 from .views import ContratoDetailView
@@ -30,6 +31,7 @@ from .views import FonteReceitaAutocompleteView
 from .views import FonteReceitaCreateView
 from .views import FonteReceitaDetailView
 from .views import FonteReceitaListView
+from .views import FonteReceitaUpdateView
 from .views import FornecedorContratosApiView
 from .views import FornecedorCreateView
 from .views import FornecedorDetailView
@@ -49,7 +51,9 @@ from .views import LiquidacaoCreateView
 from .views import LiquidacaoDetailView
 from .views import LiquidacaoListView
 from .views import PagamentoCreateView
+from .views import PagamentoDetailView
 from .views import PagamentoListView
+
 from .views import ReceitaCreateView
 from .views import ReceitaDetailView
 from .views import ReceitaListView
@@ -167,6 +171,11 @@ urlpatterns = [
         name="conta_bancaria_detail",
     ),
     path(
+        "conta-bancaria/<int:pk>/editar/",
+        ContaBancariaUpdateView.as_view(),
+        name="conta_bancaria_update",
+    ),
+    path(
         "conta-bancaria/<int:conta_pk>/transacoes/",
         TransacaoFinanceiraListView.as_view(),
         name="transacao_financeira_list",
@@ -227,6 +236,11 @@ urlpatterns = [
         "fontes-receita/<int:pk>/",
         FonteReceitaDetailView.as_view(),
         name="fonte_receita_detail",
+    ),
+    path(
+        "fontes-receita/<int:pk>/editar/",
+        FonteReceitaUpdateView.as_view(),
+        name="fonte_receita_update",
     ),
     path(
         "fontes-receita-autocomplete/",
@@ -308,6 +322,12 @@ urlpatterns = [
         PagamentoListView.as_view(),
         name="pagamentos_list",
     ),
+    path(
+        "pagamentos/<int:pk>/",
+        PagamentoDetailView.as_view(),
+        name="pagamento_detail",
+    ),
+
     path(
         "despesas/<int:pk>/empenhar/",
         EmpenhoCreateView.as_view(),

@@ -476,6 +476,11 @@ class ContaBancariaForm(forms.ModelForm):
 
 
 class FonteReceitaForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        # Remove o parâmetro 'cliente' se existir
+        kwargs.pop('cliente', None)
+        super().__init__(*args, **kwargs)
+        
     class Meta:
         model = FonteReceita
         fields = ["nome", "sigla", "codigo", "descricao"]
@@ -1177,20 +1182,7 @@ class PagamentoForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
-        self.liquidacao = kwargs.pop("liquidacao", None)
-        cliente = kwargs.pop("cliente", None)
-        super().__init__(*args, **kwargs)
-        self.instance.liquidacao = self.liquidacao
-        self.instance.despesa = self.liquidacao.despesa
-        self.instance.cliente = cliente
-        self.despesa = self.liquidacao.despesa
-        self.fields["conta_bancaria"].queryset = ContaBancaria.objects.filter(
-            cliente=cliente,
-        )
-        self.fields["exercicio"].queryset = Exercicio.objects.filter(
-            cliente=cliente,
-        )
+
 
 
 class ReceitaForm(forms.ModelForm):
@@ -2056,14 +2048,14 @@ class ContaBancariaFonteReceitaForm(forms.Form):
         required=True,
         label="Fonte de Receita",
     )
-
+    
     def __init__(self, *args, **kwargs):
-        cliente = kwargs.pop("cliente", None)
+        self.cliente = kwargs.pop('cliente', None)
         super().__init__(*args, **kwargs)
-        if cliente:
-            self.fields[
-                "fonte_receita"
-            ].queryset = FonteReceita.objects.filter(cliente=cliente)
+        if self.cliente:
+            self.fields['fonte_receita'].queryset = FonteReceita.objects.filter(
+                cliente=self.cliente
+            )
 
 
 class ContaBancariaVinculoFundoMunicipalForm(forms.Form):
