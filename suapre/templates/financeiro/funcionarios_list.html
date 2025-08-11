@@ -21,6 +21,7 @@
         <div id="filterMenu"
              class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden">
           <form method="get">
+            <!-- Filtro por Nome -->
             <button type="button"
                     onclick="toggleDropdown('filterNomeMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
@@ -34,6 +35,8 @@
                      placeholder="Digite o nome"
                      value="{{ request.GET.nome }}" />
             </div>
+            
+            <!-- Filtro por CPF -->
             <button type="button"
                     onclick="toggleDropdown('filterCpfMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
@@ -47,6 +50,8 @@
                      placeholder="Digite o CPF"
                      value="{{ request.GET.cpf }}" />
             </div>
+            
+            <!-- Filtro por Matrícula -->
             <button type="button"
                     onclick="toggleDropdown('filterMatriculaMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
@@ -60,6 +65,8 @@
                      placeholder="Digite a matrícula"
                      value="{{ request.GET.matricula }}" />
             </div>
+            
+            <!-- Filtro por Cargo -->
             <button type="button"
                     onclick="toggleDropdown('filterCargoMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
@@ -73,6 +80,8 @@
                      placeholder="Digite o cargo"
                      value="{{ request.GET.cargo }}" />
             </div>
+            
+            <!-- Filtro por Status -->
             <button type="button"
                     onclick="toggleDropdown('filterStatusMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
@@ -82,12 +91,11 @@
                  class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
               <select name="status" class="p-2 rounded w-full">
                 <option value="">Todos</option>
-                {% for status, descricao in FUNCIONARIO_STATUS_CHOICES %}
-                  <option value="{{ status }}"
-                          {% if request.GET.status == status %}selected{% endif %}>{{ descricao }}</option>
-                {% endfor %}
+                <option value="ativo" {% if request.GET.status == 'ativo' %}selected{% endif %}>Ativo</option>
+                <option value="inativo" {% if request.GET.status == 'inativo' %}selected{% endif %}>Inativo</option>
               </select>
             </div>
+            
             <div class="mt-2 flex flex-col gap-2">
               <a href="{% url 'financeiro:funcionarios_list' %}"
                  class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>

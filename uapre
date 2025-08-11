@@ -1,0 +1,5 @@
+[33m4cbb65c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/financeiro-updates[m[33m, [m[1;31morigin/feature/financeiro-updates[m[33m)[m feat: atualizações no módulo financeiro - buscas e edições
+[33mea47b3e[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Merge pull request #75 from pedrogobira/dependabot/pip/psycopg-c--3.2.9
+[33m308f63b[m chore(deps): bump psycopg[c] from 3.2.6 to 3.2.9
+[33m21f06b2[m Merge pull request #73 from pedrogobira/dependabot/pip/ruff-0.12.7
+[33m4efddc0[m Merge pull request #52 from pedrogobira/dependabot/docker/compose/local/docs/python-3.12.11-slim-bookworm

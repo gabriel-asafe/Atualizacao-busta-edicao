@@ -14,6 +14,122 @@
         </a>
       {% endif %}
     </div>
+    
+    <!-- Formulário de Filtro -->
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden z-50">
+          <form method="get">
+            <!-- Filtro por Nome -->
+            <button type="button"
+                    onclick="toggleDropdown('filterNomeMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Nome
+            </button>
+            <div id="filterNomeMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="nome"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o nome"
+                     value="{{ request.GET.nome }}" />
+            </div>
+            
+            <!-- Filtro por CPF -->
+            <button type="button"
+                    onclick="toggleDropdown('filterCpfMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por CPF
+            </button>
+            <div id="filterCpfMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="cpf"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o CPF"
+                     value="{{ request.GET.cpf }}" />
+            </div>
+            
+            <!-- Filtro por CNPJ -->
+            <button type="button"
+                    onclick="toggleDropdown('filterCnpjMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por CNPJ
+            </button>
+            <div id="filterCnpjMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="cnpj"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o CNPJ"
+                     value="{{ request.GET.cnpj }}" />
+            </div>
+            
+            <!-- Filtro por E-mail -->
+            <button type="button"
+                    onclick="toggleDropdown('filterEmailMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por E-mail
+            </button>
+            <div id="filterEmailMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="email"
+                     name="email"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o e-mail"
+                     value="{{ request.GET.email }}" />
+            </div>
+            
+            <!-- Filtro por Telefone -->
+            <button type="button"
+                    onclick="toggleDropdown('filterTelefoneMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Telefone
+            </button>
+            <div id="filterTelefoneMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="telefone"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o telefone"
+                     value="{{ request.GET.telefone }}" />
+            </div>
+            
+            <!-- Filtro por Regime de Tributação -->
+            <button type="button"
+                    onclick="toggleDropdown('filterRegimeMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Regime de Tributação
+            </button>
+            <div id="filterRegimeMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <select name="regime_tributacao" class="p-2 rounded w-full">
+                <option value="">Todos</option>
+                <option value="simples" {% if request.GET.regime_tributacao == 'simples' %}selected{% endif %}>Simples Nacional</option>
+                <option value="presumido" {% if request.GET.regime_tributacao == 'presumido' %}selected{% endif %}>Lucro Presumido</option>
+                <option value="real" {% if request.GET.regime_tributacao == 'real' %}selected{% endif %}>Lucro Real</option>
+              </select>
+            </div>
+            
+            <!-- Botões de Submeter e Limpar -->
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{% url 'financeiro:fornecedores_list' %}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
     <div class="overflow-x-auto rounded-lg">
       <table class="min-w-full bg-white">
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
@@ -66,4 +182,13 @@
       </div>
     {% endif %}
   </div>
+  
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
 {% endblock content %}

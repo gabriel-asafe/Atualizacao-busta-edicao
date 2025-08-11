@@ -12,6 +12,103 @@
         Cadastrar
       </a>
     </div>
+    
+    <!-- Formulário de Filtro -->
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden z-50">
+          <form method="get">
+            <!-- Filtro por Fonte -->
+            <button type="button"
+                    onclick="toggleDropdown('filterFonteMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Fonte
+            </button>
+            <div id="filterFonteMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="fonte"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite a fonte"
+                     value="{{ request.GET.fonte }}" />
+            </div>
+            
+            <!-- Filtro por Valor -->
+            <button type="button"
+                    onclick="toggleDropdown('filterValorMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Valor
+            </button>
+            <div id="filterValorMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="valor_min"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Valor mínimo"
+                     step="0.01"
+                     value="{{ request.GET.valor_min }}" />
+              <input type="number"
+                     name="valor_max"
+                     class="p-2 rounded w-full"
+                     placeholder="Valor máximo"
+                     step="0.01"
+                     value="{{ request.GET.valor_max }}" />
+            </div>
+            
+            <!-- Filtro por Data de Recebimento -->
+            <button type="button"
+                    onclick="toggleDropdown('filterRecebimentoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Recebimento
+            </button>
+            <div id="filterRecebimentoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="date"
+                     name="data_recebimento_inicio"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Data início"
+                     value="{{ request.GET.data_recebimento_inicio }}" />
+              <input type="date"
+                     name="data_recebimento_fim"
+                     class="p-2 rounded w-full"
+                     placeholder="Data fim"
+                     value="{{ request.GET.data_recebimento_fim }}" />
+            </div>
+            
+            <!-- Filtro por Status -->
+            <button type="button"
+                    onclick="toggleDropdown('filterStatusMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Status
+            </button>
+            <div id="filterStatusMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <select name="status" class="p-2 rounded w-full">
+                <option value="">Todos</option>
+                <option value="nao_conciliada" {% if request.GET.status == 'nao_conciliada' %}selected{% endif %}>Não Conciliada</option>
+                <option value="conciliada" {% if request.GET.status == 'conciliada' %}selected{% endif %}>Conciliada</option>
+              </select>
+            </div>
+            
+            <!-- Botões de Submeter e Limpar -->
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{% url 'financeiro:receitas_list' %}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
     <div class="overflow-x-auto rounded-lg">
       <div>
         <table class="w-full bg-white">
@@ -66,4 +163,13 @@
       </div>
     {% endif %}
   </div>
+  
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
 {% endblock content %}

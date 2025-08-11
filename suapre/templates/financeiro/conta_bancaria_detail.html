@@ -19,18 +19,20 @@
                   aria-haspopup="true">Ações</button>
           <div class="origin-top-right absolute right-0 mt-2 w-full sm:w-full md:w-48 rounded-md shadow-lg z-10 hidden text-center md:text-left"
                id="actionsMenu">
-            <div id="actionsMenuItemContainer" class="rounded-md bg-white shadow-xs">
-              {% if perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita %}
-                <a href="{% url 'financeiro:conta_bancaria_fonte_receita' conta.pk %}"
-                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver Fontes de Receita</a>
-              {% endif %}
-              {% if not conta.fundo_municipal and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita and user.cliente.tipo != 'consorcio' %}
-                <a href="{% url 'financeiro:vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
-                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fundo Municipal</a>
-              {% endif %}
-              <a href="{% url 'financeiro:transacao_financeira_list' conta.pk %}"
-                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver Transações</a>
-            </div>
+            {% if perms.financeiro.change_contabancaria %}
+              <a href="{% url 'financeiro:conta_bancaria_update' conta.pk %}"
+                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Editar</a>
+            {% endif %}
+            {% if perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita %}
+              <a href="{% url 'financeiro:conta_bancaria_fonte_receita' conta.pk %}"
+                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver Fontes de Receita</a>
+            {% endif %}
+            {% if not conta.fundo_municipal and perms.financeiro.change_contabancaria and perms.financeiro.change_fontereceita and user.cliente.tipo != 'consorcio' %}
+              <a href="{% url 'financeiro:vincular_fundo_municipal_a_conta_bancaria' conta.pk %}"
+                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Vincular Fundo Municipal</a>
+            {% endif %}
+            <a href="{% url 'financeiro:transacao_financeira_list' conta.pk %}"
+               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Ver Transações</a>
           </div>
         </div>
         <!-- Botão Voltar (sempre visível) -->

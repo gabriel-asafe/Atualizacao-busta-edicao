@@ -37,6 +37,7 @@
                      placeholder="Digite o fornecedor"
                      value="{{ request.GET.fornecedor }}" />
             </div>
+            
             <!-- Filtro por Descrição -->
             <button type="button"
                     onclick="toggleDropdown('filterDescricaoMenu')"
@@ -51,6 +52,51 @@
                      placeholder="Digite a descrição"
                      value="{{ request.GET.descricao }}" />
             </div>
+            
+            <!-- Filtro por Valor -->
+            <button type="button"
+                    onclick="toggleDropdown('filterValorMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Valor
+            </button>
+            <div id="filterValorMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="valor_min"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Valor mínimo"
+                     step="0.01"
+                     value="{{ request.GET.valor_min }}" />
+              <input type="number"
+                     name="valor_max"
+                     class="p-2 rounded w-full"
+                     placeholder="Valor máximo"
+                     step="0.01"
+                     value="{{ request.GET.valor_max }}" />
+            </div>
+            
+            <!-- Filtro por Saldo -->
+            <button type="button"
+                    onclick="toggleDropdown('filterSaldoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Saldo
+            </button>
+            <div id="filterSaldoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="saldo_min"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Saldo mínimo"
+                     step="0.01"
+                     value="{{ request.GET.saldo_min }}" />
+              <input type="number"
+                     name="saldo_max"
+                     class="p-2 rounded w-full"
+                     placeholder="Saldo máximo"
+                     step="0.01"
+                     value="{{ request.GET.saldo_max }}" />
+            </div>
+            
             <!-- Filtro por Status -->
             <button type="button"
                     onclick="toggleDropdown('filterStatusMenu')"
@@ -61,28 +107,53 @@
                  class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
               <select name="status" class="p-2 rounded w-full">
                 <option value="">Todos</option>
-                {% for status, descricao in CONTRATO_STATUS_CHOICES %}
-                  <option value="{{ status }}"
-                          {% if request.GET.status == status %}selected{% endif %}>{{ descricao }}</option>
-                {% endfor %}
+                <option value="ativo" {% if request.GET.status == 'ativo' %}selected{% endif %}>Ativo</option>
+                <option value="inativo" {% if request.GET.status == 'inativo' %}selected{% endif %}>Inativo</option>
+                <option value="suspenso" {% if request.GET.status == 'suspenso' %}selected{% endif %}>Suspenso</option>
+                <option value="encerrado" {% if request.GET.status == 'encerrado' %}selected{% endif %}>Encerrado</option>
               </select>
             </div>
-            <!-- Filtro por Tipo de Licitação -->
+            
+            <!-- Filtro por Data de Início -->
             <button type="button"
-                    onclick="toggleDropdown('filterTipoLicitacaoMenu')"
+                    onclick="toggleDropdown('filterDataInicioMenu')"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
-              Filtrar por Tipo de Licitação
+              Filtrar por Data de Início
             </button>
-            <div id="filterTipoLicitacaoMenu"
+            <div id="filterDataInicioMenu"
                  class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
-              <select name="tipo_licitacao" class="p-2 rounded w-full">
-                <option value="">Todos</option>
-                {% for tipo, descricao in LICITACAO_TIPO_CHOICES %}
-                  <option value="{{ tipo }}"
-                          {% if request.GET.tipo_licitacao == tipo %}selected{% endif %}>{{ descricao }}</option>
-                {% endfor %}
-              </select>
+              <input type="date"
+                     name="data_inicio_inicio"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Data início"
+                     value="{{ request.GET.data_inicio_inicio }}" />
+              <input type="date"
+                     name="data_inicio_fim"
+                     class="p-2 rounded w-full"
+                     placeholder="Data fim"
+                     value="{{ request.GET.data_inicio_fim }}" />
             </div>
+            
+            <!-- Filtro por Data de Fim -->
+            <button type="button"
+                    onclick="toggleDropdown('filterDataFimMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Data de Fim
+            </button>
+            <div id="filterDataFimMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="date"
+                     name="data_fim_inicio"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Data início"
+                     value="{{ request.GET.data_fim_inicio }}" />
+              <input type="date"
+                     name="data_fim_fim"
+                     class="p-2 rounded w-full"
+                     placeholder="Data fim"
+                     value="{{ request.GET.data_fim_fim }}" />
+            </div>
+            
             <!-- Botões de Submeter e Limpar -->
             <div class="mt-2 flex flex-col gap-2">
               <a href="{% url 'financeiro:contratos_list' %}"

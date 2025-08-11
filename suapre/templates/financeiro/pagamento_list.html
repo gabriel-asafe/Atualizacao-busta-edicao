@@ -7,7 +7,125 @@
   <div class="w-full max-w-full mx-auto bg-white p-4 md:p-6 rounded-lg shadow-lg">
     <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
       <h1 class="text-xl md:text-2xl font-bold text-gray-800">Pagamentos</h1>
+      
     </div>
+    
+    <!-- Formulário de Filtro -->
+    <div class="mb-4 relative flex flex-col md:flex-row items-center gap-2 w-full md:w-auto">
+      <div class="relative inline-block w-full md:w-auto">
+        <button onclick="toggleDropdown('filterMenu')"
+                class="bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-gray-900 font-semibold py-2 px-4 rounded-lg transition duration-200 w-full md:w-auto cursor-pointer">
+          Filtros
+        </button>
+        <div id="filterMenu"
+             class="absolute bg-white rounded-md shadow-lg mt-2 p-2 w-full md:w-48 hidden z-50">
+          <form method="get">
+            <!-- Filtro por Despesa -->
+            <button type="button"
+                    onclick="toggleDropdown('filterDespesaMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Despesa
+            </button>
+            <div id="filterDespesaMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="despesa"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite a descrição da despesa"
+                     value="{{ request.GET.despesa }}" />
+            </div>
+            
+            <!-- Filtro por Fornecedor -->
+            <button type="button"
+                    onclick="toggleDropdown('filterFornecedorMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Fornecedor
+            </button>
+            <div id="filterFornecedorMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="text"
+                     name="fornecedor"
+                     class="p-2 rounded w-full"
+                     placeholder="Digite o fornecedor"
+                     value="{{ request.GET.fornecedor }}" />
+            </div>
+            
+            <!-- Filtro por Valor -->
+            <button type="button"
+                    onclick="toggleDropdown('filterValorMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Valor
+            </button>
+            <div id="filterValorMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="number"
+                     name="valor_min"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Valor mínimo"
+                     step="0.01"
+                     value="{{ request.GET.valor_min }}" />
+              <input type="number"
+                     name="valor_max"
+                     class="p-2 rounded w-full"
+                     placeholder="Valor máximo"
+                     step="0.01"
+                     value="{{ request.GET.valor_max }}" />
+            </div>
+            
+            <!-- Filtro por Data de Pagamento -->
+            <button type="button"
+                    onclick="toggleDropdown('filterDataPagamentoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Data de Pagamento
+            </button>
+            <div id="filterDataPagamentoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="date"
+                     name="data_pagamento_inicio"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Data início"
+                     value="{{ request.GET.data_pagamento_inicio }}" />
+              <input type="date"
+                     name="data_pagamento_fim"
+                     class="p-2 rounded w-full"
+                     placeholder="Data fim"
+                     value="{{ request.GET.data_pagamento_fim }}" />
+            </div>
+            
+            <!-- Filtro por Data de Criação -->
+            <button type="button"
+                    onclick="toggleDropdown('filterDataCriacaoMenu')"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
+              Filtrar por Data de Criação
+            </button>
+            <div id="filterDataCriacaoMenu"
+                 class="hidden absolute left-0 top-full bg-white rounded-md shadow-lg mt-1 p-4 w-full md:w-48 sub-menu">
+              <input type="date"
+                     name="data_criacao_inicio"
+                     class="p-2 rounded w-full mb-2"
+                     placeholder="Data início"
+                     value="{{ request.GET.data_criacao_inicio }}" />
+              <input type="date"
+                     name="data_criacao_fim"
+                     class="p-2 rounded w-full"
+                     placeholder="Data fim"
+                     value="{{ request.GET.data_criacao_fim }}" />
+            </div>
+            
+            <!-- Botões de Submeter e Limpar -->
+            <div class="mt-2 flex flex-col gap-2">
+              <a href="{{ request.path }}"
+                 class="text-center w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">Limpar Filtros</a>
+              <button type="submit"
+                      class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                Aplicar Filtros
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
     <div class="overflow-x-auto rounded-lg">
       <table class="min-w-full bg-white">
         <thead class="bg-gray-100 text-xs md:text-sm font-medium text-gray-700 uppercase tracking-wider">
@@ -17,21 +135,22 @@
             <th class="px-4 md:px-6 py-3 text-left">Valor Pago</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Data Pagamento</th>
             <th class="px-4 md:px-6 py-3 text-left hidden md:table-cell">Criado em</th>
+
           </tr>
         </thead>
         <tbody class="text-sm md:text-base text-gray-800">
           {% for pagamento in pagamentos %}
-            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer"
-                onclick="window.location.href='{% url 'financeiro:despesa_detail' pagamento.despesa.pk %}'">
+            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-gray-100 cursor-pointer" data-url="{% url 'financeiro:pagamento_detail' pagamento.pk %}">
               <td class="px-4 md:px-6 py-4">{{ pagamento.despesa.descricao }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.despesa.fornecedor|default:'-' }}</td>
               <td class="px-4 md:px-6 py-4">R$ {{ pagamento.valor_pago|floatformat:2 }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.data_pagamento|date:"d/m/Y" }}</td>
               <td class="px-4 md:px-6 py-4 hidden md:table-cell">{{ pagamento.criado_em|date:"d/m/Y" }}</td>
+
             </tr>
           {% empty %}
             <tr class="bg-gray-50">
-              <td colspan="6" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum pagamento encontrado.</td>
+              <td colspan="4" class="px-4 md:px-6 py-4 text-center text-gray-600">Nenhum pagamento encontrado.</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -58,4 +177,26 @@
       </div>
     {% endif %}
   </div>
+  
+  <script>
+    function toggleDropdown(id) {
+      document.querySelectorAll('.sub-menu').forEach(menu => {
+        if (menu.id !== id) menu.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+    
+    // Adicionar funcionalidade de clique nas linhas da tabela
+    document.addEventListener('DOMContentLoaded', function() {
+      const rows = document.querySelectorAll('tbody tr[data-url]');
+      rows.forEach(row => {
+        row.addEventListener('click', function() {
+          const url = this.getAttribute('data-url');
+          if (url) {
+            window.location.href = url;
+          }
+        });
+      });
+    });
+  </script>
 {% endblock content %}

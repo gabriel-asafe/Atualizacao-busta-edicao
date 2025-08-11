@@ -62,6 +62,7 @@ from .forms import LiquidacaoAnexoForm
 from .forms import LiquidacaoForm
 from .forms import PagamentoAnexoForm
 from .forms import PagamentoForm
+
 from .forms import ReceitaAnexoForm
 from .forms import ReceitaForm
 from .forms import RetencaoFonteCreateForm
@@ -106,11 +107,46 @@ class ExercicioListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     template_name = "financeiro/exercicios_list.html"
     context_object_name = "exercicios"
     permission_required = ("financeiro.view_exercicio",)
+    paginate_by = 10
 
     def get_queryset(self):
-        return Exercicio.objects.filter(
+        queryset = Exercicio.objects.filter(
             cliente=get_safe_user(self.request).cliente,
-        ).order_by("-ano")
+        )
+
+        # Filtro por ano
+        ano = self.request.GET.get("ano", "")
+        if ano:
+            try:
+                ano_int = int(ano)
+                queryset = queryset.filter(ano=ano_int)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filtro por data de criação início
+        criado_em_inicio = self.request.GET.get("criado_em_inicio", "")
+        if criado_em_inicio:
+            try:
+                data_inicio = datetime.strptime(criado_em_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação fim
+        criado_em_fim = self.request.GET.get("criado_em_fim", "")
+        if criado_em_fim:
+            try:
+                data_fim = datetime.strptime(criado_em_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset.order_by("-ano")
 
 
 class ExercicioCreateView(
@@ -150,9 +186,45 @@ class FornecedorListView(
     paginate_by = 10
 
     def get_queryset(self):
-        return Fornecedor.objects.filter(
+        queryset = Fornecedor.objects.filter(
             cliente=get_safe_user(self.request).cliente,
-        ).order_by("nome")
+        )
+
+        # Filtro por nome
+        nome = self.request.GET.get("nome", "")
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        # Filtro por CPF
+        cpf = self.request.GET.get("cpf", "")
+        if cpf:
+            queryset = queryset.filter(cpf__icontains=cpf)
+
+        # Filtro por CNPJ
+        cnpj = self.request.GET.get("cnpj", "")
+        if cnpj:
+            queryset = queryset.filter(cnpj__icontains=cnpj)
+
+        # Filtro por email
+        email = self.request.GET.get("email", "")
+        if email:
+            queryset = queryset.filter(email__icontains=email)
+
+        # Filtro por telefone
+        telefone = self.request.GET.get("telefone", "")
+        if telefone:
+            queryset = queryset.filter(telefone__icontains=telefone)
+
+        # Filtro por regime de tributação
+        regime_tributacao = self.request.GET.get("regime_tributacao", "")
+        if regime_tributacao:
+            queryset = queryset.filter(regime_tributacao=regime_tributacao)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context
 
 
 class FornecedorCreateView(
@@ -192,14 +264,69 @@ class ContaBancariaListView(
     template_name = "financeiro/contas_bancarias_list.html"
     context_object_name = "contas_bancarias"
     permission_required = ("financeiro.view_contabancaria",)
+    paginate_by = 10
 
     def get_queryset(self):
-        return ContaBancaria.objects.filter(
+        queryset = ContaBancaria.objects.filter(
             cliente=get_safe_user(self.request).cliente,
-        ).order_by(
-            "banco",
-            "agencia",
         )
+
+        # Filtro por banco
+        banco = self.request.GET.get("banco", "")
+        if banco:
+            queryset = queryset.filter(banco__icontains=banco)
+
+        # Filtro por agência
+        agencia = self.request.GET.get("agencia", "")
+        if agencia:
+            queryset = queryset.filter(agencia__icontains=agencia)
+
+        # Filtro por número da conta
+        numero = self.request.GET.get("numero", "")
+        if numero:
+            queryset = queryset.filter(numero__icontains=numero)
+
+        # Filtro por saldo mínimo
+        saldo_min = self.request.GET.get("saldo_min", "")
+        if saldo_min:
+            try:
+                saldo_min = Decimal(saldo_min)
+                queryset = queryset.filter(saldo_atual__gte=saldo_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por saldo máximo
+        saldo_max = self.request.GET.get("saldo_max", "")
+        if saldo_max:
+            try:
+                saldo_max = Decimal(saldo_max)
+                queryset = queryset.filter(saldo_atual__lte=saldo_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        # Filtro por receita vinculada
+        receita_vinculada = self.request.GET.get("receita_vinculada", "")
+        if receita_vinculada:
+            # Usando o campo correto e_receita_vinculada
+            queryset = queryset.filter(e_receita_vinculada=(receita_vinculada == "true"))
+
+        # Debug: verificar se há contas sem pk
+        for conta in queryset:
+            if not conta.pk or conta.pk == "":
+                print(f"AVISO: Conta bancária sem pk válido encontrada: {conta}")
+                print(f"  - PK: {conta.pk}")
+                print(f"  - ID: {getattr(conta, 'id', 'N/A')}")
+                print(f"  - Banco: {getattr(conta, 'banco', 'N/A')}")
+                print(f"  - Tipo PK: {type(conta.pk)}")
+            elif conta.pk == 0:
+                print(f"AVISO: Conta bancária com pk=0 encontrada: {conta}")
+
+        return queryset
 
 
 class ContaBancariaCreateView(
@@ -242,11 +369,23 @@ class EmentarioDespesaListView(
     template_name = "financeiro/ementario_despesa_list.html"
     context_object_name = "objects"
     permission_required = ("financeiro.view_ementariodespesa",)
+    paginate_by = 10
 
     def get_queryset(self):
-        return EmentarioDespesa.objects.filter(
-            cliente=get_safe_user(self.request).cliente,
+        queryset = EmentarioDespesa.objects.filter(
+            exercicio__cliente=get_safe_user(self.request).cliente,
         )
+
+        # Filtro por exercício
+        exercicio = self.request.GET.get("exercicio", "")
+        if exercicio:
+            try:
+                exercicio_ano = int(exercicio)
+                queryset = queryset.filter(exercicio__ano=exercicio_ano)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset
 
 
 class EmentarioDespesaUploadView(
@@ -321,16 +460,35 @@ class FonteReceitaListView(
     permission_required = ("financeiro.view_fontereceita",)
 
     def get_queryset(self):
-        term = self.request.GET.get("search", "").strip()
         queryset = FonteReceita.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
 
-        if term:
-            query = Q(nome__icontains=term) | Q(sigla__icontains=term)
-            if term.isdigit():
-                query |= Q(codigo=term)
-            queryset = queryset.filter(query)
+        # Filtro por sigla
+        sigla = self.request.GET.get("sigla", "")
+        if sigla:
+            queryset = queryset.filter(sigla__icontains=sigla)
+
+        # Filtro por nome
+        nome = self.request.GET.get("nome", "")
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        # Filtro por código
+        codigo = self.request.GET.get("codigo", "")
+        if codigo:
+            queryset = queryset.filter(codigo__icontains=codigo)
+
+        # Debug: verificar se há fontes sem pk
+        for fonte in queryset:
+            if not fonte.pk or fonte.pk == "":
+                print(f"AVISO: Fonte de receita sem pk válido encontrada: {fonte}")
+                print(f"  - PK: {fonte.pk}")
+                print(f"  - ID: {getattr(fonte, 'id', 'N/A')}")
+                print(f"  - Nome: {getattr(fonte, 'nome', 'N/A')}")
+                print(f"  - Tipo PK: {type(fonte.pk)}")
+            elif fonte.pk == 0:
+                print(f"AVISO: Fonte de receita com pk=0 encontrada: {fonte}")
 
         return queryset
 
@@ -374,25 +532,92 @@ class ContratoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
             cliente=get_safe_user(self.request).cliente,
         )
 
-        # Filtrando por fornecedor
+        # Filtro por fornecedor
         fornecedor = self.request.GET.get("fornecedor", "")
         if fornecedor:
             queryset = queryset.filter(fornecedor__nome__icontains=fornecedor)
 
-        # Filtrando por descrição
+        # Filtro por descrição
         descricao = self.request.GET.get("descricao", "")
         if descricao:
             queryset = queryset.filter(descricao__icontains=descricao)
 
-        # Filtrando por status
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor_total__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor_total__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por saldo mínimo
+        saldo_min = self.request.GET.get("saldo_min", "")
+        if saldo_min:
+            try:
+                saldo_min = Decimal(saldo_min)
+                queryset = queryset.filter(saldo__gte=saldo_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por saldo máximo
+        saldo_max = self.request.GET.get("saldo_max", "")
+        if saldo_max:
+            try:
+                saldo_max = Decimal(saldo_max)
+                queryset = queryset.filter(saldo__lte=saldo_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por status
         status = self.request.GET.get("status", "")
         if status:
             queryset = queryset.filter(status=status)
 
-        # Filtrando por tipo de licitação
-        tipo_licitacao = self.request.GET.get("tipo_licitacao", "")
-        if tipo_licitacao:
-            queryset = queryset.filter(tipo_licitacao=tipo_licitacao)
+        # Filtro por data de início início
+        data_inicio_inicio = self.request.GET.get("data_inicio_inicio", "")
+        if data_inicio_inicio:
+            try:
+                data_inicio = datetime.strptime(data_inicio_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_inicio__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de início fim
+        data_inicio_fim = self.request.GET.get("data_inicio_fim", "")
+        if data_inicio_fim:
+            try:
+                data_fim = datetime.strptime(data_inicio_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_inicio__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de fim início
+        data_fim_inicio = self.request.GET.get("data_fim_inicio", "")
+        if data_fim_inicio:
+            try:
+                data_inicio = datetime.strptime(data_fim_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_fim__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de fim fim
+        data_fim_fim = self.request.GET.get("data_fim_fim", "")
+        if data_fim_fim:
+            try:
+                data_fim = datetime.strptime(data_fim_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_fim__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
 
         return queryset
 
@@ -495,9 +720,62 @@ class DespesaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("financeiro.view_despesa",)
 
     def get_queryset(self):
-        return Despesa.objects.filter(
+        queryset = Despesa.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+        # Filtro por tipo
+        tipo = self.request.GET.get("tipo", "")
+        if tipo:
+            queryset = queryset.filter(tipo_despesa=tipo)
+
+        # Filtro por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor_total__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor_total__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filtro por data de criação início
+        data_criacao_inicio = self.request.GET.get("data_criacao_inicio", "")
+        if data_criacao_inicio:
+            try:
+                data_inicio = datetime.strptime(data_criacao_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação fim
+        data_criacao_fim = self.request.GET.get("data_criacao_fim", "")
+        if data_criacao_fim:
+            try:
+                data_fim = datetime.strptime(data_criacao_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset
 
 
 class LiquidacaoListView(
@@ -516,21 +794,81 @@ class LiquidacaoListView(
             cliente=get_safe_user(self.request).cliente,
         )
 
-        empenho_id = self.request.GET.get("empenho_id")
-        if empenho_id:
-            queryset = queryset.filter(empenho_id=empenho_id)
+        # Filtro por código
+        codigo = self.request.GET.get("codigo", "")
+        if codigo:
+            queryset = queryset.filter(codigo__icontains=codigo)
 
-        return queryset.order_by("-criado_em")
+        # Filtro por despesa
+        despesa = self.request.GET.get("despesa", "")
+        if despesa:
+            queryset = queryset.filter(despesa__descricao__icontains=despesa)
+
+        # Filtro por fornecedor
+        fornecedor = self.request.GET.get("fornecedor", "")
+        if fornecedor:
+            queryset = queryset.filter(fornecedor__nome__icontains=fornecedor)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor_liquidado__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor_liquidado__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de liquidação início
+        data_liquidacao_inicio = self.request.GET.get("data_liquidacao_inicio", "")
+        if data_liquidacao_inicio:
+            try:
+                data_inicio = datetime.strptime(data_liquidacao_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_liquidacao__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de liquidação fim
+        data_liquidacao_fim = self.request.GET.get("data_liquidacao_fim", "")
+        if data_liquidacao_fim:
+            try:
+                data_fim = datetime.strptime(data_liquidacao_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_liquidacao__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação início
+        criada_em_inicio = self.request.GET.get("criada_em_inicio", "")
+        if criada_em_inicio:
+            try:
+                data_inicio = datetime.strptime(criada_em_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(criada_em__date__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação fim
+        criada_em_fim = self.request.GET.get("criada_em_fim", "")
+        if criada_em_fim:
+            try:
+                data_fim = datetime.strptime(criada_em_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(criada_em__date__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        empenho_id = self.request.GET.get("empenho_id")
-        if empenho_id:
-            context["empenho"] = get_object_or_404(
-                Empenho,
-                pk=empenho_id,
-                cliente=self.request.cliente,
-            )
+        # Note: Liquidacao model doesn't have a status field
+        # If you need to filter by some condition, use available fields
         return context
 
 
@@ -542,9 +880,94 @@ class PagamentoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("financeiro.view_pagamento",)
 
     def get_queryset(self):
+        queryset = Pagamento.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+        # Filtro por despesa
+        despesa = self.request.GET.get("despesa", "")
+        if despesa:
+            queryset = queryset.filter(despesa__descricao__icontains=despesa)
+
+        # Filtro por fornecedor
+        fornecedor = self.request.GET.get("fornecedor", "")
+        if fornecedor:
+            queryset = queryset.filter(despesa__fornecedor__nome__icontains=fornecedor)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor_pago__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor_pago__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de pagamento início
+        data_pagamento_inicio = self.request.GET.get("data_pagamento_inicio", "")
+        if data_pagamento_inicio:
+            try:
+                data_inicio = datetime.strptime(data_pagamento_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_pagamento__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de pagamento fim
+        data_pagamento_fim = self.request.GET.get("data_pagamento_fim", "")
+        if data_pagamento_fim:
+            try:
+                data_fim = datetime.strptime(data_pagamento_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_pagamento__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação início
+        criado_em_inicio = self.request.GET.get("criado_em_inicio", "")
+        if criado_em_inicio:
+            try:
+                data_inicio = datetime.strptime(criado_em_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação fim
+        criado_em_fim = self.request.GET.get("criado_em_fim", "")
+        if criado_em_fim:
+            try:
+                data_fim = datetime.strptime(criado_em_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset
+
+
+class PagamentoDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView,
+):
+    model = Pagamento
+    template_name = "financeiro/pagamento_detail.html"
+    context_object_name = "pagamento"
+    permission_required = ("financeiro.view_pagamento",)
+
+    def get_queryset(self):
         return Pagamento.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+
+
 
 
 class DespesaCreateView(
@@ -834,26 +1257,85 @@ class EmpenhoListView(
     permission_required = ("financeiro.view_empenho",)
 
     def get_queryset(self):
-        queryset = self.model.objects.filter(
+        queryset = Empenho.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
 
-        # Se despesa_id foi fornecido, filtra por essa despesa
-        despesa_id = self.request.GET.get("despesa_id")
-        if despesa_id:
-            queryset = queryset.filter(despesa_id=despesa_id)
+        # Filtro por código
+        codigo = self.request.GET.get("codigo", "")
+        if codigo:
+            queryset = queryset.filter(codigo__icontains=codigo)
 
-        return queryset.order_by("-criado_em")
+        # Filtro por despesa
+        despesa = self.request.GET.get("despesa", "")
+        if despesa:
+            queryset = queryset.filter(despesa__descricao__icontains=despesa)
+
+        # Filtro por fornecedor
+        fornecedor = self.request.GET.get("fornecedor", "")
+        if fornecedor:
+            queryset = queryset.filter(fornecedor__nome__icontains=fornecedor)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor_empenhado__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor_empenhado__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de empenho início
+        data_empenho_inicio = self.request.GET.get("data_empenho_inicio", "")
+        if data_empenho_inicio:
+            try:
+                data_inicio = datetime.strptime(data_empenho_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_empenho__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de empenho fim
+        data_empenho_fim = self.request.GET.get("data_empenho_fim", "")
+        if data_empenho_fim:
+            try:
+                data_fim = datetime.strptime(data_empenho_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_empenho__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação início
+        criado_em_inicio = self.request.GET.get("criado_em_inicio", "")
+        if criado_em_inicio:
+            try:
+                data_inicio = datetime.strptime(criado_em_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de criação fim
+        criado_em_fim = self.request.GET.get("criado_em_fim", "")
+        if criado_em_fim:
+            try:
+                data_fim = datetime.strptime(criado_em_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(criado_em__date__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        despesa_id = self.request.GET.get("despesa_id")
-        if despesa_id:
-            context["despesa"] = get_object_or_404(
-                Despesa,
-                pk=despesa_id,
-                cliente=self.request.cliente,
-            )
+        # Note: Empenho model doesn't have a status field
+        # If you need to filter by some condition, use available fields
         return context
 
 
@@ -940,6 +1422,31 @@ class ContaBancariaDetailView(
         return context
 
 
+class ContaBancariaUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = ContaBancaria
+    form_class = ContaBancariaForm
+    template_name = "financeiro/conta_bancaria_update.html"
+    context_object_name = "conta"
+    permission_required = ("financeiro.change_contabancaria",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
+
+    def get_success_url(self):
+        return reverse_lazy("financeiro:conta_bancaria_detail", kwargs={"pk": self.object.pk})
+
+
 class ReceitaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Receita
     template_name = "financeiro/receitas_list.html"
@@ -948,12 +1455,63 @@ class ReceitaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = ("financeiro.view_receita",)
 
     def get_queryset(self):
-        cliente = get_safe_user(self.request).cliente
-        return Receita.objects.filter(cliente=cliente).order_by("-criado_em")
+        queryset = Receita.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+        # Filtro por fonte
+        fonte = self.request.GET.get("fonte", "")
+        if fonte:
+            queryset = queryset.filter(fonte__icontains=fonte)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get("valor_min", "")
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get("valor_max", "")
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de recebimento início
+        data_recebimento_inicio = self.request.GET.get("data_recebimento_inicio", "")
+        if data_recebimento_inicio:
+            try:
+                data_inicio = datetime.strptime(data_recebimento_inicio, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_recebimento__gte=data_inicio)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por data de recebimento fim
+        data_recebimento_fim = self.request.GET.get("data_recebimento_fim", "")
+        if data_recebimento_fim:
+            try:
+                data_fim = datetime.strptime(data_recebimento_fim, "%Y-%m-%d").date()
+                queryset = queryset.filter(data_recebimento__lte=data_fim)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["titulo"] = "Lista de Receitas"
+        context["receitas_pendentes"] = self.get_queryset().filter(
+            status="pendente"
+        )
         return context
 
 
@@ -1238,11 +1796,29 @@ class FundoMunicipalListView(
     template_name = "financeiro/fundo_municipal_list.html"
     context_object_name = "fundos_municipais"
     permission_required = ("financeiro.view_fundomunicipal",)
+    paginate_by = 10
 
     def get_queryset(self):
-        return FundoMunicipal.objects.filter(
+        queryset = FundoMunicipal.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+        # Filtro por nome
+        nome = self.request.GET.get("nome", "")
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        # Filtro por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filtro por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        return queryset
 
 
 class FundoMunicipalCreateView(
@@ -1745,6 +2321,31 @@ class FonteReceitaDetailView(
         )
 
 
+class FonteReceitaUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = FonteReceita
+    form_class = FonteReceitaForm
+    template_name = "financeiro/fonte_receita_update.html"
+    context_object_name = "fonte_receita"
+    permission_required = ("financeiro.change_fontereceita",)
+
+    def get_queryset(self):
+        return self.model.objects.filter(
+            cliente=get_safe_user(self.request).cliente,
+        )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["cliente"] = get_safe_user(self.request).cliente
+        return kwargs
+
+    def get_success_url(self):
+        return reverse_lazy("financeiro:fonte_receita_detail", kwargs={"pk": self.object.pk})
+
+
 class FonteReceitaAutocompleteView(
     LoginRequiredMixin,
     PermissionRequiredMixin,
@@ -2208,11 +2809,52 @@ class TipoRetencaoFonteListView(
     template_name = "financeiro/tipo_retencao_fonte_list.html"
     context_object_name = "tipos"
     permission_required = "financeiro.view_tiporetencaofonte"
+    paginate_by = 10
 
     def get_queryset(self):
-        return self.model.objects.filter(
+        queryset = TipoRetencaoFonte.objects.filter(
             cliente=get_safe_user(self.request).cliente,
         )
+
+        # Filtro por nome
+        nome = self.request.GET.get("nome", "")
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        # Filtro por status
+        status = self.request.GET.get("status", "")
+        if status:
+            queryset = queryset.filter(status=status)
+
+        # Filtro por percentual mínimo
+        percentual_min = self.request.GET.get("percentual_min", "")
+        if percentual_min:
+            try:
+                percentual_min = Decimal(percentual_min)
+                queryset = queryset.filter(percentual__gte=percentual_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por percentual máximo
+        percentual_max = self.request.GET.get("percentual_max", "")
+        if percentual_max:
+            try:
+                percentual_max = Decimal(percentual_max)
+                queryset = queryset.filter(percentual__lte=percentual_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por esfera
+        esfera = self.request.GET.get("esfera", "")
+        if esfera:
+            queryset = queryset.filter(esfera=esfera)
+
+        # Filtro por conta de destino
+        conta_destino = self.request.GET.get("conta_destino", "")
+        if conta_destino:
+            queryset = queryset.filter(conta_destino__icontains=conta_destino)
+
+        return queryset
 
 
 class TipoRetencaoFonteDetailView(
@@ -2319,6 +2961,7 @@ class FundoMunicipalReceitasView(
         "financeiro.view_fundomunicipal",
         "financeiro.view_receita",
     )
+    paginate_by = 10
 
     def get_queryset(self):
         fundo_municipal = get_object_or_404(
@@ -2334,14 +2977,25 @@ class FundoMunicipalReceitasView(
         )
 
         # Get all receitas from these contas bancarias
-        return (
+        queryset = (
             Receita.objects.filter(
                 cliente=self.request.cliente,
                 transacao__conta_bancaria__in=contas_bancarias,
             )
             .select_related("transacao__conta_bancaria")
-            .order_by("-criado_em")
         )
+
+        # Filtrando por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        # Filtrando por fonte receita
+        fonte_receita = self.request.GET.get("fonte_receita", "")
+        if fonte_receita:
+            queryset = queryset.filter(fonte_receita__nome__icontains=fonte_receita)
+
+        return queryset.order_by("-criado_em")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -2485,65 +3139,80 @@ class TransacaoFinanceiraListView(
     paginate_by = 10
 
     def get_queryset(self):
-        conta_bancaria = get_object_or_404(
+        self.conta_bancaria = get_object_or_404(
             ContaBancaria,
             pk=self.kwargs["conta_pk"],
             cliente=get_safe_user(self.request).cliente,
         )
-        return TransacaoFinanceira.objects.filter(
-            conta_bancaria=conta_bancaria,
+        
+        queryset = TransacaoFinanceira.objects.filter(
             cliente=get_safe_user(self.request).cliente,
-        ).order_by("-data_transacao")
+            conta_bancaria=self.conta_bancaria,
+        ).select_related('fonte')
+
+        # Filtrando por descrição
+        descricao = self.request.GET.get("descricao", "")
+        if descricao:
+            queryset = queryset.filter(descricao__icontains=descricao)
+
+        # Filtrando por tipo
+        tipo = self.request.GET.get("tipo", "")
+        if tipo:
+            queryset = queryset.filter(tipo=tipo)
+
+        return queryset
 
     def get_context_data(self, **kwargs):
+        from decimal import Decimal
         context = super().get_context_data(**kwargs)
-
-        conta_bancaria = get_object_or_404(
-            ContaBancaria,
-            pk=self.kwargs["conta_pk"],
-            cliente=get_safe_user(self.request).cliente,
-        )
-        context["conta_bancaria"] = conta_bancaria
-
         transacoes = self.get_queryset()
-
-        # Totais gerais
-        total_entradas = (
-            transacoes.filter(tipo="entrada").aggregate(total=Sum("valor"))[
-                "total"
-            ]
-            or 0
-        )
-        total_saidas = (
-            transacoes.filter(tipo="saida").aggregate(total=Sum("valor"))[
-                "total"
-            ]
-            or 0
-        )
+        
+        # Cálculo dos totais
+        total_entradas = transacoes.filter(tipo='entrada').aggregate(
+            total=Sum('valor')
+        )['total'] or Decimal('0.00')
+        
+        total_saidas = transacoes.filter(tipo='saida').aggregate(
+            total=Sum('valor')
+        )['total'] or Decimal('0.00')
+        
+        # Garantindo que temos valores decimais
+        if not isinstance(total_entradas, Decimal):
+            total_entradas = Decimal(str(total_entradas or '0.00'))
+        if not isinstance(total_saidas, Decimal):
+            total_saidas = Decimal(str(total_saidas or '0.00'))
+            
         saldo_atual = total_entradas - total_saidas
-
-        context["total_entradas"] = total_entradas
-        context["total_saidas"] = total_saidas
-        context["saldo_atual"] = saldo_atual
-
-        # Totais por fonte
+        
+        # Cálculo por fonte de receita
         transacoes_por_fonte = {}
-
-        for transacao in transacoes:
-            fonte = transacao.fonte.nome if transacao.fonte else "Sem fonte"
-            if fonte not in transacoes_por_fonte:
-                transacoes_por_fonte[fonte] = {"entrada": 0, "saida": 0}
-
-            if transacao.tipo == "entrada":
-                transacoes_por_fonte[fonte]["entrada"] += transacao.valor
-            elif transacao.tipo == "saida":
-                transacoes_por_fonte[fonte]["saida"] += transacao.valor
-
-        for dados in transacoes_por_fonte.values():
-            dados["saldo"] = dados["entrada"] - dados["saida"]
-
-        context["transacoes_por_fonte"] = transacoes_por_fonte
-
+        for transacao in transacoes.filter(fonte__isnull=False):
+            fonte_nome = str(transacao.fonte) if transacao.fonte else 'Sem Fonte'
+            if fonte_nome not in transacoes_por_fonte:
+                transacoes_por_fonte[fonte_nome] = {
+                    'entrada': Decimal('0.00'),
+                    'saida': Decimal('0.00'),
+                    'saldo': Decimal('0.00')
+                }
+            
+            valor = Decimal(str(transacao.valor))  # Garantindo que é Decimal
+            if transacao.tipo == 'entrada':
+                transacoes_por_fonte[fonte_nome]['entrada'] += valor
+                transacoes_por_fonte[fonte_nome]['saldo'] += valor
+            else:
+                transacoes_por_fonte[fonte_nome]['saida'] += valor
+                transacoes_por_fonte[fonte_nome]['saldo'] -= valor
+        
+        # Adicionando ao contexto com valores formatados
+        context.update({
+            'total_entradas': total_entradas.quantize(Decimal('0.01')),
+            'total_saidas': total_saidas.quantize(Decimal('0.01')),
+            'saldo_atual': saldo_atual.quantize(Decimal('0.01')),
+            'transacoes_por_fonte': transacoes_por_fonte,
+            'conta_bancaria': self.conta_bancaria,
+            'transacoes_pendentes': transacoes.filter(status='pendente')
+        })
+        
         return context
 
 
@@ -2622,27 +3291,32 @@ class FuncionarioListView(
             cliente=get_safe_user(self.request).cliente,
         )
 
+        # Filtro por nome
         nome = self.request.GET.get("nome", "")
         if nome:
             queryset = queryset.filter(nome__icontains=nome)
 
+        # Filtro por CPF
         cpf = self.request.GET.get("cpf", "")
         if cpf:
             queryset = queryset.filter(cpf__icontains=cpf)
 
+        # Filtro por matrícula
         matricula = self.request.GET.get("matricula", "")
         if matricula:
             queryset = queryset.filter(matricula__icontains=matricula)
 
+        # Filtro por cargo
         cargo = self.request.GET.get("cargo", "")
         if cargo:
             queryset = queryset.filter(cargo__icontains=cargo)
 
+        # Filtro por status
         status = self.request.GET.get("status", "")
         if status:
             queryset = queryset.filter(status=status)
 
-        return queryset.order_by("nome")
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
