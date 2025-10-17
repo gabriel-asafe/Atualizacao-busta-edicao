@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:25-alpine
 
 # Define o diretório de trabalho
 WORKDIR /app
